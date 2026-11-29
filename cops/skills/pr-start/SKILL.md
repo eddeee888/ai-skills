@@ -43,7 +43,7 @@ Keep the login for trailers and `Approved-by:`.
 
 Draft the card's Goal and likely files from the task sources. Then call `cops:pr-oracle` once (Cursor: the `pr-oracle` subagent) in `scout-repo` + `brief-task` mode with `for: pr-sidekick` and `for: task-card` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass owner/repo, that it's checked out, the draft Goal as the ask, likely files, `login:`, `GitHub route:`, and `memory-root:` / `memory-login:`.
 
-Keep from the reply the profile (test command, packages, template, `evidence:`, `overrides:`), the brief lines for `Rules that apply:`, the brief's `Evidence:` line for the card (never a rule line), and any `caller only:` lines, which you apply here and never paste into the sidekick prompt.
+Keep from the reply the profile (test command, packages, template, `evidence:`, `overrides:`), the brief lines for `Rules that apply:`, the brief's `Evidence:` and `Guide:` lines for the card (never rule lines), and any `caller only:` lines, which you apply here and never paste into the sidekick prompt.
 
 ## 3. Task card
 
@@ -88,6 +88,7 @@ Confirm, or edit any line.
 - **Autopilot** → only when it is not offered or has advisory notes (autopilot.md → "At the card"); otherwise omit the line.
 - **Bug** → Done when is "this failing test passes: <test name or behavior>". The fix loop writes it first and confirms it fails for the reported reason.
 - **Evidence** (required) → the brief's `Evidence:` line (`CONVENTIONS-evidence.md` → "Evidence scenarios"), a bullet per scenario, or `none — <why>`. An edit stands; it doesn't re-run `brief-task`.
+- **Guide** → each brief `Guide:` line: its checks join Done when, its files join In scope, and one Approach bullet says to follow `<path>`. The sidekick sees only the card, so a guide step left off it is skipped.
 - **Scope bullets** stop sidekick drift: make them concrete.
 - **Options instead of one approach** → "Options on the card" in [size.md](size.md).
 - Never suggest or hand off to another plugin's skill from the card.

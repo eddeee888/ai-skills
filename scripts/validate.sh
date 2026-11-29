@@ -770,6 +770,12 @@ validate_behavioral_contracts() {
     "always end with one \`Evidence:\` line" "or no tooling in the profile: return \`Evidence: none — <why>\`"
   forbid_markers "cops/references/pr-oracle/modes/brief-task.md" "Evidence line is always returned" \
     "omit the line only when" "Evidence:\` suggestion"
+  require_markers "cops/references/pr-oracle/modes/scout-repo.md" "guides profile line" \
+    "guides: none | <task, as the index words it> → <guide path>" "repository \`CLAUDE.md\` and \`AGENTS.md\`"
+  require_markers "cops/references/pr-oracle/modes/brief-task.md" "task guide line" \
+    "Guide: <path> — checks: <commands or tests that must pass>; files:" "never guessed. No entry matches → no \`Guide:\` line"
+  require_markers "cops/skills/pr-start/SKILL.md" "task guide onto the card" \
+    "\`Evidence:\` and \`Guide:\` lines for the card" "its checks join Done when, its files join In scope"
   require_markers "cops/skills/pr-start/SKILL.md" "card brief request" \
     "with \`for: pr-sidekick\` and \`for: task-card\`"
   require_order "cops/skills/pr-start/SKILL.md" "required task card Evidence line" \
