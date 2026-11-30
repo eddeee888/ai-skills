@@ -23,6 +23,7 @@ Approach: <card Approach bullets joined with "; ", or the chosen option's Change
 In scope: <card In scope bullets, joined with "; ">
 Out of scope: <card Out of scope bullets, joined with "; ">
 Done when: <card Done when>
+Findings: <code locations main chat read for the card, as "path:line — what's there", at most 6, or "none">
 Bug: <"yes — <reported behavior>" | "no">
 Rules that apply: <the brief's lines, IDs kept, without "caller only:" lines, or "none">
 Tests: <the profile's test command, or "find out">
@@ -32,7 +33,8 @@ Resuming: <"no" | the question you returned last time, and the user's answer>
 Bug: yes → write the Done when test first, run it, and confirm it fails
 for the reported reason before changing any other code. It fails for a
 different reason, or passes → stop and return that as a question.
-Then implement the Approach inside the scope, running the affected tests
+Start from Findings: read around them, and search further only when one
+is wrong or missing. Then implement the Approach inside the scope, running the affected tests
 with a quiet reporter, until Done when holds — at most 3 attempts. Still
 failing → stop, leave everything uncommitted, and return what you tried
 and what still fails.
@@ -89,9 +91,9 @@ Rules: `CONVENTIONS-evidence.md`.
 
 ## Size after the loop
 
-Once the loop has committed, run `git diff --stat <commit before the loop>..HEAD` and compare the files it lists with the card's In scope bullets and Approach; don't rely on the sidekick's report alone. A `blast radius:` line in the reply, or commits that reach further than the card said → apply `CONVENTIONS-pr-metadata.md` → "Task size" again to what was actually changed. The size only goes up, never down. A raised size is reported at Step 7 as `Size: <card size> → <new size> — <what reached further>`; say nothing when it didn't change.
+After the loop, compare `git diff --stat <commit before the loop>..HEAD` with the card's In scope and Approach, not just the sidekick's report. A `blast radius:` line, or commits reaching further than the card said → re-apply `CONVENTIONS-pr-metadata.md` → "Task size" to what changed; the size only goes up. A raised size is reported at Step 7 as `Size: <card size> → <new size> — <what reached further>`; say nothing when it didn't change.
 
-The raise is a report, not a gate: it needs no new confirmation and stops nothing, autopilot included. A change that needs something out of scope still comes back as a question, as the handoff says.
+The raise is a report: it needs no confirmation and stops nothing, autopilot included. An out-of-scope need still comes back as a question.
 
 ## Bug: test first
 

@@ -41,7 +41,7 @@ Keep the login for trailers and `Approved-by:`.
 
 ## 2. Profile and brief
 
-Draft the card's Goal and likely files from the task sources. Then call `cops:pr-oracle` once (Cursor: the `pr-oracle` subagent) in `scout-repo` + `brief-task` mode with `for: pr-sidekick` and `for: task-card` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass owner/repo, that it's checked out, the draft Goal as the ask, likely files, `login:`, `GitHub route:`, and `memory-root:` / `memory-login:`.
+Draft the card's Goal and likely files from the task sources. Note each code location you read for it as `path:line — what's there`, for the fix loop's `Findings:`. Then call `cops:pr-oracle` once (Cursor: the `pr-oracle` subagent) in `scout-repo` + `brief-task` mode with `for: pr-sidekick` and `for: task-card` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass owner/repo, that it's checked out, the draft Goal as the ask, likely files, `login:`, `GitHub route:`, and `memory-root:` / `memory-login:`.
 
 Keep from the reply the profile (test command, packages, template, `evidence:`, `overrides:`), the brief lines for `Rules that apply:`, the brief's `Evidence:` and `Guide:` lines for the card (never rule lines), and any `caller only:` lines, which you apply here and never paste into the sidekick prompt.
 
@@ -97,7 +97,7 @@ A Goal or likely-files edit changing what the brief covers → rerun `brief-task
 
 ## 4. Fix loop
 
-Read [fix-loop.md](fix-loop.md) now. Scenarios → capture the before first. Hand the loop to `pr-sidekick` (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent") in one handoff with the card's fields, `Rules that apply:`, the test command, at most 3 attempts, and a commit with this skill's trailers. It never pushes.
+Read [fix-loop.md](fix-loop.md) now. Scenarios → capture the before first. Hand the loop to `pr-sidekick` (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent") in one handoff with the card's fields, `Findings:`, `Rules that apply:`, the test command, at most 3 attempts, and a commit with this skill's trailers. It never pushes.
 
 A question back → ask the user, then respawn with `Resuming:`; autopilot stops instead.
 

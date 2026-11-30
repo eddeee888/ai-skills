@@ -776,6 +776,10 @@ validate_behavioral_contracts() {
     "Guide: <path> — checks: <commands or tests that must pass>; files:" "never guessed. No entry matches → no \`Guide:\` line"
   require_markers "cops/skills/pr-start/SKILL.md" "task guide onto the card" \
     "\`Evidence:\` and \`Guide:\` lines for the card" "its checks join Done when, its files join In scope"
+  require_markers "cops/skills/pr-start/fix-loop.md" "sidekick findings" \
+    'Findings: <code locations main chat read for the card, as "path:line' "Start from Findings: read around them"
+  require_markers "cops/skills/pr-start/SKILL.md" "sidekick findings" \
+    "as \`path:line — what's there\`, for the fix loop's \`Findings:\`" "the card's fields, \`Findings:\`"
   require_markers "cops/skills/pr-start/SKILL.md" "card brief request" \
     "with \`for: pr-sidekick\` and \`for: task-card\`"
   require_order "cops/skills/pr-start/SKILL.md" "required task card Evidence line" \
