@@ -350,7 +350,7 @@ validate_descriptions() {
 validate_budgets() {
   local path filename count limit
   check_budget "CONVENTIONS.md" 500 "convention file"
-  check_budget "CONVENTIONS-orchestration.md" 1495 "convention file"
+  check_budget "CONVENTIONS-orchestration.md" 1560 "convention file"
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
@@ -780,6 +780,12 @@ validate_behavioral_contracts() {
     'Findings: <code locations main chat read for the card, as "path:line' "Start from Findings: read around them"
   require_markers "cops/skills/pr-start/SKILL.md" "sidekick findings" \
     "as \`path:line — what's there\`, for the fix loop's \`Findings:\`" "the card's fields, \`Findings:\`"
+  for path in CONVENTIONS-orchestration.md cops/CONVENTIONS-orchestration.md oss/CONVENTIONS-orchestration.md; do
+    require_markers "$path" "profile cache" \
+      '$(git rev-parse --git-dir)/cops/profile.txt' "git status --porcelain -- <sources>" "Local only: never commit it"
+  done
+  require_markers "cops/references/pr-oracle/modes/scout-repo.md" "profile sources line" \
+    "sources: <every repository path read for the fields above" "one lacking a field of the shape above → build it fresh"
   require_markers "cops/skills/pr-start/SKILL.md" "card brief request" \
     "with \`for: pr-sidekick\` and \`for: task-card\`"
   require_order "cops/skills/pr-start/SKILL.md" "required task card Evidence line" \
