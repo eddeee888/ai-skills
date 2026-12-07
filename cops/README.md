@@ -212,6 +212,24 @@ For example, to keep deep work on your session's model in Claude Code, in `~/.cl
 }
 ```
 
+### Writing style
+
+Everything COPS writes — PR comments, replies, descriptions, commit messages, reports — follows [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md): lead with the point, only as long as needed, claims carry evidence, rare bold, plain words. To use your own style instead, point `COPS_WRITING_STYLE` at a Markdown file (absolute, `~/…`, or `$HOME/…`):
+
+```json
+{
+  "env": {
+    "COPS_WRITING_STYLE": "~/notes/writing-style.md"
+  }
+}
+```
+
+- **Your file replaces the default.** The main chat reads it before writing, and passes `writing-style: <path>` to `pr-oracle` and `pr-sidekick` calls, which read it when they draft text.
+- **Formats still apply.** Comment labels, the skill signature, PR body sections, and link formats are parsed by other skills, so a style file can't change them.
+- **Precedence is unchanged.** Your ask in the conversation, the repo's `CLAUDE.md`, and remembered rules still win over the style file.
+- **Unset → the default.** Set but unreadable → the hook prints `COPS writing style unavailable` and the skill tells you once.
+- **Cloud sessions** need the file inside the container, e.g. in an added repository such as `/home/user/agent-memory/writing-style.md`.
+
 ### Workspace memory
 
 COPS never creates or synchronizes a machine-local memory store. Memory is optional and must be a Git repository already attached to the current workspace.

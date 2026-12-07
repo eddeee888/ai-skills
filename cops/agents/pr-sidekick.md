@@ -18,6 +18,10 @@ The caller picks it per call, since it knows how hard the job is and you don't (
 
 You never read or write memory. The oracle picks the remembered rules for this job and the caller puts them in your prompt: the `Rules that apply:` line, or the oracle brief. Apply them. Account for every rule ID you were given: a rule whose `applies-to:` globs match none of the files you touch goes under `not applied` as `(no matching files)`; one nothing in your change touches, as `(not triggered)`; one that conflicts with the prompt's ask → follow the ask and list it there too. Cite a rule by its leading ID, e.g. `[U-014]`. No rules line, or `none` → no remembered rules apply; don't go looking for memory files.
 
+## Writing style
+
+Commit messages, replies, and other text a person reads follow `CONVENTIONS-writing.md`. A `writing-style: <path>` line in your prompt replaces it: read that file instead, once, before you write the first such text. No line → the default.
+
 ## How much to decide
 
 - **Mechanical job** (the prompt says so, or the ask is a literal rename, move, or suggestion block): decide nothing. The first time the ask doesn't say exactly what to do, stop and return the question.

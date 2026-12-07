@@ -86,6 +86,23 @@ context="$context
 COPS models: light=$(model_value "${COPS_MODEL_LIGHT:-}" "$default_light") standard=$(model_value "${COPS_MODEL_STANDARD:-}" "$default_standard") deep=$(model_value "${COPS_MODEL_DEEP:-}" "$default_deep")
 Pass a call's tier value as the subagent model, or omit the model for \`inherit\` (\`CONVENTIONS-orchestration.md\` → \"Hand long loops to a subagent\")."
 
+# A user's own writing-style file from COPS_WRITING_STYLE replaces CONVENTIONS-writing.md; unset → say nothing, the default applies.
+writing_style="${COPS_WRITING_STYLE:-}"
+if [ -n "$writing_style" ]; then
+  writing_file="$(expand_path "$writing_style")"
+  writing_dir="$(canonical_path "$(dirname "$writing_file")" || true)"
+  case "$writing_file" in *$'\n'* | *$'\r'*) writing_dir="" ;; esac
+  if [ -n "$writing_dir" ] && [ -f "$writing_file" ] && [ -r "$writing_file" ]; then
+    writing_file="$writing_dir/$(basename "$writing_file")"
+    context="$context
+COPS writing style: $writing_file
+Read this file in place of \`CONVENTIONS-writing.md\` before writing text, and pass \`writing-style: $writing_file\` to every pr-oracle call and every pr-sidekick call, or their fallback subagents (a style file, not memory)."
+  else
+    context="$context
+COPS writing style unavailable: COPS_WRITING_STYLE does not name a readable file, so \`CONVENTIONS-writing.md\` applies. At the first COPS skill or agent call this session, tell the user once."
+  fi
+fi
+
 if [ "$mode" = cursor ]; then
   if [ -n "$context" ]; then
     printf '{"additional_context":"%s"}\n' "$(json_escape "$context")"

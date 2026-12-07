@@ -6,6 +6,8 @@
 
 These rules cover GitHub comments, replies, reviews, issues, PR titles and descriptions, commit messages, session reports and questions to the user, and the skill, agent, reference, and convention files in this repository. Context formats (`CONVENTIONS-posts.md`, `CONVENTIONS-pr-metadata.md`, a skill's own report block) add structure and may restrict further; they never relax these rules.
 
+A `COPS writing style:` path in session context, or a `writing-style:` path in a subagent's prompt, replaces this file; read that file instead. Context formats and contracts elsewhere still apply.
+
 ## Lead with the point
 
 *Default* — overridable as "Scope" says.
