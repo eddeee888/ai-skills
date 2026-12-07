@@ -161,12 +161,13 @@ validate_memory_context_models() {
     fail "$script" "cursor output must be JSON with '$expected'; got: $out"
 }
 
-# Run the session-start hook and check its writing-style lines: silent when unset, a path when readable, a notice otherwise.
+# Run the session-start hook and check its writing-style lines: the default path when unset, the user's path when readable, a notice plus the default path otherwise.
 validate_memory_context_writing_style() {
-  local script="$ROOT/cops/hooks/memory-context.sh" out dir
+  local script="$ROOT/cops/hooks/memory-context.sh" out dir default_style
   out="$(env -u COPS_WRITING_STYLE -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
-  printf '%s' "$out" | grep -Fq "writing style" &&
-    fail "$script" "unset COPS_WRITING_STYLE must print no writing-style line; got: $out"
+  default_style="$(cd "$ROOT/cops" && pwd -P)/CONVENTIONS-writing.md"
+  printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
+    fail "$script" "unset COPS_WRITING_STYLE must print the plugin's default style path $default_style; got: $out"
   dir="$(mktemp -d)"
   printf '# style\n' >"$dir/style.md"
   out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
@@ -177,6 +178,8 @@ validate_memory_context_writing_style() {
     bash "$script" claude 2>&1)"
   printf '%s' "$out" | grep -Fq "COPS writing style unavailable:" ||
     fail "$script" "a missing COPS_WRITING_STYLE file must print the unavailable notice; got: $out"
+  printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
+    fail "$script" "a missing COPS_WRITING_STYLE file must still print the default style path; got: $out"
   rm -rf "$dir"
 }
 

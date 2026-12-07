@@ -20,7 +20,7 @@ You never read or write memory. The oracle picks the remembered rules for this j
 
 ## Writing style
 
-Commit messages, replies, and other text a person reads follow `CONVENTIONS-writing.md`. A `writing-style: <path>` line in your prompt replaces it: read that file instead, once, before you write the first such text. No line → the default.
+Commit messages, replies, and other text a person reads follow `CONVENTIONS-writing.md`. A `writing-style: <path>` line in your prompt replaces it: read that file instead, once, before you write the first such text. No line → `CONVENTIONS-writing.md`.
 
 ## How much to decide
 

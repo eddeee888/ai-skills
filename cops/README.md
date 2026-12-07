@@ -227,7 +227,7 @@ Everything COPS writes — PR comments, replies, descriptions, commit messages, 
 - **Your file replaces the default.** The main chat reads it before writing, and passes `writing-style: <path>` to `pr-oracle` and `pr-sidekick` calls, which read it when they draft text.
 - **Formats still apply.** Comment labels, the skill signature, PR body sections, and link formats are parsed by other skills, so a style file can't change them.
 - **Precedence is unchanged.** Your ask in the conversation, the repo's `CLAUDE.md`, and remembered rules still win over the style file.
-- **Unset → the default.** Set but unreadable → the hook prints `COPS writing style unavailable` and the skill tells you once.
+- **Unset → the default.** The hook still prints the default file's path, so the default and your file reach the same places. Set but unreadable → the hook prints `COPS writing style unavailable` plus the default path, and the skill tells you once.
 - **Cloud sessions** need the file inside the container, e.g. in an added repository such as `/home/user/agent-memory/writing-style.md`.
 
 ### Workspace memory

@@ -141,7 +141,7 @@ Any model name the host accepts for a subagent works; `inherit` runs on the sess
 
 ### Writing style
 
-COPS writes PR comments, descriptions, commits, and reports in the style of [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md). To use your own, set `COPS_WRITING_STYLE` to a Markdown file: absolute, `~/…`, or `$HOME/…` ([Writing style](cops/README.md#writing-style)). Your file replaces the default rules; labels, signatures, and PR body sections still apply. The session-start hook prints `COPS writing style: …`, or `COPS writing style unavailable` when the file can't be read.
+COPS writes PR comments, descriptions, commits, and reports in the style of [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md). To use your own, set `COPS_WRITING_STYLE` to a Markdown file: absolute, `~/…`, or `$HOME/…` ([Writing style](cops/README.md#writing-style)). Your file replaces the default rules; labels, signatures, and PR body sections still apply. The session-start hook always prints `COPS writing style: <path>` (your file, or the default when unset), and adds `COPS writing style unavailable` when your file can't be read.
 
 ### Putting it together
 

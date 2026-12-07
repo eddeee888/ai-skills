@@ -86,22 +86,25 @@ context="$context
 COPS models: light=$(model_value "${COPS_MODEL_LIGHT:-}" "$default_light") standard=$(model_value "${COPS_MODEL_STANDARD:-}" "$default_standard") deep=$(model_value "${COPS_MODEL_DEEP:-}" "$default_deep")
 Pass a call's tier value as the subagent model, or omit the model for \`inherit\` (\`CONVENTIONS-orchestration.md\` → \"Hand long loops to a subagent\")."
 
-# A user's own writing-style file from COPS_WRITING_STYLE replaces CONVENTIONS-writing.md; unset → say nothing, the default applies.
+# COPS writing style: always name one file. A readable COPS_WRITING_STYLE file replaces the plugin's own CONVENTIONS-writing.md.
+default_writing_dir="$(canonical_path "$(dirname "$0")/..")"
+writing_file="$default_writing_dir/CONVENTIONS-writing.md"
+writing_notice=""
 writing_style="${COPS_WRITING_STYLE:-}"
 if [ -n "$writing_style" ]; then
-  writing_file="$(expand_path "$writing_style")"
-  writing_dir="$(canonical_path "$(dirname "$writing_file")" || true)"
-  case "$writing_file" in *$'\n'* | *$'\r'*) writing_dir="" ;; esac
-  if [ -n "$writing_dir" ] && [ -f "$writing_file" ] && [ -r "$writing_file" ]; then
-    writing_file="$writing_dir/$(basename "$writing_file")"
-    context="$context
-COPS writing style: $writing_file
-Read this file in place of \`CONVENTIONS-writing.md\` before writing text, and pass \`writing-style: $writing_file\` to every pr-oracle call and every pr-sidekick call, or their fallback subagents (a style file, not memory)."
+  user_file="$(expand_path "$writing_style")"
+  user_dir="$(canonical_path "$(dirname "$user_file")" || true)"
+  case "$user_file" in *$'\n'* | *$'\r'*) user_dir="" ;; esac
+  if [ -n "$user_dir" ] && [ -f "$user_file" ] && [ -r "$user_file" ]; then
+    writing_file="$user_dir/$(basename "$user_file")"
   else
-    context="$context
-COPS writing style unavailable: COPS_WRITING_STYLE does not name a readable file, so \`CONVENTIONS-writing.md\` applies. At the first COPS skill or agent call this session, tell the user once."
+    writing_notice="COPS writing style unavailable: COPS_WRITING_STYLE does not name a readable file, so \`CONVENTIONS-writing.md\` applies. At the first COPS skill or agent call this session, tell the user once.
+"
   fi
 fi
+context="$context
+${writing_notice}COPS writing style: $writing_file
+Read this file before writing text, and pass \`writing-style: $writing_file\` to every pr-oracle call and every pr-sidekick call, or their fallback subagents (a style file, not memory)."
 
 if [ "$mode" = cursor ]; then
   if [ -n "$context" ]; then
