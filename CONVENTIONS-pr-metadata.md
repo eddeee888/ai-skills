@@ -49,13 +49,7 @@ Without a repo template: `## Why`, `## What`, `## Verification`, `## Resources`;
 - **Verification** — per `CONVENTIONS-verification.md`.
 - **Resources** — the tracked issue or task source, plus real external context; omit when empty.
 
-Bold per "Bold the critical claim"; drive-bys per "Split What into Main and Drive-by".
-
-## Bold the critical claim in Why/What/Verification bullets
-
-*Default* — the user's ask in this conversation, or an `overrides:` line in the `pr-oracle` profile naming this section (without the oracle: a different rule in the repo's `CLAUDE.md` or `CONTRIBUTING.md` — "Companion plugin: `cops`"), replaces it ("Defaults and contracts").
-
-Bold (`**...**`) only the causal reason, chosen rationale, caveat, or other critical fact in a Why/What/Verification bullet, never the whole sentence. If nothing is critical, use no bold.
+Bold per `CONVENTIONS-writing.md` → "Emphasis is rare"; drive-bys per "Split What into Main and Drive-by".
 
 ## Split What into Main and Drive-by
 

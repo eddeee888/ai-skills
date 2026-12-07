@@ -356,6 +356,7 @@ validate_budgets() {
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
   check_budget "CONVENTIONS-evidence.md" 585 "convention file"
   check_budget "CONVENTIONS-verification.md" 312 "convention file"
+  check_budget "CONVENTIONS-writing.md" 560 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
   while IFS= read -r -d '' path; do

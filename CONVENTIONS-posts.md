@@ -8,12 +8,10 @@ Every inline comment starts with bold `**Question:**`, `**Suggestion:**`, `**Iss
 
 *Default* — the user's ask in this conversation, or an `overrides:` line in the `pr-oracle` profile naming this section (without the oracle: a different rule in the repo's `CLAUDE.md` or `CONTRIBUTING.md` — "Companion plugin: `cops`"), replaces it ("Defaults and contracts").
 
-Every inline comment, reply, review body, and issue comment is only as long as needed:
+Every inline comment, reply, review body, and issue comment follows `CONVENTIONS-writing.md` → "Only as long as needed", plus:
 
-- One point → one or two sentences.
-- Multiple points/sources → one answer sentence, then one point per bullet, source at that bullet's end. A bullet may contain a needed code block.
-- Remove restated questions, visible diff/thread facts, hedges, and repetitive closings.
-- Label stays first line and is not repeated; signature is its own final paragraph.
+- Multiple points/sources → each source at its bullet's end. A bullet may contain a needed code block.
+- Label stays first line; signature is its own final paragraph.
 
 Issue and PR descriptions use their templates.
 
@@ -21,7 +19,7 @@ Issue and PR descriptions use their templates.
 
 *Default* — the user's ask in this conversation, or an `overrides:` line in the `pr-oracle` profile naming this section (without the oracle: a different rule in the repo's `CLAUDE.md` or `CONTRIBUTING.md` — "Companion plugin: `cops`"), replaces it ("Defaults and contracts").
 
-Every source in posted GitHub text is an openable link.
+Every source in posted GitHub text (`CONVENTIONS-writing.md` → "Claims carry evidence") is an openable link.
 
 - **Code** → commit-pinned permalink `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<line>` with `` `<owner>/<repo>` `<path>:<line>` `` link text. An unlinked path is not a source.
 - **Anything else** → its URL.
