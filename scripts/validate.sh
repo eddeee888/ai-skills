@@ -906,6 +906,11 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
 
   require_markers "cops/references/pr-oracle/modes/draft-author-notes.md" "author note YAML" \
     "mode: draft-author-notes" "remove-instead:" "task source required"
+  for path in cops/references/pr-oracle/modes/review-pr.md \
+    cops/references/pr-oracle/modes/draft-author-notes.md; do
+    require_markers "$path" "writing style pointer" \
+      "CONVENTIONS-writing.md"
+  done
   require_markers "cops/skills/pr-review/post-review.md" "headRefOid posting" \
     'saved `headRefOid`' '`COMMENT` by default'
   require_markers "cops/skills/pr-review/post-review.md" "strict rejection" \
