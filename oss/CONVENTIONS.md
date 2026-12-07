@@ -4,7 +4,7 @@ Rules shared by marketplace skills and the `pr-oracle` checks that enforce them.
 
 ## Distribution and sync
 
-Each plugin carries an identical copy of this core file and its seven reference files at its root, two levels above each `SKILL.md`. Edit the eight root files, then run `bash scripts/sync-conventions.sh` to copy all eight over `cops/` and `oss/`.
+Each plugin carries an identical copy of this core file and its eight reference files at its root, two levels above each `SKILL.md`. Edit the nine root files, then run `bash scripts/sync-conventions.sh` to copy all nine over `cops/` and `oss/`.
 
 ## Defaults and contracts
 
@@ -15,6 +15,16 @@ Each indexed section is:
 
 ## Index
 
+- `CONVENTIONS-writing.md` — applies to all writing; the files below add context formats
+  - Scope: all text a skill writes or a person writes for a skill
+  - Lead with the point
+  - Only as long as needed
+  - One idea, one place
+  - Claims carry evidence
+  - Emphasis is rare
+  - Exact over summarised
+  - Plain words
+  - Skill and reference files
 - `CONVENTIONS-orchestration.md`
   - Hand long loops to a subagent
   - Handoffs in the final report
@@ -40,7 +50,6 @@ Each indexed section is:
   - Non-issue branch naming: `<type>/<short-slug>`
   - Task size: `Size: Small — <reason>`
   - PR body format
-  - Bold the critical claim in Why/What/Verification bullets
   - Split What into Main and Drive-by
   - Commit trailers: `Skill:` / `Approved-by:`
 - `CONVENTIONS-evidence.md`

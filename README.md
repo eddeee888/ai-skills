@@ -139,6 +139,10 @@ Each subagent call runs at a tier; set a tier's model with an env variable ([Sub
 
 Any model name the host accepts for a subagent works; `inherit` runs on the session's model. Unset, empty, or invalid values fall back to the default. Cursor can't set a model per call, so every tier there is `inherit`. The session-start hook prints the resolved values as `COPS models: light=… standard=… deep=…`.
 
+### Writing style
+
+COPS writes PR comments, descriptions, commits, and reports in the style of [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md). To use your own, set `COPS_WRITING_STYLE` to a Markdown file: absolute, `~/…`, or `$HOME/…` ([Writing style](cops/README.md#writing-style)). Your file replaces the default rules; labels, signatures, and PR body sections still apply. The session-start hook always prints `COPS writing style: <path>` (your file, or the default when unset), and adds `COPS writing style unavailable` when your file can't be read.
+
 ### Putting it together
 
 Claude Code, in `~/.claude/settings.json` (for a cloud environment, put the same values in its variables, with `PR_MEMORY_PATH=/home/user/agent-memory`):
@@ -165,7 +169,7 @@ Then run a skill, e.g. `/cops:pr-review <PR URL>`: its report ends with a `Hando
 
 - Catalogs: [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) (Claude Code), [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) (Cursor).
 - Each plugin: `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` manifests; skills in `skills/<skill-name>/SKILL.md`.
-- [`CONVENTIONS.md`](CONVENTIONS.md) and its seven indexed reference files hold rules shared by more than one skill (e.g. the `[package-name]` monorepo title prefix), so skills point to them instead of restating them. Rules marked *Default* can be overridden by a repo's `CLAUDE.md`, the oracle's memory, or the current conversation; the rest are contracts. An installed plugin only gets its own directory, so `oss/` and `cops/` each carry identical copies of all eight files — edit the root set, then run `bash scripts/sync-conventions.sh` to copy it over both.
+- [`CONVENTIONS.md`](CONVENTIONS.md) and its eight indexed reference files hold rules shared by more than one skill (e.g. the `[package-name]` monorepo title prefix), so skills point to them instead of restating them. [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md) sets the writing style for everything the skills produce and for the skill files themselves; follow it when editing this repository. Rules marked *Default* can be overridden by a repo's `CLAUDE.md`, the oracle's memory, or the current conversation; the rest are contracts. An installed plugin only gets its own directory, so `oss/` and `cops/` each carry identical copies of all nine files — edit the root set, then run `bash scripts/sync-conventions.sh` to copy it over both.
 
 ## Development
 

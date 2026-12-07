@@ -161,6 +161,28 @@ validate_memory_context_models() {
     fail "$script" "cursor output must be JSON with '$expected'; got: $out"
 }
 
+# Run the session-start hook and check its writing-style lines: the default path when unset, the user's path when readable, a notice plus the default path otherwise.
+validate_memory_context_writing_style() {
+  local script="$ROOT/cops/hooks/memory-context.sh" out dir default_style
+  out="$(env -u COPS_WRITING_STYLE -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
+  default_style="$(cd "$ROOT/cops" && pwd -P)/CONVENTIONS-writing.md"
+  printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
+    fail "$script" "unset COPS_WRITING_STYLE must print the plugin's default style path $default_style; got: $out"
+  dir="$(mktemp -d)"
+  printf '# style\n' >"$dir/style.md"
+  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
+    bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS writing style: $(cd "$dir" && pwd -P)/style.md" ||
+    fail "$script" "a readable COPS_WRITING_STYLE must print its absolute path; got: $out"
+  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
+    bash "$script" claude 2>&1)"
+  printf '%s' "$out" | grep -Fq "COPS writing style unavailable:" ||
+    fail "$script" "a missing COPS_WRITING_STYLE file must print the unavailable notice; got: $out"
+  printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
+    fail "$script" "a missing COPS_WRITING_STYLE file must still print the default style path; got: $out"
+  rm -rf "$dir"
+}
+
 # Decode percent-encoded Markdown link components.
 url_decode() {
   local value="${1//+/ }"
@@ -356,6 +378,7 @@ validate_budgets() {
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
   check_budget "CONVENTIONS-evidence.md" 585 "convention file"
   check_budget "CONVENTIONS-verification.md" 312 "convention file"
+  check_budget "CONVENTIONS-writing.md" 560 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
   while IFS= read -r -d '' path; do
@@ -385,7 +408,7 @@ validate_budgets() {
   review_files=(
     "cops/skills/pr-review/SKILL.md:410"
     "cops/skills/pr-review/post-review.md:220"
-    "cops/agents/pr-oracle.md:405"
+    "cops/agents/pr-oracle.md:425"
     "cops/references/pr-oracle/memory.md:233"
     "cops/references/pr-oracle/review-evidence.md:260"
     "cops/references/pr-oracle/modes/review-pr.md:420"
@@ -886,6 +909,11 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
 
   require_markers "cops/references/pr-oracle/modes/draft-author-notes.md" "author note YAML" \
     "mode: draft-author-notes" "remove-instead:" "task source required"
+  for path in cops/references/pr-oracle/modes/review-pr.md \
+    cops/references/pr-oracle/modes/draft-author-notes.md; do
+    require_markers "$path" "writing style pointer" \
+      "CONVENTIONS-writing.md"
+  done
   require_markers "cops/skills/pr-review/post-review.md" "headRefOid posting" \
     'saved `headRefOid`' '`COMMENT` by default'
   require_markers "cops/skills/pr-review/post-review.md" "strict rejection" \
@@ -1009,6 +1037,7 @@ validate_convention_copies
 validate_orchestration_handoffs
 validate_autopilot_chain
 validate_memory_context_models
+validate_memory_context_writing_style
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions
@@ -1032,4 +1061,4 @@ if [ "${#errors[@]}" -ne 0 ]; then
   exit 1
 fi
 
-echo "Validation passed: JSON, shell syntax, convention copies, orchestration handoffs, session-start model tiers, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."
+echo "Validation passed: JSON, shell syntax, convention copies, orchestration handoffs, session-start model tiers and writing style, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."
