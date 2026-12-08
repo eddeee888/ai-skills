@@ -12,7 +12,7 @@ The session-start `COPS writing style:` path is this file, or the user's `COPS_W
 
 *Default* — overridable as "Scope" says.
 
-The first sentence, bullet, or title line states the answer, effect, decision, or ask. Context and reasoning follow. A title names the net effect in the imperative.
+The first sentence, bullet, or title line states the answer, effect, decision, or ask. Context and reasoning follow, after a paragraph break in a multi-paragraph post. A title names the net effect in the imperative.
 
 ## Only as long as needed
 
