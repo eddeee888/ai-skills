@@ -19,7 +19,7 @@ The first sentence, bullet, or title line states the answer, effect, decision, o
 *Default* — overridable as "Scope" says.
 
 - One point → one or two sentences.
-- Three or more points → one lead sentence, then one point per bullet.
+- Several points → one lead sentence, then one point per bullet.
 - Cut restated questions, facts the reader can already see (the diff, the thread, the file above), hedges, filler, and sign-offs.
 - A heading or label is not repeated in the sentence under it.
 
