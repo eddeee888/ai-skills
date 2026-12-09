@@ -7,9 +7,11 @@ Use optional `review_body` only for one verified whole-PR finding inherently lac
 Each body starts with exactly one bold label:
 
 - `**Question:**` only when complete evidence cannot explain motivation or behavior.
-- `**Suggestion:**` names a better implementation. A fenced `suggestion` exactly replaces all anchored lines with preserved indentation. A suggestion that adds an idea to a paragraph is itself a finding.
+- `**Suggestion:**` names a better implementation. A fenced `suggestion` exactly replaces all anchored lines with preserved indentation.
 - `**Issue:**` names a concrete failing input/case. Critical behavior is always an issue and suggests a `// FIXME`; without a failing case, use a question.
 - `**Test:**` names the missing case for changed behavior, a fix, or a new branch; never merely asks for tests.
+
+A suggestion that adds an idea to a paragraph is itself a finding.
 
 Length and style follow `../../../CONVENTIONS-writing.md` (a `writing-style` input replaces it). Sources are openable links: code uses saved-SHA GitHub permalinks with repo/path/line text; others use URLs. Allow PR-repo/public sources; omit private/sign-in sources and note this in `unverified`. Never mention memory or rule IDs in `body`, or add signatures. `rule` is private to the caller's stats and never posted.
 
