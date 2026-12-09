@@ -7,7 +7,7 @@ Use optional `review_body` only for one verified whole-PR finding inherently lac
 Each body starts with exactly one bold label:
 
 - `**Question:**` only when complete evidence cannot explain motivation or behavior.
-- `**Suggestion:**` names a better implementation. A fenced `suggestion` exactly replaces all anchored lines with preserved indentation.
+- `**Suggestion:**` names a better implementation. A fenced `suggestion` exactly replaces all anchored lines with preserved indentation. A suggestion that adds an idea to a paragraph is itself a finding.
 - `**Issue:**` names a concrete failing input/case. Critical behavior is always an issue and suggests a `// FIXME`; without a failing case, use a question.
 - `**Test:**` names the missing case for changed behavior, a fix, or a new branch; never merely asks for tests.
 
