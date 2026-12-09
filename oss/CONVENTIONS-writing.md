@@ -27,7 +27,7 @@ The first sentence, bullet, or title line states the answer, effect, decision, o
 
 *Default* — overridable as "Scope" says.
 
-Put each idea in one place:
+Split text where the idea changes:
 
 - One comment per decision, one paragraph per idea, one bullet per point, one section per rule.
 - A new idea added to a paragraph goes in a new paragraph or bullet.
