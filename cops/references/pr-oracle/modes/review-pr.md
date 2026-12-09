@@ -11,7 +11,7 @@ Each body starts with exactly one bold label:
 - `**Issue:**` names a concrete failing input/case. Critical behavior is always an issue and suggests a `// FIXME`; without a failing case, use a question.
 - `**Test:**` names the missing case for changed behavior, a fix, or a new branch; never merely asks for tests.
 
-A `suggestion` that adds a new idea puts it in its own paragraph or bullet, not at the end of an existing paragraph.
+Prose in a fenced `suggestion` follows the same writing style as the body.
 
 Length and style follow `../../../CONVENTIONS-writing.md` (a `writing-style` input replaces it). Sources are openable links: code uses saved-SHA GitHub permalinks with repo/path/line text; others use URLs. Allow PR-repo/public sources; omit private/sign-in sources and note this in `unverified`. Never mention memory or rule IDs in `body`, or add signatures. `rule` is private to the caller's stats and never posted.
 
