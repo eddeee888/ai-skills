@@ -30,6 +30,7 @@ The first sentence, bullet, or title line states the answer, effect, decision, o
 Split text where the idea changes:
 
 - One comment per decision, one paragraph per idea, one bullet per point, one section per rule.
+- A new idea added to a paragraph goes in a new paragraph or bullet.
 - Steps the reader acts on stay apart from descriptions.
 - A later mention links or points to the first instead of restating it.
 
