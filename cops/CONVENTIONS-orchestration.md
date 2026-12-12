@@ -50,7 +50,7 @@ Final-report users: every `cops` and `oss` skill.
 
 ## Suggesting next steps
 
-A skill never runs another skill to finish, except under "Autopilot runs"; it only suggests each applicable step once before `Handoffs:`, only for the user's own PR, per `gh api user --jq .login` or `get_me`.
+A skill never runs another skill to finish, except under "Autopilot runs"; it only suggests each applicable step once before `Handoffs:`, only for the user's own PR, by login (`CONVENTIONS-pr-metadata.md` → "Commit trailers").
 
 - PR just opened → `/cops:pr-review self-reviews it; "fix, no post" skips posting.` (`/pr-review` on Cursor).
 - An existing PR was pushed; title/body may be stale → `The PR's title and description may now be stale; /cops:pr-wrap-up will update them.` (`/pr-wrap-up` on Cursor).
