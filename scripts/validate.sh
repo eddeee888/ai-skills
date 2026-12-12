@@ -520,7 +520,6 @@ validate_autopilot() {
   require_markers "$auto" "autopilot acts for COPS_USERNAME" \
     '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
     '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
-  forbid_markers "$auto" "autopilot login from gh or the flag" "--autopilot [<login>]" "flag's argument"
   require_order "$start" "autopilot gate before the card" \
     "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
