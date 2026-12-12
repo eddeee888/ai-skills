@@ -16,7 +16,7 @@ GitHub steps below are `gh api` commands. On the MCP route, use the GitHub MCP t
 - URL or number → fetch the body and last 10 comments: `gh api repos/<owner>/<repo>/issues/<number> --jq '{number,title,body,url:.html_url,state,labels:[.labels[].name],total:.comments}'`, then `gh api --paginate repos/<owner>/<repo>/issues/<number>/comments --jq '.[] | {author:{login:.user.login},body} | @json' | tail -n 10`. Read earlier comments only when needed and `total` shows more.
 - Conversation description → treat it as the issue. If it is a one-liner without a use case or shape, ask a clarifying question before sizing. First search all states for duplicates: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue <keywords>' --jq '.items[] | {number,title,state,html_url}'`. A match, including a closed one, means point the user to it and stop instead of duplicating the analysis.
 
-In a monorepo, obtain the `scout-repo` profile from `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor when available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass the selected `GitHub route:`, and pass its package map to the survey. If unavailable, let the survey discover the layout.
+In a monorepo, obtain the `scout-repo` profile from `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor when available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass the `GitHub route:` in effect, and pass its package map to the survey. If unavailable, let the survey discover the layout.
 
 Classify before surveying:
 
