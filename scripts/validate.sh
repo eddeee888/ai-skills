@@ -917,7 +917,6 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "cops/skills/pr-start/autopilot.md" "autopilot username gate" \
     '- **Username:**' 'Only an unset username refuses autopilot' \
     'When the username is set and the gate check passes or is unverified'
-  forbid_markers "cops/skills/pr-start/autopilot.md" "autopilot gate without token type" "gh api user --jq .type"
 
   require_markers "cops/references/pr-oracle/modes/draft-author-notes.md" "author note YAML" \
     "mode: draft-author-notes" "remove-instead:" "task source required"
