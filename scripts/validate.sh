@@ -952,7 +952,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
       "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
       "/.local/share/cops-memory" "~/.claude/agent-memory"
   done
-  # The settings are COPS_MEMORY_PATH and COPS_USERNAME; the old prefix is split so this file doesn't match it.
+  # Settings names start with COPS_; the forbidden prefix is split so this file doesn't match itself.
   for path in cops/hooks/memory-context.sh cops/hooks/cursor-hooks.json cops/agents/pr-oracle.md \
     cops/references/pr-oracle/memory.md cops/README.md README.md \
     cops/.claude-plugin/plugin.json cops/.cursor-plugin/plugin.json; do
