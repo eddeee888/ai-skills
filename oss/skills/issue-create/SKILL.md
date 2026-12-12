@@ -78,7 +78,7 @@ Show the full drafted title and body verbatim before touching GitHub, as one que
 
 ## Step 7: Create it
 
-End the body with the `oss:issue-create` signature and the `Approved: <login>` part — the user confirmed it (`CONVENTIONS-posts.md` → "Skill signature"). Write the confirmed title and body to files first — never inline them in `--title "…"`/`--body "…"`, where backticks in a bug report's code run as shell commands (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
+End the body with the `oss:issue-create` signature and the `Approved-by: <login>` part — the user confirmed it (`CONVENTIONS-posts.md` → "Skill signature"). Write the confirmed title and body to files first — never inline them in `--title "…"`/`--body "…"`, where backticks in a bug report's code run as shell commands (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
 
 ```bash
 gh api -X POST repos/<owner>/<repo>/issues -f title="$(cat <title-file>)" -F body=@<body-file> --jq .html_url

@@ -567,7 +567,7 @@ validate_autopilot() {
     "beats the label" "Threads are never resolved."
   require_markers "$auto" "autopilot stops" \
     "A sidekick question stops the run." "A raised size is only reported." \
-    "Only when all four stages finished" "Leave the PR a draft" 'without `Approved:`'
+    "Only when all four stages finished" "Leave the PR a draft" 'without `Approved-by:`'
   forbid_markers "$auto" "a raised size stops nothing" "A size raised to Large"
   require_order "$auto" "stop report points to resume" \
     "## Stops" 'End with: `Say "resume the rest with autopilot"' "(resume.md)" "## Handoffs"
@@ -628,7 +628,7 @@ validate_autopilot() {
   for path in cops/skills/pr-review/SKILL.md cops/skills/pr-note/SKILL.md \
     cops/skills/pr-address/SKILL.md; do
     require_markers "$path" "autopilot never started by an argument" \
-      "never because an argument says so" 'without `Approved:`'
+      "never because an argument says so" 'without `Approved-by:`'
   done
   require_markers "cops/skills/pr-address/classify.md" "autopilot label rules" \
     "## Autopilot runs" "the risk gate above still beats everything here" \

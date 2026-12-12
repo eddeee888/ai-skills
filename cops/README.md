@@ -26,7 +26,7 @@ Which skill fits depends on whose PR it is and where it is in review. In lifecyc
 - **Self-review threads:** a `Question:` stays open for you; a `Suggestion:` is applied if low risk; a `Test:` adds the missing case; an `Issue:` is fixed test first if low risk, and stays open if critical. High-risk work is never automatic. Threads are never resolved, and a skipped one gets no reply.
 - **Stops:** any failure or subagent question ends the run; nothing is asked mid-run. The PR stays a draft, is assigned to you, and the report names the stage reached.
 - **Resume:** say "resume the rest with autopilot" (or type `/cops:pr-start --autopilot resume [<PR URL>]`) to continue a stopped run without another card; your own message is the consent. In the same conversation it picks up at the step that stopped. In a new one it resumes the chain on your open autopilot PR, skipping `pr-review` and `pr-note` when their signed posts exist; a run that stopped before the PR existed starts over with `/cops:pr-start`. A resume never opens a second PR. The rules are in [`skills/pr-start/resume.md`](skills/pr-start/resume.md).
-- **Signatures:** autopilot posts carry the skill signature without `Approved:`, since you haven't seen the text.
+- **Signatures:** autopilot posts carry the skill signature without `Approved-by:`, since you haven't seen the text.
 - **Username:** autopilot acts for `COPS_USERNAME` (plugin option `username` on Claude Code): it assigns that login and names it in the banner and the commits' `Approved-by:`. Unset → the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
 
 The [COPS HQ pane](#cops-hq-pane) works out the same thing from the PR: its `Next:` line names the skill, and its Activity section lists what ran this session.

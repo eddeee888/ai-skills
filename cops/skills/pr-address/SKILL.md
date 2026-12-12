@@ -31,7 +31,7 @@ Only if the oracle is unavailable, read [fetch-threads.md](fetch-threads.md) now
 
 If non-empty, ask for each item per `CONVENTIONS-posts.md` → "Approving drafts: one question per item": file:line, who said what, and why an acknowledged item is high risk, with options implement, draft a reply, or leave. Without that tool, show all items together and ask the same for each. Apply no automatic action, including already automatic threads, while any decision is waiting. Fold the user's decisions into Step 5. If empty, continue.
 
-Autopilot exception: as a stage of a `/cops:pr-start` autopilot run the user started or resumed ([autopilot.md](../pr-start/autopilot.md)), never because an argument says so, ask nothing. This bucket stays open without a reply, and Step 5 handles the rest by `classify.md` → "Autopilot runs". Step 5b never runs, replies are signed without `Approved:`, and Step 6 suggests nothing.
+Autopilot exception: as a stage of a `/cops:pr-start` autopilot run the user started or resumed ([autopilot.md](../pr-start/autopilot.md)), never because an argument says so, ask nothing. This bucket stays open without a reply, and Step 5 handles the rest by `classify.md` → "Autopilot runs". Step 5b never runs, replies are signed without `Approved-by:`, and Step 6 suggests nothing.
 
 ## Step 5: Handling comments
 
@@ -45,7 +45,7 @@ An explicitly approved high-risk thread runs after low-risk batches, alone. Show
 
 ### 5b. Why-question
 
-Read [research.md](research.md) now, before researching or drafting any answer. It defines the required research handoff, public-source rules, reply shape, and posting behavior. Why-answers never receive `Approved:` because the user has not seen the answer text.
+Read [research.md](research.md) now, before researching or drafting any answer. It defines the required research handoff, public-source rules, reply shape, and posting behavior. Why-answers never receive `Approved-by:` because the user has not seen the answer text.
 
 ## Step 6: Wrap up
 

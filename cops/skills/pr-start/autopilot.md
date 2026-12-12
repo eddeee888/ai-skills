@@ -84,7 +84,7 @@ Each stage is its own skill run. On Claude Code, call the Skill tool with the st
 A stage follows its own SKILL.md, including its `Handoffs:` list, with the autopilot difference each file names:
 
 - It asks nothing. A point where it would ask or wait for the user is a stop, except the confirmations autopilot replaces: the review, the notes, and the address rules.
-- Its posts carry the skill signature without `Approved:`, since the user has not seen the text (`CONVENTIONS-posts.md` → "Skill signature").
+- Its posts carry the skill signature without `Approved-by:`, since the user has not seen the text (`CONVENTIONS-posts.md` → "Skill signature").
 - A `memory-candidate:` line is not a stop: hold it, save nothing, and show it in the final report.
 - It suggests no next step.
 - A stage with nothing to do (no findings, no threads, already current, nothing unexplained) has finished.

@@ -23,6 +23,6 @@ The mode's semantics are authoritative: `Note:` explains an otherwise unexplaine
 
 Run only after the user confirmed the draft in SKILL.md Step 4. Reject any comment missing a bold `**Note:**`/`**Drive-by:**` label, exceeding the 10-comment cap, or lacking a verified new-side changed-line anchor.
 
-Sign each accepted comment with `cops:pr-note` and `Approved: <login>` (`CONVENTIONS-posts.md` → "Skill signature"). Keep the top-level body empty. Follow [post-review.md](../pr-review/post-review.md), using `pr-note.json` on the `gh` route, to post exactly one `COMMENT` review. If no accepted comments remain, post nothing.
+Sign each accepted comment with `cops:pr-note` and `Approved-by: <login>` (`CONVENTIONS-posts.md` → "Skill signature"). Keep the top-level body empty. Follow [post-review.md](../pr-review/post-review.md), using `pr-note.json` on the `gh` route, to post exactly one `COMMENT` review. If no accepted comments remain, post nothing.
 
 Report `pending review left: <what failed>` exactly when applicable. Never post a second review for the same notes.

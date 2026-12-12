@@ -46,7 +46,7 @@ Say plainly that a bug analysis has not confirmed the bug is real. This skill en
 
 ## Step 4: Sharing and filing gates
 
-- Existing issue and user asks to share → draft a comment (`CONVENTIONS-posts.md` → "Comment body" and "Citing sources"), show it verbatim, and post only after confirmation. Sign it `oss:issue-analyze`, `Approved: <login>` (`CONVENTIONS-posts.md` → "Skill signature"), write it to a file, then run `gh api -X POST repos/<owner>/<repo>/issues/<number>/comments -F body=@<file> --jq .html_url` (`CONVENTIONS-github.md` → "Passing drafted text to `gh`").
+- Existing issue and user asks to share → draft a comment (`CONVENTIONS-posts.md` → "Comment body" and "Citing sources"), show it verbatim, and post only after confirmation. Sign it `oss:issue-analyze`, `Approved-by: <login>` (`CONVENTIONS-posts.md` → "Skill signature"), write it to a file, then run `gh api -X POST repos/<owner>/<repo>/issues/<number>/comments -F body=@<file> --jq .html_url` (`CONVENTIONS-github.md` → "Passing drafted text to `gh`").
 - Unfiled plain-text bug and user wants it filed → hand off to `issue-create`, carrying the root-cause hypothesis. Do not draft it here.
 - Unfiled plain-text feature and user wants it filed → because `issue-create` drafts only bug reports, draft the title/body here using the repository's feature-request template when present and link sources (`CONVENTIONS-posts.md` → "Citing sources"). Show it and wait for confirmation. Then sign the body as above, write title/body files, and run `gh api -X POST repos/<owner>/<repo>/issues -f title="$(cat <title-file>)" -F body=@<body-file> --jq .html_url` (`CONVENTIONS-github.md` → "Passing drafted text to `gh`").
 
