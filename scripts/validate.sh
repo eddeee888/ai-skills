@@ -585,7 +585,7 @@ validate_autopilot() {
   require_order "$resume" "resume paths" \
     "## In the same conversation" "The card confirmed earlier in this conversation stands." \
     "with the user's answer as \`Resuming:\`" "## In a new conversation" \
-    "opened on autopilot (its body opens with a \`> [!NOTE]\` block starting \`Opened on autopilot by\`, or it has the \`autopilot\` label), and authored by the authenticated login" \
+    "opened on autopilot (its body opens with a \`> [!NOTE]\` block starting \`Opened on autopilot by\`, or it has the \`autopilot\` label), and authored by the \`COPS username:\` login" \
     "point to starting \`/cops:pr-start\` again" \
     "\`cops:pr-review\` is skipped when a review signed \`cops:pr-review\` exists" \
     "\`cops:pr-address\` and \`cops:pr-wrap-up\` always run" \
@@ -674,7 +674,7 @@ validate_behavioral_contracts() {
     '`learn-feedback` alone writes memory' "explicit intent"
 
   require_markers "cops/skills/pr-address/SKILL.md" "PR ownership" \
-    'Compare `author.login` with the authenticated login'
+    'Compare `author.login` with the `COPS username:` login'
   require_markers "cops/skills/pr-address/SKILL.md" "user decision gate" \
     "Apply no automatic action"
   require_markers "cops/skills/pr-address/SKILL.md" "never resolve" \

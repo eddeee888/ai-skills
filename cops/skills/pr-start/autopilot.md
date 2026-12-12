@@ -6,11 +6,9 @@ Read this at Step 1 when `--autopilot` was passed; otherwise at Step 3, before s
 
 `--autopilot` leads the command argument, takes no argument, and is not part of the task. Passing it skips the offer and runs autopilot unless the gate check fails.
 
-The run acts for one human: the login on the session-start `COPS username: <login>` line. That login is assigned the PR and named in the banner and in the commits' `Approved-by:`. Never take it from `gh api user`, the GitHub MCP server, Git, or the flag.
+The run acts for one human: the login on the session-start `COPS username: <login>` line (`CONVENTIONS-pr-metadata.md` → "Commit trailers"), never the flag. That login is assigned the PR and named in the banner and in the commits' `Approved-by:`.
 
 `COPS username unset:` instead → autopilot is refused, as "Gate check" says; the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
-
-Stage checks that compare the PR author with the authenticated login keep using the authenticated login.
 
 ## Gate check
 

@@ -35,7 +35,7 @@ Tag by the original comment's nature, not by the later go-ahead:
 
 Apply this section only when the caller passes the line `autopilot: yes`: the run is a pr-start autopilot stage. Nobody is asked, so every thread ends as `automatic` or left open, and the risk gate above still beats everything here.
 
-Only threads opened by the run's own self-review, signed `cops:pr-review` under the authenticated login with nobody else in them, can be `automatic`. Every other unresolved thread is left open. For those self-review threads the opening label decides:
+Only threads opened by the run's own self-review, signed `cops:pr-review` under the user's login with nobody else in them, can be `automatic`. Every other unresolved thread is left open. For those self-review threads the opening label decides:
 
 - `Question:` → left open for the user; the agent never answers its own question. No `why-question` is tagged.
 - `Suggestion:` → `automatic`, `authoritative`, if low risk.

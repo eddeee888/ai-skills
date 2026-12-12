@@ -12,12 +12,11 @@ Keep one route per `CONVENTIONS-github.md` → "GitHub access".
 ```bash
 gh api repos/<owner>/<repo>/pulls/<number> --jq '{number,url:.html_url,title,body,author:{login:.user.login},baseRefName:.base.ref,headRefName:.head.ref,headRefOid:.head.sha,draft,state,merged}'
 gh api --paginate repos/<owner>/<repo>/pulls/<number>/files --jq '.[].filename'
-gh api user --jq .login
 ```
 
 MCP: `pull_request_read` `get` and `get_files`.
 
-Use the named PR or the current branch's. Missing/closed/merged → stop. Keep `headRefOid` (full SHA). On the user's PR, mention impossible self-approval.
+Use the named PR or the current branch's. Missing/closed/merged → stop. Keep `headRefOid` (full SHA). On the user's PR (author is the `COPS username:` login), mention impossible self-approval.
 
 ## 2. Review
 

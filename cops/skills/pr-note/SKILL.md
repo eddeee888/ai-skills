@@ -12,13 +12,12 @@ Pick and keep one route exactly as `CONVENTIONS-github.md` → "GitHub access" s
 ```bash
 gh api repos/<owner>/<repo>/pulls/<number> --jq '{number,url:.html_url,title,body,author:{login:.user.login},headRefOid:.head.sha,state,merged}'
 gh api --paginate repos/<owner>/<repo>/pulls/<number>/files --jq '.[].filename'
-gh api user --jq .login
 ```
 
 Use the named PR, else the current branch's. Stop when:
 
 - no PR exists, or it is closed or merged;
-- `author.login` differs from the authenticated login—suggest `/cops:pr-review` (`/pr-review` on Cursor);
+- `author.login` differs from the `COPS username:` login (unset → ask the user once)—suggest `/cops:pr-review` (`/pr-review` on Cursor);
 - any review thread contains a comment by someone else—review has started.
 
 Fetch all review comments per `CONVENTIONS-github.md` → "GitHub access". Keep the full `headRefOid`, changed files, task sources, and lines covered by the user's existing `Note:`/`Drive-by:` comments. Never edit code, metadata, or threads.
