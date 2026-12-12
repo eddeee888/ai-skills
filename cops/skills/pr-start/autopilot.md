@@ -8,7 +8,7 @@ Read this at Step 1 when `--autopilot` was passed; otherwise at Step 3, before s
 
 The run acts for one human: the login on the session-start `COPS username: <login>` line. That login is assigned the PR and named in the banner and in the commits' `Approved-by:`. Never take it from `gh api user`, the GitHub MCP server, Git, or the flag.
 
-`COPS username unset:` instead → autopilot is not offered. With the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
+`COPS username unset:` instead → autopilot is refused, as "Gate check" says; the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
 
 Stage checks that compare the PR author with the authenticated login keep using the authenticated login.
 
@@ -21,14 +21,15 @@ gh api repos/<owner>/<repo> --jq .permissions.push
 ```
 
 - **Write access:** `permissions.push` is `true` (passes). Refuse only when it is `false` and `gh api user --jq .type` returns `User`. Anything else is unknown: `gh` missing, unauthenticated or erroring, no `permissions` field, a `Bot`, or `Resource not accessible by integration`. Record `push access unverified`; never treat unknown as `false`. Run no MCP or host-tool check.
+- **Username:** `COPS username unset:` refuses; a login passes.
 
 The `autopilot` label is optional and never a gate.
 
-Only a `false` from a `User` refuses autopilot: with the flag, say so and offer the normal run; without the flag, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
+Only an unset username or a `false` from a `User` refuses autopilot: with the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
 
 ## At the card
 
-When the gate check passes or is unverified, autopilot is offered, and choosing it is the user's call; the card shows no `Autopilot:` line unless a note applies. Each note is a bullet under `🤖 Autopilot: advisory`:
+When the username is set and the gate check passes or is unverified, autopilot is offered, and choosing it is the user's call; the card shows no `Autopilot:` line unless a note applies. Each note is a bullet under `🤖 Autopilot: advisory`:
 
 - `Large` when the Size is Large;
 - `high-risk scope (<area>)` when the scope touches security or auth, data loss, infrastructure or a public API;

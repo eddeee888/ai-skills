@@ -909,6 +909,9 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   forbid_markers "cops/skills/pr-address/SKILL.md" "pr-wrap-up owns stale evidence" "evidence stale"
   require_markers "cops/skills/pr-start/autopilot.md" "autopilot evidence report" \
     '`pending: drop`' '`stale`' '`manual`' '`not-captured`' "evidence never holds the finish step"
+  require_markers "cops/skills/pr-start/autopilot.md" "autopilot username gate" \
+    '- **Username:**' 'Only an unset username or a `false` from a `User` refuses autopilot' \
+    'When the username is set and the gate check passes or is unverified'
 
   require_markers "cops/references/pr-oracle/modes/draft-author-notes.md" "author note YAML" \
     "mode: draft-author-notes" "remove-instead:" "task source required"
