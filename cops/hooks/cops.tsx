@@ -87,12 +87,12 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
   }
   // The script's resolved root, so COPS_MEMORY_PATH counts as much as the option.
   const root = /^COPS memory root: (.+)$/m.exec(context)?.[1]
-  const memoryLogin = /^COPS username: (\S+)$/m.exec(context)?.[1]
+  const copsUsername = /^COPS username: (\S+)$/m.exec(context)?.[1]
   if (!root) {
     return { rules: [] }
   }
   const [personal, team] = await Promise.all([
-    memoryLogin ? readFile({ file: `${root}/users/${memoryLogin}/MEMORY.md` }) : undefined,
+    copsUsername ? readFile({ file: `${root}/users/${copsUsername}/MEMORY.md` }) : undefined,
     readFile({ file: `${root}/team/MEMORY.md` }),
   ])
   return {
@@ -121,9 +121,9 @@ const readMemoryGit = async ($: EngineInterface, { root }: { root: string }): Pr
 
 let hasWarnedCapacity = false
 
-const memoryPart = async ($: EngineInterface, { path, login }: { path: string; login: string }): Promise<string | undefined> => {
+const memoryPart = async ($: EngineInterface, { path, username }: { path: string; username: string }): Promise<string | undefined> => {
   const pluginRoot = $.plugin.root
-  const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', path, login])
+  const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', path, username])
   const isOn = ran?.exitCode === 0 && ran.stdout.includes('COPS memory root:')
   if ((await read($, isMemoryOn)) !== isOn) {
     await update($, isMemoryOn, () => isOn)
@@ -154,7 +154,7 @@ const memoryPart = async ($: EngineInterface, { path, login }: { path: string; l
   return describeMemory({ context: ran.stdout, usage, git })
 }
 
-type Memory = { path: string; login: string }
+type Memory = { path: string; username: string }
 let isStatusRefreshing = false
 
 const refreshStatus = async ($: EngineInterface, memory: Memory) => {
@@ -162,7 +162,7 @@ const refreshStatus = async ($: EngineInterface, memory: Memory) => {
   isStatusRefreshing = true
   try {
     // The host already labels the entry with the plugin's name.
-    $.ui.status(await memoryPart($, { path: memory.path, login: memory.login }))
+    $.ui.status(await memoryPart($, { path: memory.path, username: memory.username }))
   } finally {
     isStatusRefreshing = false
   }
@@ -341,7 +341,7 @@ const clearHandled = async ($: EngineInterface) => {
 export const register: Register = (on, options) => {
   const memory: Memory = {
     path: typeof options.memory_path === 'string' ? options.memory_path : '',
-    login: typeof options.username === 'string' ? options.username : '',
+    username: typeof options.username === 'string' ? options.username : '',
   }
 
   on('session.start', async ($, e, next) => {
@@ -357,7 +357,7 @@ export const register: Register = (on, options) => {
   on('session.end', async ($, e, next) => {
     try {
       const pluginRoot = $.plugin.root
-      const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.login])
+      const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.username])
       const root = ran?.exitCode === 0 && ran.stdout.includes('COPS memory root:') ? /^COPS memory root: (.+)$/m.exec(ran.stdout)?.[1] : undefined
       const git = root ? await readMemoryGit($, { root }) : undefined
       if (git?.uncommitted) {
@@ -402,7 +402,7 @@ export const register: Register = (on, options) => {
       const sentence = findRule({ text: e.text, origin: e.origin.kind })
       if (!sentence) return submitted
       const pluginRoot = $.plugin.root
-      const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.login])
+      const ran = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.username])
       if (ran?.exitCode === 0 && ran.stdout.includes('COPS memory root:')) await update($, ruleOffer, () => sentence)
     } catch (error) {
       reportFailure($, { step: 'rule-offer', what: 'offer to remember the rule you typed', error })
@@ -546,7 +546,7 @@ export const register: Register = (on, options) => {
         const pluginRoot = $.plugin.root
         let context
         if (found.length > 0) {
-          context = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.login])
+          context = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.username])
         }
         if (context?.exitCode === 0 && context.stdout.includes('COPS memory root:')) {
           const inbox = await readInbox($)
@@ -589,7 +589,7 @@ export const register: Register = (on, options) => {
         const isSidekick = agent === 'cops:pr-sidekick'
         if (isSidekick || (agent === 'cops:pr-oracle' && call.modes?.some(one => one === 'sweep-diff' || one === 'review-pr' || (one === 'brief-task' && !isSidekickBrief) || one === 'grill-description' || one === 'triage-threads'))) {
           const pluginRoot = $.plugin.root
-          const context = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.login])
+          const context = await runProcess($, ['bash', `${pluginRoot}/hooks/memory-context.sh`, 'claude', memory.path, memory.username])
           if (context?.exitCode === 0 && context.stdout.includes('COPS memory root:')) {
             const { rules } = await readMemory($, { context: context.stdout })
             const entries = rules.map(one => one.rule)

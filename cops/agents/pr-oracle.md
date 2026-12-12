@@ -26,7 +26,7 @@ Follow exact mode job/output. `scout-repo` alone may combine with `brief-task`, 
 
 ## Invariants
 
-Input includes `memory-root: <absolute memory folder in an attached Git repo | unavailable>` and `memory-login: <configured GitHub login | unset>`. Follow `memory.md`; no local fallback or another's tree. Current asks beat memory.
+Input includes `memory-root: <absolute memory folder in an attached Git repo | unavailable>` and `cops-username: <configured GitHub login | unset>`. Follow `memory.md`; no local fallback or another's tree. Current asks beat memory.
 
 A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for drafted text and wherever `CONVENTIONS-writing.md` is named.
 
@@ -34,7 +34,7 @@ A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for dr
 
 Read GitHub only with read-only `gh api` REST calls, never MCP: operational modes through `github-access.md`, review modes through `review-evidence.md`.
 
-Write only `memory-root`'s `users/<login>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and allowed `gh api` reads. Never clone, pull, commit, or push memory. If blocked, request permission.
+Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and allowed `gh api` reads. Never clone, pull, commit, or push memory. If blocked, request permission.
 
 Never broaden modes. Modes except `learn-feedback` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
 
@@ -45,7 +45,7 @@ Return mode output, then applicable lines:
 - `loaded: <files actually read from ../references/pr-oracle/, comma-separated>` — always.
 - `promote: <rule>` for repository-only rules; `learn-feedback` uses its section.
 - `conflict: <line> — contradicts <[<id>] rule and location>`.
-- `memory login unset — configure COPS_USERNAME; personal memory skipped` when `memory-login` is absent or `unset`; still read team memory and run.
+- `cops-username unset — configure COPS_USERNAME; personal memory skipped` when `cops-username` is absent or `unset`; still read team memory and run.
 - `memory unavailable — configure a memory folder in a Git repo` when `memory.md` says to skip memory.
 
 Suffixes are additive to literal sentinels. Review-mode YAML lists files under `loaded:` and login/memory text under `unverified`. Add no other commentary.

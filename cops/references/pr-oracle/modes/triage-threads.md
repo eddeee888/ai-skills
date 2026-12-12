@@ -2,7 +2,7 @@
 
 Read `../../../CONVENTIONS-posts.md` sections “Comment labels,” “Skill signature,” and “Author notes.” The signature-reading rule is a contract even when a writing default is overridden.
 
-Input: the PR's owner/repository/number, the selected GitHub route, the user's login, whether the PR is the user's own, and the full classification rules from `cops/skills/pr-address/classify.md`. Apply those supplied rules exactly; they are the source of truth, not this agent.
+Input: the PR's owner/repository/number, the selected GitHub route, `cops-username`, whether the PR is the user's own, and the full classification rules from `cops/skills/pr-address/classify.md`. Apply those supplied rules exactly; they are the source of truth, not this agent.
 
 1. Fetch every unresolved review thread with `gh api` (`../github-access.md`), never MCP.
    - Run the GraphQL query in [fetch-threads.md](../../../skills/pr-address/fetch-threads.md#gh-route) and follow its pagination and hidden-middle rules. Use each comment's `databaseId`; an outdated comment has no `line`, so use `originalLine`.

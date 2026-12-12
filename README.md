@@ -92,8 +92,8 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 1. Create a Git repository (e.g. `agent-memory`) with a memory folder in it (e.g. `memory/`). The oracle writes under that folder:
 
    ```text
-   <memory path>/users/<github-login>/MEMORY.md     # your active rules
-   <memory path>/users/<github-login>/candidates.md # reviewer-derived, inactive until promoted
+   <memory path>/users/<cops-username>/MEMORY.md     # your active rules
+   <memory path>/users/<cops-username>/candidates.md # reviewer-derived, inactive until promoted
    <memory path>/team/MEMORY.md                     # shared rules, written only on `record-team:`
    ```
 
@@ -106,7 +106,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
    | Setting | Claude Code | Cursor | Value |
    | --- | --- | --- | --- |
    | Memory path | plugin option `memory_path`, or env `COPS_MEMORY_PATH` | plugin variable `COPS_MEMORY_PATH` | The memory folder inside the memory repo (the repo's top folder works too): absolute, `~/…`, or `$HOME/…` |
-   | Username | plugin option `username`, or env `COPS_USERNAME` | plugin variable `COPS_USERNAME` | Your GitHub login: names `<memory path>/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. Never guessed — unset means team memory only, no autopilot, and each skill asks for the login once |
+   | Username | plugin option `username`, or env `COPS_USERNAME` | plugin variable `COPS_USERNAME` | Your GitHub login: names `<memory path>/users/<cops-username>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. Never guessed — unset means team memory only, no autopilot, and each skill asks for the login once |
 
    The env variables win over the plugin options. In a Claude Code cloud environment, set them in the environment's variables:
 

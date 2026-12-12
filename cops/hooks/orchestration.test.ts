@@ -190,10 +190,10 @@ describe('rule checks', () => {
     expect(checkTool({ call: LEARNING, tool: 'Edit', path: '/repo/a.ts', tries: 0 })).toEqual(['wrote /repo/a.ts outside its memory tree'])
     expect(checkTool({ call: { ...LEARNING, memoryRoot: 'unavailable' }, tool: 'Write', path: '/mem/team/MEMORY.md', tries: 0 })).toEqual(['wrote /mem/team/MEMORY.md outside its memory tree'])
     expect(checkTool({ call: LEARNING, tool: 'Write', path: '/mem/team/MEMORY.md', tries: 0 })).toEqual([])
-    const personal = { ...LEARNING, memoryLogin: 'me' }
+    const personal = { ...LEARNING, copsUsername: 'me' }
     expect(checkTool({ call: personal, tool: 'Write', path: '/mem/users/me/MEMORY.md', tries: 0 })).toEqual([])
     expect(checkTool({ call: personal, tool: 'Write', path: '/mem/users/you/MEMORY.md', tries: 0 })).toEqual(['wrote /mem/users/you/MEMORY.md outside its memory tree'])
-    expect(checkTool({ call: { ...LEARNING, memoryLogin: 'unset' }, tool: 'Write', path: '/mem/users/me/MEMORY.md', tries: 0 })).toEqual(['wrote /mem/users/me/MEMORY.md outside its memory tree'])
+    expect(checkTool({ call: { ...LEARNING, copsUsername: 'unset' }, tool: 'Write', path: '/mem/users/me/MEMORY.md', tries: 0 })).toEqual(['wrote /mem/users/me/MEMORY.md outside its memory tree'])
     for (const command of ['git log -3', 'git diff main...HEAD 2>/dev/null', 'gh pr view --json number', 'gh api graphql -f query=\'query { viewer { login } }\'', 'gh api repos/o/r/pulls -X GET -f state=open', 'git branch --list', 'git branch --format=%(refname)']) {
       expect(checkTool({ call: ORACLE, tool: 'Bash', command, tries: 1 })).toEqual([])
     }

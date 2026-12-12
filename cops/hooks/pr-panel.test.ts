@@ -143,7 +143,7 @@ describe('agents', () => {
     await start($)
     await $.tool.call({
       tool: 'Agent', description: 'brief', subagent_type: 'cops:pr-oracle', model: 'haiku',
-      prompt: 'mode: brief-task\nmemory-root: /mem\nmemory-login: octocat\nTask: fix it',
+      prompt: 'mode: brief-task\nmemory-root: /mem\ncops-username: octocat\nTask: fix it',
     })
     await $.tool.call({
       tool: 'Agent', description: 'fix', subagent_type: 'cops:pr-sidekick',
@@ -680,8 +680,8 @@ describe('descriptions', () => {
   })
 
   test('calls', () => {
-    expect(describeCall({ agent: 'cops:pr-oracle', prompt: 'Run `review-pr`.\nmemory-root: `/m`\nmemory-login: unset' })).toEqual({
-      modes: ['review-pr'], memoryRoot: '/m', memoryLogin: 'unset', isLeak: false,
+    expect(describeCall({ agent: 'cops:pr-oracle', prompt: 'Run `review-pr`.\nmemory-root: `/m`\ncops-username: unset' })).toEqual({
+      modes: ['review-pr'], memoryRoot: '/m', copsUsername: 'unset', isLeak: false,
     })
     expect(describeCall({ agent: 'cops:pr-oracle', prompt: 'Mode: triage-threads + scout-repo' }).modes).toEqual(['triage-threads', 'scout-repo'])
     expect(describeCall({ agent: 'cops:pr-oracle', prompt: 'mode: scout-repo + triage-threads' }).modes).toEqual(['scout-repo', 'triage-threads'])

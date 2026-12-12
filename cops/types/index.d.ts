@@ -31,7 +31,7 @@ export type AgentCall = {
   /** The pr-oracle modes the prompt names, in order. */
   modes?: string[]
   memoryRoot?: string
-  memoryLogin?: string
+  copsUsername?: string
   /** How many rules the `Rules that apply:` label of a pr-sidekick prompt carries. */
   rules?: number
   /** How many entries the pr-sidekick's `deviations:` line reports. */

@@ -1,6 +1,6 @@
 # Learning
 
-Only `learn-feedback` follows this file. Under `memory-root`, personal active rules live in `users/<github-login>/MEMORY.md`, inactive reviewer-derived candidates in `users/<github-login>/candidates.md`, and team rules in `team/MEMORY.md`. Keep each curated, not a log.
+Only `learn-feedback` follows this file. Under `memory-root`, personal active rules live in `users/<cops-username>/MEMORY.md`, inactive reviewer-derived candidates in `users/<cops-username>/candidates.md`, and team rules in `team/MEMORY.md`. Keep each curated, not a log.
 
 ## Consent gate
 
@@ -19,7 +19,7 @@ Never record secrets or tokens, reviewer traits, links, one-PR facts, or reposit
 
 ## Format and upkeep
 
-Use one flat list beneath `## Everywhere`. Direct rules use `(stated by user)`, reviewer candidates retain concise provenance, and team rules use `(stated by <github-login>)`. A rule that only concerns some file types ends with `applies-to: <glob>[, <glob>]`, by type, never a repository path, such as `**/*.md` or `**/*.sh, **/*.bash`; one that holds for any file has none.
+Use one flat list beneath `## Everywhere`. Direct rules use `(stated by user)`, reviewer candidates retain concise provenance, and team rules use `(stated by <cops-username>)`. A rule that only concerns some file types ends with `applies-to: <glob>[, <glob>]`, by type, never a repository path, such as `**/*.md` or `**/*.sh, **/*.bash`; one that holds for any file has none.
 
 ```markdown
 Retired: U-002

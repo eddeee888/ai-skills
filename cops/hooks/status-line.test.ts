@@ -10,7 +10,7 @@ const failed = (stderr: string): ProcessRunResult => ({
   exitCode: 1, stdout: '', stderr, isStdoutTruncated: false, isStderrTruncated: false,
 })
 
-const MEMORY_ON = 'COPS memory root: /memory\nPass this exact path...\nCOPS username: octocat\nPass `memory-login: octocat`...\n'
+const MEMORY_ON = 'COPS memory root: /memory\nPass this exact path...\nCOPS username: octocat\nPass `cops-username: octocat`...\n'
 const PERSONAL = '/memory/users/octocat/MEMORY.md'
 const TEAM = '/memory/team/MEMORY.md'
 const lines = ({ count }: { count: number }): string => 'rule\n'.repeat(count)

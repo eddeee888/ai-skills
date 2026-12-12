@@ -76,10 +76,10 @@ fi
 if printf '%s' "$username" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]{0,38})$'; then
   context="$context
 COPS username: $username
-Pass \`memory-login: $username\` to every pr-oracle call."
+Pass \`cops-username: $username\` to every pr-oracle call."
 else
   context="$context
-COPS username unset: COPS_USERNAME is missing or not a GitHub login, so personal memory is skipped and autopilot is not offered. Ask the user for their GitHub login once before signing an approval or checking PR authorship. Pass \`memory-login: unset\` to pr-oracle."
+COPS username unset: COPS_USERNAME is missing or not a GitHub login, so personal memory is skipped and autopilot is not offered. Ask the user for their GitHub login once before signing an approval or checking PR authorship. Pass \`cops-username: unset\` to pr-oracle."
 fi
 
 # Which model each subagent tier runs on, from the user's COPS_MODEL_* variables; `inherit` keeps the session's model.
