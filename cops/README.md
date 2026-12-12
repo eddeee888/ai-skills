@@ -258,4 +258,3 @@ The session-start hook trusts the configured location, expands `~/` or `$HOME/`,
 
 If the path is unset, the session-start hook says so, and the first COPS call tells you memory is off. If the path is missing or not a folder inside a Git repository, operational modes continue without memory and `learn-feedback` performs no write. COPS never falls back to `~/.claude`, `$XDG_DATA_HOME`, or another hidden directory.
 
-When upgrading from local or hook-managed memory, copy only your `users/<github-login>/` tree and the shared `team/` tree into the memory folder, review the diff, and commit it normally. COPS does not migrate or publish those files automatically.
