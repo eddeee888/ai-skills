@@ -16,7 +16,7 @@
   "userConfig": {
     "memory_path": {
       "type": "string",
-      "title": "PR memory workspace path",
+      "title": "COPS memory folder",
       "description": "Path to the memory folder inside a Git repository attached to this workspace, e.g. /home/user/agent-memory/memory. Holds users/<login>/MEMORY.md, users/<login>/candidates.md, and team/MEMORY.md. Supports absolute paths, ~/..., and $HOME/...."
     },
     "username": {

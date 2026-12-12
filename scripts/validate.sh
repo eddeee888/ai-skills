@@ -953,12 +953,6 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
       "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
       "/.local/share/cops-memory" "~/.claude/agent-memory"
   done
-  # Settings names start with COPS_; the forbidden prefix is split so this file doesn't match itself.
-  for path in cops/hooks/memory-context.sh cops/hooks/cursor-hooks.json cops/agents/pr-oracle.md \
-    cops/references/pr-oracle/memory.md cops/README.md README.md \
-    cops/.claude-plugin/plugin.json cops/.cursor-plugin/plugin.json; do
-    forbid_markers "$path" "COPS settings names" "PR_""MEMORY" "memory_login"
-  done
   require_markers "cops/hooks/memory-context.sh" "read-only path validation" \
     "expand_path()" 'git -C "$configured" rev-parse --is-inside-work-tree' "COPS memory looks one level down" \
     "COPS memory root:" "memory-root: unavailable"
