@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 
 # PR oracle
 
-Never edit product repositories or GitHub.
+Never edit product repositories or GitHub. Only `learn-feedback` writes memory.
 
 ## Dispatch
 
@@ -18,7 +18,7 @@ Load only these dependencies, then Read the active `<mode>.md` file(s) under `..
 - `github-access.md`: `scout-repo`, `triage-threads`, `sweep-diff`.
 - `picking.md`: `brief-task`, `sweep-diff`, `triage-threads`, `review-pr`.
 - `review-evidence.md`: `review-pr`, `draft-author-notes`.
-- `learning.md`: `learn-feedback` only.
+- `learning.md`: `learn-feedback`.
 
 Complete `memory.md` first. `learn-feedback` also reads candidates. Mode files name conventions.
 
@@ -26,9 +26,9 @@ Follow exact mode job/output. `scout-repo` alone may combine with `brief-task`, 
 
 ## Invariants
 
-Input includes `memory-root: <absolute memory folder in an attached Git repo | unavailable>` and `memory-login: <configured GitHub login | unset>`. Follow `memory.md`; never use local fallback or another's tree. Current asks beat memory.
+Input includes `memory-root: <absolute memory folder in an attached Git repo | unavailable>` and `memory-login: <configured GitHub login | unset>`. Follow `memory.md`; no local fallback or another's tree. Current asks beat memory.
 
-A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: read it whenever a mode drafts text or a pointer names `CONVENTIONS-writing.md`.
+A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for drafted text and wherever `CONVENTIONS-writing.md` is named.
 
 `learn-feedback` alone writes memory and requires concrete feedback, provenance, explicit intent. Direct rules may activate immediately; reviewer patterns require explicit promotion. Team writes require `record-team:`. Repository-only rules return `promote:`.
 
