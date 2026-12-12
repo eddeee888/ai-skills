@@ -20,12 +20,12 @@ Run this before the card; it only reads, after SKILL.md Step 1's own checks.
 gh api repos/<owner>/<repo> --jq .permissions.push
 ```
 
-- **Write access:** `permissions.push` is `true` (passes). Refuse only when it is `false` and `gh api user --jq .type` returns `User`. Anything else is unknown: `gh` missing, unauthenticated or erroring, no `permissions` field, a `Bot`, or `Resource not accessible by integration`. Record `push access unverified`; never treat unknown as `false`. Run no MCP or host-tool check.
+- **Write access:** `permissions.push` is `true` (passes). Anything else is unknown, never a refusal: `false` (an app token reports it even when it can push), `gh` missing, unauthenticated or erroring, no `permissions` field, or `Resource not accessible by integration`. Record `push access unverified`. Run no MCP or host-tool check.
 - **Username:** `COPS username unset:` refuses; a login passes.
 
 The `autopilot` label is optional and never a gate.
 
-Only an unset username or a `false` from a `User` refuses autopilot: with the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
+Only an unset username refuses autopilot: with the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
 
 ## At the card
 
