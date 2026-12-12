@@ -43,7 +43,7 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
     <strong>How memory flows through cops &amp; oss</strong>
     <span id="versions">cops 0.1.51 · oss 0.1.19</span>
   </header>
-  <svg viewBox="0 0 1040 580" role="img" aria-label="The main chat runs a cops or oss skill. It calls pr-oracle for read-only advice and pr-sidekick for edit, test, commit and push loops. A SessionStart hook injects the memory root. Only the oracle receives the memory root and reads the memory repo, and only its learn-feedback mode writes it. The oracle's brief lists every active rule and the sidekick gets them only through its prompt; main chat checks the sidekick accounted for each rule ID.">
+  <svg viewBox="0 0 1040 580" role="img" aria-label="The main chat runs a cops or oss skill. It calls pr-oracle for read-only advice and pr-sidekick for edit, test and commit loops (pr-wrap-up's also pushes). A SessionStart hook injects the memory root and username. Only the oracle receives the memory root and reads the memory repo, and only its learn-feedback mode writes it. The oracle's brief lists every active rule and the sidekick gets them only through its prompt; main chat checks the sidekick accounted for each rule ID.">
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
@@ -51,10 +51,11 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
     </defs>
 
     <!-- Left column -->
-    <rect class="box" x="20" y="40" width="180" height="70" rx="4"/>
+    <rect class="box" x="20" y="40" width="180" height="86" rx="4"/>
     <text class="t" x="34" y="66">SessionStart hook</text>
     <text class="mono m" x="34" y="86">memory-context.sh</text>
     <text class="m" x="34" y="102" style="font-size:11px">verifies COPS_MEMORY_PATH</text>
+    <text class="m" x="34" y="117" style="font-size:11px">reads COPS_USERNAME</text>
 
     <rect class="box" x="20" y="190" width="180" height="80" rx="4"/>
     <text class="t" x="34" y="216">You</text>
@@ -72,8 +73,7 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
     <!-- hook -> main -->
     <line class="edge" x1="200" y1="75" x2="288" y2="75" marker-end="url(#ah)"/>
     <text x="244" y="62" text-anchor="middle" style="font-size:11px">memory-root,</text>
-    <text x="244" y="92" text-anchor="middle" style="font-size:11px">memory-login</text>
-    <text class="m" x="244" y="106" text-anchor="middle" style="font-size:10.5px">(oracle only)</text>
+    <text x="244" y="92" text-anchor="middle" style="font-size:11px">username</text>
 
     <!-- user <-> main -->
     <line class="edge" x1="200" y1="212" x2="288" y2="212" marker-end="url(#ah)"/>
@@ -104,7 +104,7 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
     <line class="soft" x1="306" y1="264" x2="594" y2="264"/>
     <text class="m" x="306" y="282" style="font-size:11px;letter-spacing:.05em">SHARED RULES · CONVENTIONS*.md</text>
     <text x="306" y="298" style="font-size:11.5px">picks each subagent's model</text>
-    <text x="306" y="313" style="font-size:11.5px">passes memory-root to the oracle only</text>
+    <text x="306" y="313" style="font-size:11.5px">passes memory-root, memory-login only to the oracle</text>
     <text x="306" y="328" style="font-size:11.5px">one editing subagent at a time</text>
     <text x="306" y="343" style="font-size:11.5px">relays agent questions to you, then resumes</text>
     <text x="306" y="358" style="font-size:11.5px">checks sidekick's rule IDs against the brief</text>
@@ -127,8 +127,9 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
 
     <g class="o">
       <line class="edge" x1="610" y1="78" x2="698" y2="78" marker-end="url(#ah)"/>
-      <text x="655" y="56" text-anchor="middle" style="font-size:11px">mode, inputs,</text>
-      <text x="655" y="70" text-anchor="middle" style="font-size:11px">memory-root</text>
+      <text x="655" y="42" text-anchor="middle" style="font-size:11px">mode, inputs,</text>
+      <text x="655" y="56" text-anchor="middle" style="font-size:11px">memory-root,</text>
+      <text x="655" y="70" text-anchor="middle" style="font-size:11px">memory-login</text>
       <line class="edge" x1="700" y1="130" x2="612" y2="130" marker-end="url(#ah)"/>
       <text x="655" y="148" text-anchor="middle" style="font-size:11px">advice + every</text>
       <text x="655" y="162" text-anchor="middle" style="font-size:11px">active rule</text>
@@ -140,7 +141,8 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
       <text class="t" x="716" y="286">pr-sidekick</text>
       <text x="716" y="304" style="font-size:11.5px">one scoped job, exactly as templated</text>
     </g>
-    <text class="mono" x="716" y="328">edit · test · commit · push</text>
+    <text class="mono" x="716" y="328">edit · test · commit</text>
+    <text class="m" x="866" y="328" style="font-size:10.5px">push: pr-wrap-up only</text>
     <text x="716" y="348" style="font-size:11.5px">never reads memory or the oracle</text>
     <text x="716" y="366" style="font-size:11.5px">returns questions instead of guessing</text>
 
@@ -169,10 +171,11 @@ svg .w { color: var(--write); } svg .w text { fill: var(--write); }
     </g>
 
     <!-- Memory -->
-    <rect class="box" x="760" y="480" width="220" height="80" rx="4"/>
-    <text class="t" x="776" y="504">Memory repo</text>
-    <text class="mono m" x="776" y="524">users/&lt;login&gt;/MEMORY.md</text>
-    <text class="mono m" x="776" y="542">team/MEMORY.md</text>
+    <rect class="box" x="760" y="470" width="220" height="96" rx="4"/>
+    <text class="t" x="776" y="494">Memory repo</text>
+    <text class="mono m" x="776" y="514">users/&lt;login&gt;/MEMORY.md</text>
+    <text class="mono m" x="776" y="532">users/&lt;login&gt;/candidates.md</text>
+    <text class="mono m" x="776" y="550">team/MEMORY.md</text>
     <text class="m" x="776" y="420" style="font-size:11px">no sidekick access:</text>
     <text class="m" x="776" y="436" style="font-size:11px">rules reach it only</text>
     <text class="m" x="776" y="452" style="font-size:11px">through its prompt</text>
