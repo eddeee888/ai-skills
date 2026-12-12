@@ -46,11 +46,11 @@ The batch's report includes each handoff's `applied:` line.
 
 If the final combined test run fails, do not push, reply, or start another batch. Bring the entire batch and failing tests to the user.
 
-For a passing batch, call `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor once in `sweep-diff` mode over the batch's commits, from the commit immediately before the batch through `HEAD`, passing the selected `GitHub route:` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Any in-scope flag gets one follow-up implementation handoff containing only the flags and commit SHAs, using the same prompt constraints. It commits fixes and still does not push. A flag outside all asks returns to the user rather than broadening the work.
+For a passing batch, call `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor once in `sweep-diff` mode over the batch's commits, from the commit immediately before the batch through `HEAD`, passing the `GitHub route:` in effect (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Any in-scope flag gets one follow-up implementation handoff containing only the flags and commit SHAs, using the same prompt constraints. It commits fixes and still does not push. A flag outside all asks returns to the user rather than broadening the work.
 
 ## Push and reply gate
 
-Only after passing tests and the sweep, run `git push` once for the batch. Then post one reply for every `done` line using its one-line summary and `CONVENTIONS-posts.md` → "Comment body". Sign with `cops:pr-address` and `Approved: <login>` as `CONVENTIONS-posts.md` → "Skill signature" requires.
+Only after passing tests and the sweep, run `git push` once for the batch. Then post one reply for every `done` line using its one-line summary and `CONVENTIONS-posts.md` → "Comment body". Sign with `cops:pr-address` and `Approved-by: <login>` as `CONVENTIONS-posts.md` → "Skill signature" requires.
 
 Write each signed body to a file as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires, then:
 
@@ -73,7 +73,7 @@ As a stage of a pr-start autopilot run ([autopilot.md](../pr-start/autopilot.md)
   A Test: thread adds the missing case it names.
   ```
 
-- A reply names the fixing commit and is signed with `cops:pr-address` only, without `Approved:`.
+- A reply names the fixing commit and is signed with `cops:pr-address` only, without `Approved-by:`.
 - A skipped thread gets no reply and stays open; it goes into the run's report instead of to the user mid-run. A failed check gate stops the run. No high-risk thread runs.
 
 ## High-risk approved work

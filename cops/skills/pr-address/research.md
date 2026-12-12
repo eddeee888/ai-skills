@@ -18,7 +18,7 @@ Format each reply under `CONVENTIONS-posts.md` → "Comment body": one point can
 
 If the only backing is private, post only what public sources support or say plainly that the backing is private. Give private sources to the user in-session, never in the PR reply.
 
-Sign the final reply with `cops:pr-address` but omit `Approved: <login>` (`CONVENTIONS-posts.md` → "Skill signature"): the user's go-ahead authorized answering, but they did not see this answer's text. Write the signed body to a file and pass it with `-F body=@<file>` as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires:
+Sign the final reply with `cops:pr-address` but omit `Approved-by: <login>` (`CONVENTIONS-posts.md` → "Skill signature"): the user's go-ahead authorized answering, but they did not see this answer's text. Write the signed body to a file and pass it with `-F body=@<file>` as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<number>/comments/<databaseId>/replies -F body=@<file>

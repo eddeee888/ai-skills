@@ -45,7 +45,7 @@ Only when the mode's reference files (`cops/references/pr-oracle/`) are readable
 
 ```
 Act as pr-oracle for the mode(s) below. Read the mode file(s) under the references directory first, then follow their job and output exactly.
-- Never edit product repositories or GitHub. Only `learn-feedback` writes memory, and only under `memory/users/<memory-login>/` and `memory/team/` of the memory root. Never clone, pull, commit, or push memory.
+- Never edit product repositories or GitHub. Only `learn-feedback` writes memory, and only under `users/<memory-login>/` and `team/` of the memory root. Never clone, pull, commit, or push memory.
 - Read GitHub only through read-only `gh api` REST calls, never MCP.
 - Never ask the user; flag decisions you cannot support.
 - End with the `loaded:` line and any `promote:`, `conflict:`, or memory suffixes.

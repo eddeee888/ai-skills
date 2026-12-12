@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Identifies an attached COPS memory repository without modifying Git state.
+# Identifies an attached COPS memory folder inside a Git repository without modifying Git state.
 
 set -u
 
@@ -8,12 +8,12 @@ argument="${2:-}"
 case "$argument" in
   '${'*'}') argument="" ;;
 esac
-login_argument="${3:-}"
-case "$login_argument" in
-  '${'*'}') login_argument="" ;;
+username_argument="${3:-}"
+case "$username_argument" in
+  '${'*'}') username_argument="" ;;
 esac
-memory_path="${PR_MEMORY_PATH:-${argument:-${CLAUDE_PLUGIN_OPTION_MEMORY_PATH:-}}}"
-memory_login="${PR_MEMORY_LOGIN:-${login_argument:-${CLAUDE_PLUGIN_OPTION_MEMORY_LOGIN:-}}}"
+memory_path="${COPS_MEMORY_PATH:-${argument:-${CLAUDE_PLUGIN_OPTION_MEMORY_PATH:-}}}"
+username="${COPS_USERNAME:-${username_argument:-${CLAUDE_PLUGIN_OPTION_USERNAME:-}}}"
 
 # Expand portable home-relative configuration without evaluating arbitrary shell.
 expand_path() {
@@ -51,28 +51,35 @@ json_escape() {
   printf '%s' "$value"
 }
 
-context="COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory. Pass \`memory-root: unavailable\` and \`memory-login: unset\` to it. At the first COPS skill or agent call this session, tell the user once that memory is off and that setting PR_MEMORY_PATH and PR_MEMORY_LOGIN enables it."
+context="COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory. Pass \`memory-root: unavailable\` to it. At the first COPS skill or agent call this session, tell the user once that memory is off and that setting COPS_MEMORY_PATH and COPS_USERNAME enables it."
 if [ -n "$memory_path" ]; then
   configured="$(canonical_path "$(expand_path "$memory_path")" || true)"
-  git_root=""
+  inside_repo=""
   [ -n "$configured" ] &&
-    git_root="$(GIT_TERMINAL_PROMPT=0 git -C "$configured" rev-parse --show-toplevel 2>/dev/null || true)"
+    inside_repo="$(GIT_TERMINAL_PROMPT=0 git -C "$configured" rev-parse --is-inside-work-tree 2>/dev/null || true)"
 
-  if [ -n "$configured" ] && [ "$git_root" = "$configured" ]; then
+  if [ -n "$configured" ] && [ "$inside_repo" = true ]; then
     context="COPS memory root: $configured
 Pass this exact path as \`memory-root\` to every pr-oracle call (never to pr-sidekick). COPS must not clone, pull, commit, or push it."
-    # Only an explicitly configured GitHub login names the personal tree; never derive it.
-    if printf '%s' "$memory_login" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]{0,38})$'; then
+    # Rules sit one folder down: /r holds memory/team/ but no users/ or team/ → point at /r/memory.
+    if [ ! -d "$configured/users" ] && [ ! -d "$configured/team" ] &&
+      { [ -d "$configured/memory/users" ] || [ -d "$configured/memory/team" ]; }; then
       context="$context
-COPS memory login: $memory_login
-Pass \`memory-login: $memory_login\` to every pr-oracle call."
-    else
-      context="$context
-COPS memory login unset: PR_MEMORY_LOGIN is missing or not a GitHub login. Pass \`memory-login: unset\` to pr-oracle."
+COPS memory looks one level down: $configured has no users/ or team/ folder, but $configured/memory does. Tell the user once to set COPS_MEMORY_PATH to $configured/memory."
     fi
   else
-    context="COPS memory unavailable: the configured path is not a Git root. Pass \`memory-root: unavailable\` to pr-oracle."
+    context="COPS memory unavailable: the configured path is not a folder inside a Git repository. Pass \`memory-root: unavailable\` to pr-oracle."
   fi
+fi
+
+# Only an explicitly configured GitHub login names the user: their personal memory tree, autopilot's human, approval signatures and own-PR checks. Never derive it.
+if printf '%s' "$username" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]{0,38})$'; then
+  context="$context
+COPS username: $username
+Pass \`memory-login: $username\` to every pr-oracle call."
+else
+  context="$context
+COPS username unset: COPS_USERNAME is missing or not a GitHub login, so personal memory is skipped and autopilot is not offered. Ask the user for their GitHub login once before signing an approval or checking PR authorship. Pass \`memory-login: unset\` to pr-oracle."
 fi
 
 # Which model each subagent tier runs on, from the user's COPS_MODEL_* variables; `inherit` keeps the session's model.

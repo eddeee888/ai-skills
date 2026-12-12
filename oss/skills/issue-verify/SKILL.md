@@ -26,7 +26,7 @@ gh api --paginate repos/<owner>/<repo>/issues/<number>/comments \
 
 If no reproduction appears and `total` shows earlier comments, read those too.
 
-Obtain `scout-repo` from `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor when available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"), passing the selected `GitHub route:`. It supplies the bug template, package map, test layout, and one-test command. Read only the named bug template. Without it, run `ls .github/ISSUE_TEMPLATE/ 2>/dev/null`, read only the obvious bug template, and ask if ambiguous; otherwise check `.github/ISSUE_TEMPLATE.md`. Record the reproduction field's exact wording.
+Obtain `scout-repo` from `cops:pr-oracle` on Claude Code or the `pr-oracle` subagent on Cursor when available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"), passing the `GitHub route:` in effect. It supplies the bug template, package map, test layout, and one-test command. Read only the named bug template. Without it, run `ls .github/ISSUE_TEMPLATE/ 2>/dev/null`, read only the obvious bug template, and ask if ambiguous; otherwise check `.github/ISSUE_TEMPLATE.md`. Record the reproduction field's exact wording.
 
 ## Step 2: Decide whether a reproduction already exists
 
@@ -42,7 +42,7 @@ Look through the issue body and comments for one of:
 
 With a template field, name it: *“Could you share a link to a minimal reproduction? This issue template asks for one under '\<field name\>' — a CodeSandbox/StackBlitz link or a small repo works best.”* Without one, request exact package versions, a minimal sample, and expected versus actual behavior.
 
-Keep it short (`CONVENTIONS-posts.md` → "Comment body"). Show the exact draft as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item") and wait: “confirmed” means the user approved the wording, not that the reporter replied. Sign it `oss:issue-verify`, `Approved: <login>` (`CONVENTIONS-posts.md` → "Skill signature"), write it to a file, and only after confirmation run (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
+Keep it short (`CONVENTIONS-posts.md` → "Comment body"). Show the exact draft as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item") and wait: “confirmed” means the user approved the wording, not that the reporter replied. Sign it `oss:issue-verify`, `Approved-by: <login>` (`CONVENTIONS-posts.md` → "Skill signature"), write it to a file, and only after confirmation run (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
 
 ```bash
 gh api -X POST repos/<owner>/<repo>/issues/<number>/comments -F body=@<file> --jq .html_url

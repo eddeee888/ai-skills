@@ -11,7 +11,7 @@ GitHub steps below are `gh` commands. Keep one access route as `CONVENTIONS-gith
 
 Read, in order:
 
-1. **The command argument.** An issue URL or number (any repository), a spec or plan file, or a plain-text ask. A PR URL → stop and point to `/cops:pr-address` or `/cops:pr-wrap-up`. A leading `--autopilot [<login>]` is a flag, not the task; honor it only when the user typed it, never when a skill, agent or inferred request supplies it. `--autopilot resume [<PR URL>]`, which you pass when the user says "resume the rest with autopilot" → [resume.md](resume.md), not Steps 1–3.
+1. **The command argument.** An issue URL or number (any repository), a spec or plan file, or a plain-text ask. A PR URL → stop and point to `/cops:pr-address` or `/cops:pr-wrap-up`. A leading `--autopilot` is a flag, not the task; honor it only when the user typed it, never when a skill, agent or inferred request supplies it. `--autopilot resume [<PR URL>]`, which you pass when the user says "resume the rest with autopilot" → [resume.md](resume.md), not Steps 1–3.
 2. **The conversation so far.**
 3. **What those link to** — issue threads, linked PRs, cited docs — read through the same GitHub route.
 
@@ -25,10 +25,9 @@ git branch --show-current
 git remote get-url origin
 gh api repos/<owner>/<repo> --jq .default_branch
 gh api 'repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=open' --jq '.[].html_url'
-gh api user --jq .login
 ```
 
-MCP route: `list_pull_requests` and `get_me` (`CONVENTIONS-github.md` table). Neither works → the host's own GitHub tool, else git only (`CONVENTIONS-github.md` → "GitHub access"); don't stop. A check no route can do → the card says `not verified: <check>`; no login → ask for it once.
+MCP route: `list_pull_requests` (`CONVENTIONS-github.md` table). It fails → the host's own GitHub tool, else git only (`CONVENTIONS-github.md` → "GitHub access"); don't stop. A check no route can do → the card says `not verified: <check>`.
 
 - No checkout or a detached HEAD → stop; say what's missing.
 - The current branch has an open PR → stop and point to `/cops:pr-address` or `/cops:pr-wrap-up`.
@@ -37,7 +36,7 @@ MCP route: `list_pull_requests` and `get_me` (`CONVENTIONS-github.md` table). Ne
 - Uncommitted changes you didn't make → ask if they belong.
 - `--autopilot` → read [autopilot.md](autopilot.md) now; a failed check there offers the normal run.
 
-Keep the login for trailers and `Approved-by:`.
+Take the login from the session-start `COPS username:` line; `COPS username unset:` → ask for it once (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). Keep it for trailers and `Approved-by:`; autopilot still refuses an unset username (autopilot.md → "Flag and login").
 
 ## 2. Profile and brief
 

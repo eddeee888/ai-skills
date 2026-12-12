@@ -23,7 +23,7 @@ Close match → show it and ask whether to proceed anyway. Nothing close → con
 
 ## Step 3: Fetch that repo's issue template, if it has one
 
-`cops:pr-oracle` on Claude Code, or the `pr-oracle` subagent on Cursor, available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent") → get the target repo's profile (`scout-repo`), passing the selected `GitHub route:`; it doesn't need to be checked out. It names the bug-report template and its required fields, and flags contribution rules that bind an issue — fetch only that template's full text. It couldn't tell which template is the bug report → handle it as below. Not available → look it up inline:
+`cops:pr-oracle` on Claude Code, or the `pr-oracle` subagent on Cursor, available (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent") → get the target repo's profile (`scout-repo`), passing the `GitHub route:` in effect; it doesn't need to be checked out. It names the bug-report template and its required fields, and flags contribution rules that bind an issue — fetch only that template's full text. It couldn't tell which template is the bug report → handle it as below. Not available → look it up inline:
 
 ```bash
 gh api repos/<owner>/<repo>/contents/.github/ISSUE_TEMPLATE --jq '.[].name' 2>/dev/null
@@ -78,7 +78,7 @@ Show the full drafted title and body verbatim before touching GitHub, as one que
 
 ## Step 7: Create it
 
-End the body with the `oss:issue-create` signature and the `Approved: <login>` part — the user confirmed it (`CONVENTIONS-posts.md` → "Skill signature"). Write the confirmed title and body to files first — never inline them in `--title "…"`/`--body "…"`, where backticks in a bug report's code run as shell commands (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
+End the body with the `oss:issue-create` signature and the `Approved-by: <login>` part — the user confirmed it (`CONVENTIONS-posts.md` → "Skill signature"). Write the confirmed title and body to files first — never inline them in `--title "…"`/`--body "…"`, where backticks in a bug report's code run as shell commands (`CONVENTIONS-github.md` → "Passing drafted text to `gh`"):
 
 ```bash
 gh api -X POST repos/<owner>/<repo>/issues -f title="$(cat <title-file>)" -F body=@<body-file> --jq .html_url
