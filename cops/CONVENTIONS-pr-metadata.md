@@ -69,7 +69,7 @@ Approved-by: <login>
 ```
 
 - `Skill: <plugin>:<skill>` is mandatory.
-- `Approved-by: <login>` appears only when the user approved the committed change, using `gh api user --jq .login` or `get_me`; unasked commits omit it.
+- `Approved-by: <login>` appears only when the user approved the committed change, using `gh api user --jq .login` or `get_me`; unasked commits omit it. An autopilot run's commits use the session-start `COPS username:` login instead.
 - Use one trailer block. Host trailers (`Co-Authored-By:`, `Claude-Session:`) follow without a blank line; no trailer must be last.
 - Find with anchored grep:
 

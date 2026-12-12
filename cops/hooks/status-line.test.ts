@@ -10,11 +10,11 @@ const failed = (stderr: string): ProcessRunResult => ({
   exitCode: 1, stdout: '', stderr, isStdoutTruncated: false, isStderrTruncated: false,
 })
 
-const MEMORY_ON = 'COPS memory root: /memory\nPass this exact path...\nCOPS memory login: octocat\nPass `memory-login: octocat`...\n'
+const MEMORY_ON = 'COPS memory root: /memory\nPass this exact path...\nCOPS username: octocat\nPass `memory-login: octocat`...\n'
 const PERSONAL = '/memory/memory/users/octocat/MEMORY.md'
 const TEAM = '/memory/memory/team/MEMORY.md'
 const lines = ({ count }: { count: number }): string => 'rule\n'.repeat(count)
-const MEMORY_OFF = 'COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
+const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
 
 // Answers the commands and reads the status line makes, and resolves with the first status it sets.
 const world = (
@@ -76,7 +76,7 @@ describe('status line', () => {
     expect(await status).toBe('memory: ✗ (off)')
   })
 
-  test('passes the configured memory options to the session-start script', { options: { memory_path: '~/mem', memory_login: 'octocat' } }, async ($, on) => {
+  test('passes the configured memory options to the session-start script', { options: { memory_path: '~/mem', username: 'octocat' } }, async ($, on) => {
     const { status, argvs } = world(on, { memory: MEMORY_ON })
     await start($)
     await status
@@ -235,7 +235,7 @@ describe('memory capacity', () => {
 
 describe('descriptions', () => {
   test('memory states', () => {
-    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS memory login unset: ...' })).toBe('memory: ✗ (no login)')
+    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...' })).toBe('memory: ✗ (no login)')
     expect(describeMemory({ context: MEMORY_OFF })).toBe('memory: ✗ (off)')
     expect(describeMemory({ context: 'COPS memory unavailable: the configured path is not a Git root.' })).toBe('memory: ✗ (bad path)')
   })
@@ -243,7 +243,7 @@ describe('descriptions', () => {
   test('memory usage', () => {
     expect(describeMemory({ context: MEMORY_ON })).toBe('memory: octocat · self 0/200 · team 0/200')
     expect(describeMemory({ context: MEMORY_ON, usage: { personal: 205, team: 3 } })).toBe('memory: octocat · self 205/200 · team 3/200')
-    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS memory login unset: ...', usage: { team: 5 } })).toBe('memory: ✗ (no login)')
+    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...', usage: { team: 5 } })).toBe('memory: ✗ (no login)')
     expect(describeMemory({ context: MEMORY_OFF, usage: { personal: 5 } })).toBe('memory: ✗ (off)')
   })
 

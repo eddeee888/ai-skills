@@ -85,9 +85,9 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
       return undefined
     }
   }
-  // The script's resolved root, so PR_MEMORY_PATH counts as much as the option.
+  // The script's resolved root, so COPS_MEMORY_PATH counts as much as the option.
   const root = /^COPS memory root: (.+)$/m.exec(context)?.[1]
-  const memoryLogin = /^COPS memory login: (\S+)$/m.exec(context)?.[1]
+  const memoryLogin = /^COPS username: (\S+)$/m.exec(context)?.[1]
   if (!root) {
     return { rules: [] }
   }
@@ -341,7 +341,7 @@ const clearHandled = async ($: EngineInterface) => {
 export const register: Register = (on, options) => {
   const memory: Memory = {
     path: typeof options.memory_path === 'string' ? options.memory_path : '',
-    login: typeof options.memory_login === 'string' ? options.memory_login : '',
+    login: typeof options.username === 'string' ? options.username : '',
   }
 
   on('session.start', async ($, e, next) => {

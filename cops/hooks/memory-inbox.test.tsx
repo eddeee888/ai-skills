@@ -3,9 +3,9 @@ import type { Engine } from 'claude-code/testing'
 import type { On, ProcessRunResult } from 'claude-code'
 import { parseSuffixes } from './memory-inbox.ts'
 
-const MEMORY_ON = 'COPS memory root: /memory\nCOPS memory login: octocat\n'
-const MEMORY_OFF = 'COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
-const MEMORY = { options: { memory_path: '~/mem', memory_login: 'octocat' } }
+const MEMORY_ON = 'COPS memory root: /memory\nCOPS username: octocat\n'
+const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
+const MEMORY = { options: { memory_path: '~/mem', username: 'octocat' } }
 
 type Ui = Awaited<ReturnType<Engine['ui']['mount']>>
 

@@ -144,17 +144,17 @@ validate_autopilot_chain() {
 # Run the session-start hook and check its `COPS models:` line for each tier setting.
 validate_memory_context_models() {
   local script="$ROOT/cops/hooks/memory-context.sh" out expected
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u PR_MEMORY_PATH \
+  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   expected="COPS models: light=haiku standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "unset COPS_MODEL_* on Claude Code must print '$expected'; got: $out"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
     COPS_MODEL_STANDARD='' COPS_MODEL_DEEP='b c' bash "$script" claude 2>&1)"
   expected="COPS models: light=inherit standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "set, empty, and invalid COPS_MODEL_* must print '$expected'; got: $out"
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u PR_MEMORY_PATH \
+  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_DEEP=d bash "$script" cursor 2>&1)"
   expected='light=inherit standard=inherit deep=d'
   printf '%s' "$out" | grep -Fq "$expected" && printf '%s' "$out" | jq -e .additional_context >/dev/null 2>&1 ||
@@ -164,17 +164,17 @@ validate_memory_context_models() {
 # Run the session-start hook and check its writing-style lines: the default path when unset, the user's path when readable, a notice plus the default path otherwise.
 validate_memory_context_writing_style() {
   local script="$ROOT/cops/hooks/memory-context.sh" out dir default_style
-  out="$(env -u COPS_WRITING_STYLE -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
+  out="$(env -u COPS_WRITING_STYLE -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   default_style="$(cd "$ROOT/cops" && pwd -P)/CONVENTIONS-writing.md"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
     fail "$script" "unset COPS_WRITING_STYLE must print the plugin's default style path $default_style; got: $out"
   dir="$(mktemp -d)"
   printf '# style\n' >"$dir/style.md"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
     bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $(cd "$dir" && pwd -P)/style.md" ||
     fail "$script" "a readable COPS_WRITING_STYLE must print its absolute path; got: $out"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
     bash "$script" claude 2>&1)"
   printf '%s' "$out" | grep -Fq "COPS writing style unavailable:" ||
     fail "$script" "a missing COPS_WRITING_STYLE file must print the unavailable notice; got: $out"
@@ -510,7 +510,11 @@ validate_autopilot() {
   local start="cops/skills/pr-start/SKILL.md" auto="cops/skills/pr-start/autopilot.md" path
   [ -f "$ROOT/$auto" ] || return
 
-  require_markers "$start" "autopilot flag" '`--autopilot [<login>]`'
+  require_markers "$start" "autopilot flag" 'A leading `--autopilot` is a flag'
+  require_markers "$auto" "autopilot acts for COPS_USERNAME" \
+    '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
+    '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
+  forbid_markers "$auto" "autopilot login from gh or the flag" "--autopilot [<login>]" "flag's argument"
   require_order "$start" "autopilot gate before the card" \
     "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
@@ -532,7 +536,6 @@ validate_autopilot() {
   require_markers "$auto" "autopilot gate" \
     ".permissions.push" '`permissions.push` is `true`' 'The `autopilot` label is optional and never a gate' \
     "never create the label"
-  require_markers "$auto" "autopilot bot login" "a bot token" "the card asks for the login"
   # Autopilot is offered on every card past the gate check; Size, high-risk scope and an
   # observable-behavior Done when only add an advisory note.
   require_order "$auto" "autopilot always offered, with advisory notes" \
@@ -937,8 +940,14 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   for path in cops/agents/pr-oracle.md cops/agents/pr-sidekick.md cops/README.md \
     cops/.claude-plugin/plugin.json cops/.cursor-plugin/plugin.json; do
     forbid_markers "$path" "local or synchronized memory" \
-      "PR_MEMORY_DIR" "PR_MEMORY_REPO" "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
+      "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
       "/.local/share/cops-memory" "~/.claude/agent-memory"
+  done
+  # The settings are COPS_MEMORY_PATH and COPS_USERNAME; the old prefix is split so this file doesn't match it.
+  for path in cops/hooks/memory-context.sh cops/hooks/cursor-hooks.json cops/agents/pr-oracle.md \
+    cops/references/pr-oracle/memory.md cops/README.md README.md \
+    cops/.claude-plugin/plugin.json cops/.cursor-plugin/plugin.json; do
+    forbid_markers "$path" "COPS settings names" "PR_""MEMORY" "memory_login"
   done
   require_markers "cops/hooks/memory-context.sh" "read-only path validation" \
     "expand_path()" 'git -C "$configured" rev-parse --show-toplevel' \
@@ -986,7 +995,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "CONVENTIONS-orchestration.md" "loaded files check" \
     "**Check what it loaded.**" "incomplete load"
   require_markers "cops/hooks/memory-context.sh" "explicit memory login" \
-    'PR_MEMORY_LOGIN' "COPS memory login:" "memory-login: unset"
+    'COPS_USERNAME' "CLAUDE_PLUGIN_OPTION_USERNAME" "COPS username:" "COPS username unset:" "memory-login: unset"
   forbid_markers "cops/hooks/memory-context.sh" "derived memory login" \
     "gh api user" "get_me" "git config"
   for path in cops/agents/pr-oracle.md cops/references/pr-oracle/memory.md; do

@@ -24,7 +24,7 @@ export const describeMemory = ({ context, usage = {}, git }: { context: string; 
   if (!context.includes('COPS memory root:')) {
     return context.includes('not configured') ? 'memory: ✗ (off)' : 'memory: ✗ (bad path)'
   }
-  const login = /^COPS memory login: (\S+)$/m.exec(context)?.[1]
+  const login = /^COPS username: (\S+)$/m.exec(context)?.[1]
   if (!login) {
     return 'memory: ✗ (no login)'
   }

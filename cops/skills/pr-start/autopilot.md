@@ -4,12 +4,11 @@ Read this at Step 1 when `--autopilot` was passed; otherwise at Step 3, before s
 
 ## Flag and login
 
-`--autopilot [<login>]` leads the command argument and is not part of the task. Passing it skips the offer and runs autopilot unless the gate check fails.
+`--autopilot` leads the command argument, takes no argument, and is not part of the task. Passing it skips the offer and runs autopilot unless the gate check fails.
 
-The run acts for one human, who is assigned the PR and named in `Approved-by:`:
+The run acts for one human: the login on the session-start `COPS username: <login>` line. That login is assigned the PR and named in the banner and in the commits' `Approved-by:`. Never take it from `gh api user`, the GitHub MCP server, Git, or the flag.
 
-- `gh api user --jq '.login + " " + .type'` returns a `User` → that login. A local run needs no argument.
-- It fails, or returns a `Bot` → a bot token. The human login is the flag's argument. No argument → the card asks for the login, and nothing is implemented until the user gives one.
+`COPS username unset:` instead → autopilot is not offered. With the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
 
 Stage checks that compare the PR author with the authenticated login keep using the authenticated login.
 

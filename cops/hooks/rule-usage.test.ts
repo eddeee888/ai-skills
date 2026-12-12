@@ -7,9 +7,9 @@ import { countUses, describeRules, describeUse, hashRule, matchEntries, normaliz
 
 const DAY = 86_400_000
 const NOW = 100 * DAY
-const MEMORY_ON = 'COPS memory root: /memory\nCOPS memory login: octocat\n'
-const MEMORY_OFF = 'COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
-const MEMORY = { options: { memory_path: '~/mem', memory_login: 'octocat' } }
+const MEMORY_ON = 'COPS memory root: /memory\nCOPS username: octocat\n'
+const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
+const MEMORY = { options: { memory_path: '~/mem', username: 'octocat' } }
 const PERSONAL = '/memory/memory/users/octocat/MEMORY.md'
 const TEAM = '/memory/memory/team/MEMORY.md'
 const FILES = {

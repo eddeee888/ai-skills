@@ -1,7 +1,7 @@
 {
   "name": "cops",
   "displayName": "Code Ops",
-  "version": "0.1.50",
+  "version": "0.1.51",
   "description": "Skills for working with pull requests — reviewing, describing, syncing, or otherwise assisting with the PR lifecycle.",
   "author": { "name": "eddeee888" },
   "license": "MIT",
@@ -19,10 +19,10 @@
       "title": "PR memory workspace path",
       "description": "Path to the memory Git repository attached to this workspace. Supports absolute paths, ~/..., and $HOME/...."
     },
-    "memory_login": {
+    "username": {
       "type": "string",
-      "title": "PR memory GitHub login",
-      "description": "Your GitHub login. Names your personal tree, memory/users/<login>/. Required for personal memory; COPS never derives it from gh, GitHub MCP, Git, or the machine."
+      "title": "COPS username",
+      "description": "Your GitHub login. Names your personal memory tree, memory/users/<login>/, and the human autopilot acts for. Required for personal memory and autopilot; COPS never derives it from gh, GitHub MCP, Git, or the machine."
     }
   }
 }

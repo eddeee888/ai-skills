@@ -27,7 +27,7 @@ Which skill fits depends on whose PR it is and where it is in review. In lifecyc
 - **Stops:** any failure or subagent question ends the run; nothing is asked mid-run. The PR stays a draft, is assigned to you, and the report names the stage reached.
 - **Resume:** say "resume the rest with autopilot" (or type `/cops:pr-start --autopilot resume [<PR URL>]`) to continue a stopped run without another card; your own message is the consent. In the same conversation it picks up at the step that stopped. In a new one it resumes the chain on your open autopilot PR, skipping `pr-review` and `pr-note` when their signed posts exist; a run that stopped before the PR existed starts over with `/cops:pr-start`. A resume never opens a second PR. The rules are in [`skills/pr-start/resume.md`](skills/pr-start/resume.md).
 - **Signatures:** autopilot posts carry the skill signature without `Approved:`, since you haven't seen the text.
-- **Bot tokens:** where `gh api user` doesn't return a person, pass your login as `--autopilot <login>`; without it the card asks for one.
+- **Username:** autopilot acts for `COPS_USERNAME` (plugin option `username` on Claude Code): it assigns that login and names it in the banner and the commits' `Approved-by:`. Unset → the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
 
 The [COPS HQ pane](#cops-hq-pane) works out the same thing from the PR: its `Next:` line names the skill, and its Activity section lists what ran this session.
 
@@ -83,7 +83,7 @@ The hooks module [`hooks/cops.tsx`](hooks/cops.tsx) draws the COPS HQ pane and t
   - `gh api graphql -F owner={owner} -F name={repo} -F number=<n> -f query=<review-threads query>` — reads the PR's review threads, for the Threads section.
   - `gh pr ready <n>` — marks the current branch's PR ready for review, only when you press **Mark ready** on a finished autopilot card.
   - `git remote get-url origin` — names the repository (`ai-skills#59`) on lines collected into the memory inbox.
-  - `bash <plugin>/hooks/memory-context.sh claude <memory_path> <memory_login>` — asks the plugin's own script whether memory is on and where its root is, for the status line, the Rules and Inbox sections, and the rule band.
+  - `bash <plugin>/hooks/memory-context.sh claude <memory_path> <username>` — asks the plugin's own script whether memory is on and where its root is, for the status line, the Rules and Inbox sections, and the rule band.
   - `git --no-optional-locks -C <memory root> status --porcelain --untracked-files=all` — counts uncommitted changes in the memory repository, for the status line and the session-end toast.
   - `git -C <memory root> rev-list --count @{u}..HEAD` — counts unpushed commits there, for the status line.
 - **What it sends out.** Only the three `gh` commands above reach the network, and they send only what reading the current PR and its review threads takes, plus the PR number when you press **Mark ready**, to GitHub's API. Your conversation and local data (prompts, agent calls, skill runs, memory files) stay on your machine and are read only to draw the pane and the status line; the `prompt.submit` hook reads what you type only to spot a rule you ask to remember, and that text is never put into a command's arguments. The git commands and `memory-context.sh` run locally; the memory repository is only read, never fetched, pulled, committed or pushed. The mod reads two kinds of local file (`fs.read`): the personal and team `MEMORY.md` under the memory root, to count and match remembered rules, and the plugin's own `plugin.json`, for the version on the Stats tab. Nothing it reads goes into a command's arguments, so none of it leaves through the process API (`process.run`).
@@ -126,7 +126,7 @@ All three live in one hooks module, [`hooks/cops.tsx`](hooks/cops.tsx). What the
 ## Agents
 
 - [`agents/pr-oracle.md`](agents/pr-oracle.md) — briefs, checks, reviews, and drafts author notes without editing code or GitHub. Its eight modes lazy-load only their dependencies: active-memory modes load `memory.md`, operational GitHub modes load `github-access.md`, review modes load `review-evidence.md`, and only `learn-feedback` loads `learning.md` or writes memory.
-  - **Memory:** a session-start hook resolves the configured path, verifies it is a Git root, and passes it and the configured `PR_MEMORY_LOGIN` into oracle calls. The oracle is the only agent that reads memory. Personal active rules are in `memory/users/<PR_MEMORY_LOGIN>/MEMORY.md`, reviewer-derived inactive candidates in `candidates.md`, and explicitly shared rules in `memory/team/MEMORY.md`. Each rule starts with a permanent ID (`[U-014]` personal, `[C-…]` candidate, `[T-…]` team) that is never reused; a promoted candidate keeps its number (`[C-007]` → `[U-007]`), and oracle replies and the **Rules** tab show it.
+  - **Memory:** a session-start hook resolves the configured path, verifies it is a Git root, and passes it and the configured `COPS_USERNAME` into oracle calls. The oracle is the only agent that reads memory. Personal active rules are in `memory/users/<COPS_USERNAME>/MEMORY.md`, reviewer-derived inactive candidates in `candidates.md`, and explicitly shared rules in `memory/team/MEMORY.md`. Each rule starts with a permanent ID (`[U-014]` personal, `[C-…]` candidate, `[T-…]` team) that is never reused; a promoted candidate keeps its number (`[C-007]` → `[U-007]`), and oracle replies and the **Rules** tab show it.
   - **Consent:** operational modes may suggest `memory-candidate:` but never persist it. Skills call `learn-feedback` separately only after explicit user intent. Direct user rules may become active immediately; reviewer candidates require explicit promotion; team writes require `record-team:`.
   - **One-repo rules aren't remembered.** The oracle suggests that repo's
     `CLAUDE.md` instead, so teammates and CI see it too.
@@ -237,24 +237,24 @@ COPS never creates or synchronizes a machine-local memory store. Memory is optio
 1. Create a memory Git repository and store oracle files under `memory/users/<github-login>/` and `memory/team/`.
 2. Clone or attach that repository using the host's normal workspace controls.
 3. Configure its workspace path and your GitHub login:
-   - **Claude Code:** plugin options `memory_path` and `memory_login`, or environment variables `PR_MEMORY_PATH` and `PR_MEMORY_LOGIN`.
-   - **Cursor:** plugin variables `PR_MEMORY_PATH` and `PR_MEMORY_LOGIN`.
-   - `PR_MEMORY_LOGIN` names your personal tree, `memory/users/<login>/`. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only; nothing personal is read or written.
+   - **Claude Code:** plugin options `memory_path` and `username`, or environment variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
+   - **Cursor:** plugin variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
+   - `COPS_USERNAME` names your personal tree, `memory/users/<login>/`. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only; nothing personal is read or written.
    - Use an absolute path locally. In a Claude Code cloud environment, extra repositories are checked out at `/home/user/<repo-name>`, so use `/home/user/agent-memory`.
 
    ```text
    # Local workspace
-   PR_MEMORY_PATH=/path/to/agent-memory
-   PR_MEMORY_LOGIN=<your-github-login>
+   COPS_MEMORY_PATH=/path/to/agent-memory
+   COPS_USERNAME=<your-github-login>
 
    # Claude Code cloud environment
-   PR_MEMORY_PATH=/home/user/agent-memory
-   PR_MEMORY_LOGIN=<your-github-login>
+   COPS_MEMORY_PATH=/home/user/agent-memory
+   COPS_USERNAME=<your-github-login>
    ```
 
 4. Use normal Git review, commit, pull, and push operations in that repository. COPS does none of them automatically.
 
-The session-start hook trusts the configured location, expands `~/` or `$HOME/`, verifies that it is a Git root, checks that `PR_MEMORY_LOGIN` looks like a GitHub login, and injects both into context. It does not parse workspace metadata or modify Git or memory.
+The session-start hook trusts the configured location, expands `~/` or `$HOME/`, verifies that it is a Git root, checks that `COPS_USERNAME` looks like a GitHub login, and injects both into context. It does not parse workspace metadata or modify Git or memory.
 
 If the path is unset, the session-start hook says so, and the first COPS call tells you memory is off. If the path is missing or not a Git root, operational modes continue without memory and `learn-feedback` performs no write. COPS never falls back to `~/.claude`, `$XDG_DATA_HOME`, or another hidden directory.
 

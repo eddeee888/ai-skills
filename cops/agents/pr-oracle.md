@@ -45,7 +45,7 @@ Return mode output, then applicable lines:
 - `loaded: <files actually read from ../references/pr-oracle/, comma-separated>` — always.
 - `promote: <rule>` for repository-only rules; `learn-feedback` uses its section.
 - `conflict: <line> — contradicts <[<id>] rule and location>`.
-- `memory login unset — configure PR_MEMORY_LOGIN; personal memory skipped` when `memory-login` is absent or `unset`; still read team memory and run.
+- `memory login unset — configure COPS_USERNAME; personal memory skipped` when `memory-login` is absent or `unset`; still read team memory and run.
 - `memory unavailable — configure an attached workspace Git root` when `memory.md` says to skip memory.
 
 Suffixes are additive to literal sentinels. Review-mode YAML lists files under `loaded:` and login/memory text under `unverified`. Add no other commentary.
