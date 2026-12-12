@@ -16,11 +16,11 @@ gh api --paginate repos/<owner>/<repo>/pulls/<number>/files --jq '.[].filename'
 
 MCP: `pull_request_read` `get` and `get_files`.
 
-Use the named PR or the current branch's. Missing/closed/merged → stop. Keep `headRefOid` (full SHA). On the user's PR (author is the `COPS username:` login), mention impossible self-approval.
+Use the named PR or the current branch's. Missing/closed/merged → stop. Keep `headRefOid` (full SHA).
 
 ## 2. Review
 
-Call `pr-oracle` once in `review-pr` mode (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent") with owner/repo, number, URL, saved SHA, login, selected route, checkout path/status, title/body, and changed files. Never call `brief-task`.
+Call `pr-oracle` once in `review-pr` mode (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent") with owner/repo, number, URL, saved SHA, login, the `GitHub route:` in effect, checkout path/status, title/body, and changed files. Never call `brief-task`.
 
 Oracle unavailable but subagents exist → give `../../agents/pr-oracle.md`, its `review-pr` mode and review-evidence references, and the prompt to a general read-only subagent. No subagent capability → run the same contract inline. Mark Handoffs. Use separate `learn-feedback` only for explicit concrete feedback with provenance and personal or `record-team:` intent.
 
