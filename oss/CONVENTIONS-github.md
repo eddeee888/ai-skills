@@ -2,7 +2,7 @@
 
 ## GitHub access: `gh`, or the GitHub MCP tools
 
-- **Start on `gh`, no up-front checks.** Its first failure (not found, not logged in, 401) switches the run, for good, to MCP (load via `ToolSearch`); else the host's GitHub tool (a cloud agent's PR tool); else git only. `push: false` never switches. Never stop just because `gh` and MCP are missing.
+- **Start on `gh`, no up-front checks.** Its first failure (`gh` not installed, not logged in, 401) switches the run, for good, to MCP (load via `ToolSearch`); else the host's GitHub tool (a cloud agent's PR tool); else git only. `push: false` never switches. Never stop just because `gh` and MCP are missing.
 - **No route for a step.** Skip it and say so on the card or in the report; never skip a confirmation gate. Git only: default branch from `git ls-remote --symref origin HEAD` (`ref: refs/heads/<branch>`). No route opens the PR → push and give `https://github.com/<o>/<r>/compare/<base>...<branch>?expand=1`.
 - **REST through `gh api`.** `gh pr|issue …` and `gh api graphql` use GraphQL, which Claude Code cloud blocks (403 "GitHub GraphQL is not available"); only review threads and ready try it first. Branches and commits go through `git push`.
 - **Access errors.** A 403/404 read, or `Resource not accessible by integration` (an app token, whose `push: false` is unverified), retries that call via MCP; the route stays `gh`.
