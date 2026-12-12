@@ -85,15 +85,15 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
       return undefined
     }
   }
-  // The script's resolved root, so PR_MEMORY_PATH counts as much as the option.
+  // The script's resolved root, so COPS_MEMORY_PATH counts as much as the option.
   const root = /^COPS memory root: (.+)$/m.exec(context)?.[1]
-  const memoryLogin = /^COPS memory login: (\S+)$/m.exec(context)?.[1]
+  const memoryLogin = /^COPS username: (\S+)$/m.exec(context)?.[1]
   if (!root) {
     return { rules: [] }
   }
   const [personal, team] = await Promise.all([
-    memoryLogin ? readFile({ file: `${root}/memory/users/${memoryLogin}/MEMORY.md` }) : undefined,
-    readFile({ file: `${root}/memory/team/MEMORY.md` }),
+    memoryLogin ? readFile({ file: `${root}/users/${memoryLogin}/MEMORY.md` }) : undefined,
+    readFile({ file: `${root}/team/MEMORY.md` }),
   ])
   return {
     personal,
@@ -105,11 +105,11 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
   }
 }
 
-// Uncommitted and unpushed changes in the memory repository, read-only; undefined when git can't say.
-// No upstream leaves `unpushed` out.
+// Uncommitted and unpushed changes under the memory folder, read-only; undefined when git can't say.
+// `-- .` limits both counts to the folder, so other files in its repository don't count. No upstream leaves `unpushed` out.
 const readMemoryGit = async ($: EngineInterface, { root }: { root: string }): Promise<MemoryGit | undefined> => {
-  const statusRun = runProcess($, ['git', '--no-optional-locks', '-C', root, 'status', '--porcelain', '--untracked-files=all'])
-  const aheadRun = runProcess($, ['git', '-C', root, 'rev-list', '--count', '@{u}..HEAD'])
+  const statusRun = runProcess($, ['git', '--no-optional-locks', '-C', root, 'status', '--porcelain', '--untracked-files=all', '--', '.'])
+  const aheadRun = runProcess($, ['git', '-C', root, 'rev-list', '--count', '@{u}..HEAD', '--', '.'])
   const [status, ahead] = await Promise.all([statusRun, aheadRun])
   if (status?.exitCode !== 0) {
     return undefined
@@ -341,7 +341,7 @@ const clearHandled = async ($: EngineInterface) => {
 export const register: Register = (on, options) => {
   const memory: Memory = {
     path: typeof options.memory_path === 'string' ? options.memory_path : '',
-    login: typeof options.memory_login === 'string' ? options.memory_login : '',
+    login: typeof options.username === 'string' ? options.username : '',
   }
 
   on('session.start', async ($, e, next) => {

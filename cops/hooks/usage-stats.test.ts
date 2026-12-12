@@ -5,11 +5,11 @@ import { addUsage, describeUsage, keyCall, toUsage } from './usage-stats.ts'
 
 const DAY = 86_400_000
 const NOW = 100 * DAY
-const MEMORY_ON = 'COPS memory root: /memory\nCOPS memory login: octocat\n'
-const MEMORY_OFF = 'COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
-const MEMORY = { options: { memory_path: '~/mem', memory_login: 'octocat' } }
-const PERSONAL = '/memory/memory/users/octocat/MEMORY.md'
-const TEAM = '/memory/memory/team/MEMORY.md'
+const MEMORY_ON = 'COPS memory root: /memory\nCOPS username: octocat\n'
+const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
+const MEMORY = { options: { memory_path: '~/mem', username: 'octocat' } }
+const PERSONAL = '/memory/users/octocat/MEMORY.md'
+const TEAM = '/memory/team/MEMORY.md'
 const FILES = { [PERSONAL]: '## Code\n- Prefer early returns  (stated by user 2x)\n', [TEAM]: '## Team\n- Keep tests beside the code  (stated by user)\n' }
 
 type Ui = Awaited<ReturnType<Engine['ui']['mount']>>

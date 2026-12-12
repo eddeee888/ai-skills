@@ -1,6 +1,6 @@
 {
   "name": "cops",
-  "version": "0.1.50",
+  "version": "0.1.51",
   "description": "Skills for working with pull requests — reviewing, describing, syncing, or otherwise assisting with the PR lifecycle.",
   "author": { "name": "eddeee888" },
   "license": "MIT",
@@ -10,15 +10,15 @@
   "variables": {
     "type": "object",
     "properties": {
-      "PR_MEMORY_PATH": {
+      "COPS_MEMORY_PATH": {
         "type": "string",
-        "title": "PR memory workspace path",
-        "description": "Path to the memory Git repository included in this workspace. Supports absolute paths, ~/..., and $HOME/...."
+        "title": "COPS memory folder",
+        "description": "Path to the memory folder inside a Git repository included in this workspace, e.g. /home/user/agent-memory/memory. Holds users/<login>/MEMORY.md, users/<login>/candidates.md, and team/MEMORY.md. Supports absolute paths, ~/..., and $HOME/...."
       },
-      "PR_MEMORY_LOGIN": {
+      "COPS_USERNAME": {
         "type": "string",
-        "title": "PR memory GitHub login",
-        "description": "Your GitHub login. Names your personal tree, memory/users/<login>/. Required for personal memory; COPS never derives it from gh, GitHub MCP, Git, or the machine."
+        "title": "COPS username",
+        "description": "Your GitHub login. Names your personal memory tree, <memory path>/users/<login>/, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. Unset: team memory only, no autopilot, and each skill asks for the login once. COPS never derives it from gh, GitHub MCP, Git, or the machine."
       }
     }
   }

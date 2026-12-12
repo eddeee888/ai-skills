@@ -89,12 +89,12 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 
 `pr-oracle` keeps remembered rules in a separate Git repository you own; COPS never creates, clones, pulls, commits, or pushes it. Details: [Workspace memory](cops/README.md#workspace-memory).
 
-1. Create a Git repository (e.g. `agent-memory`). The oracle writes under:
+1. Create a Git repository (e.g. `agent-memory`) with a memory folder in it (e.g. `memory/`). The oracle writes under that folder:
 
    ```text
-   memory/users/<github-login>/MEMORY.md     # your active rules
-   memory/users/<github-login>/candidates.md # reviewer-derived, inactive until promoted
-   memory/team/MEMORY.md                     # shared rules, written only on `record-team:`
+   <memory path>/users/<github-login>/MEMORY.md     # your active rules
+   <memory path>/users/<github-login>/candidates.md # reviewer-derived, inactive until promoted
+   <memory path>/team/MEMORY.md                     # shared rules, written only on `record-team:`
    ```
 
 2. Make it available next to the code repository:
@@ -105,27 +105,27 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 
    | Setting | Claude Code | Cursor | Value |
    | --- | --- | --- | --- |
-   | Memory path | plugin option `memory_path`, or env `PR_MEMORY_PATH` | plugin variable `PR_MEMORY_PATH` | Git root of the memory repo: absolute, `~/…`, or `$HOME/…` |
-   | Memory login | plugin option `memory_login`, or env `PR_MEMORY_LOGIN` | plugin variable `PR_MEMORY_LOGIN` | Your GitHub login; names `memory/users/<login>/`. Never guessed — unset means team memory only |
+   | Memory path | plugin option `memory_path`, or env `COPS_MEMORY_PATH` | plugin variable `COPS_MEMORY_PATH` | The memory folder inside the memory repo (the repo's top folder works too): absolute, `~/…`, or `$HOME/…` |
+   | Username | plugin option `username`, or env `COPS_USERNAME` | plugin variable `COPS_USERNAME` | Your GitHub login: names `<memory path>/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. Never guessed — unset means team memory only, no autopilot, and each skill asks for the login once |
 
    The env variables win over the plugin options. In a Claude Code cloud environment, set them in the environment's variables:
 
    ```text
-   PR_MEMORY_PATH=/home/user/agent-memory
-   PR_MEMORY_LOGIN=<your-github-login>
+   COPS_MEMORY_PATH=/home/user/agent-memory/memory
+   COPS_USERNAME=<your-github-login>
    ```
 
 4. Commit and push memory changes yourself; the [status line](cops/README.md#status-line) shows uncommitted and unpushed counts. In a cloud session, push before the container is reclaimed or the changes are lost.
 
    ```text
-   memory: ✗ (off)                                    # memory not loaded: no path set (✗ (bad path) when it isn't a Git root)
-   memory: octocat · self 12/200 · team 40/200        # memory loaded with login, everything committed and pushed
+   memory: ✗ (off)                                    # memory not loaded: no path set (✗ (bad path) when it isn't a folder inside a Git repository)
+   memory: octocat · self 12/200 · team 40/200        # memory loaded with username, everything committed and pushed
    memory: octocat · self 12/200 · team 40/200 · 2 uncommitted · 1 unpushed
    ```
 
-   The last line is memory with local changes: `uncommitted` counts modified and untracked files, `unpushed` counts commits not on the upstream yet. A path without a login shows `memory: ✗ (no login)`.
+   The last line is memory with local changes: `uncommitted` counts modified and untracked files, `unpushed` counts commits not on the upstream yet. A path without a username shows `memory: team only (no username) · team 40/200`.
 
-The session-start hook prints the result: `COPS memory root: …` and `COPS memory login: …` when both are valid, or `COPS memory not configured` / `COPS memory unavailable` (the path isn't a Git root) / `COPS memory login unset`.
+The session-start hook prints the result: `COPS memory root: …` when the path is valid, or `COPS memory not configured` / `COPS memory unavailable` (the path isn't a folder inside a Git repository). It also prints `COPS username: …` every session, or `COPS username unset` when it is missing or not a GitHub login.
 
 ### Subagent models
 
@@ -145,13 +145,13 @@ COPS writes PR comments, descriptions, commits, and reports in the style of [`CO
 
 ### Putting it together
 
-Claude Code, in `~/.claude/settings.json` (for a cloud environment, put the same values in its variables, with `PR_MEMORY_PATH=/home/user/agent-memory`):
+Claude Code, in `~/.claude/settings.json` (for a cloud environment, put the same values in its variables, with `COPS_MEMORY_PATH=/home/user/agent-memory/memory`):
 
 ```json
 {
   "env": {
-    "PR_MEMORY_PATH": "~/code/agent-memory",
-    "PR_MEMORY_LOGIN": "<your-github-login>",
+    "COPS_MEMORY_PATH": "~/code/agent-memory/memory",
+    "COPS_USERNAME": "<your-github-login>",
     "COPS_MODEL_LIGHT": "haiku",
     "COPS_MODEL_STANDARD": "sonnet",
     "COPS_MODEL_DEEP": "inherit"

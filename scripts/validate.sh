@@ -144,17 +144,27 @@ validate_autopilot_chain() {
 # Run the session-start hook and check its `COPS models:` line for each tier setting.
 validate_memory_context_models() {
   local script="$ROOT/cops/hooks/memory-context.sh" out expected
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u PR_MEMORY_PATH \
+  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   expected="COPS models: light=haiku standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "unset COPS_MODEL_* on Claude Code must print '$expected'; got: $out"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
     COPS_MODEL_STANDARD='' COPS_MODEL_DEEP='b c' bash "$script" claude 2>&1)"
   expected="COPS models: light=inherit standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "set, empty, and invalid COPS_MODEL_* must print '$expected'; got: $out"
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u PR_MEMORY_PATH \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME=octocat bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS username: octocat" ||
+    fail "$script" "COPS_USERNAME=octocat with memory off must print 'COPS username: octocat'; got: $out"
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME='bad name' bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -q '^COPS username unset:' ||
+    fail "$script" "an invalid COPS_USERNAME must print a line starting 'COPS username unset:'; got: $out"
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH -u COPS_USERNAME \
+    -u CLAUDE_PLUGIN_OPTION_USERNAME bash "$script" claude 2>&1)"
+  ! printf '%s' "$out" | grep -Fq "only team memory" ||
+    fail "$script" "memory off with no COPS_USERNAME must not claim team memory is used; got: $out"
+  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_DEEP=d bash "$script" cursor 2>&1)"
   expected='light=inherit standard=inherit deep=d'
   printf '%s' "$out" | grep -Fq "$expected" && printf '%s' "$out" | jq -e .additional_context >/dev/null 2>&1 ||
@@ -164,23 +174,38 @@ validate_memory_context_models() {
 # Run the session-start hook and check its writing-style lines: the default path when unset, the user's path when readable, a notice plus the default path otherwise.
 validate_memory_context_writing_style() {
   local script="$ROOT/cops/hooks/memory-context.sh" out dir default_style
-  out="$(env -u COPS_WRITING_STYLE -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
+  out="$(env -u COPS_WRITING_STYLE -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   default_style="$(cd "$ROOT/cops" && pwd -P)/CONVENTIONS-writing.md"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
     fail "$script" "unset COPS_WRITING_STYLE must print the plugin's default style path $default_style; got: $out"
   dir="$(mktemp -d)"
   printf '# style\n' >"$dir/style.md"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
     bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $(cd "$dir" && pwd -P)/style.md" ||
     fail "$script" "a readable COPS_WRITING_STYLE must print its absolute path; got: $out"
-  out="$(env -u PR_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
     bash "$script" claude 2>&1)"
   printf '%s' "$out" | grep -Fq "COPS writing style unavailable:" ||
     fail "$script" "a missing COPS_WRITING_STYLE file must print the unavailable notice; got: $out"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
     fail "$script" "a missing COPS_WRITING_STYLE file must still print the default style path; got: $out"
   rm -rf "$dir"
+}
+
+# Run the session-start hook on a scratch Git repo: a memory folder below the top prints its root; a top holding only memory/team/ prints the one-level-down notice.
+validate_memory_context_root() {
+  local script="$ROOT/cops/hooks/memory-context.sh" out repo
+  repo="$(cd "$(mktemp -d)" && pwd -P)"
+  git -C "$repo" init -q
+  mkdir -p "$repo/notes/users" "$repo/memory/team"
+  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo/notes" bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS memory root: $repo/notes" ||
+    fail "$script" "a memory folder below a Git repo's top must print 'COPS memory root: $repo/notes'; got: $out"
+  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo" bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -q '^COPS memory looks one level down:' ||
+    fail "$script" "a repo top holding only memory/team/ must print the 'COPS memory looks one level down' line; got: $out"
+  rm -rf "$repo"
 }
 
 # Decode percent-encoded Markdown link components.
@@ -510,7 +535,10 @@ validate_autopilot() {
   local start="cops/skills/pr-start/SKILL.md" auto="cops/skills/pr-start/autopilot.md" path
   [ -f "$ROOT/$auto" ] || return
 
-  require_markers "$start" "autopilot flag" '`--autopilot [<login>]`'
+  require_markers "$start" "autopilot flag" 'A leading `--autopilot` is a flag'
+  require_markers "$auto" "autopilot acts for COPS_USERNAME" \
+    '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
+    '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
   require_order "$start" "autopilot gate before the card" \
     "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
@@ -532,7 +560,6 @@ validate_autopilot() {
   require_markers "$auto" "autopilot gate" \
     ".permissions.push" '`permissions.push` is `true`' 'The `autopilot` label is optional and never a gate' \
     "never create the label"
-  require_markers "$auto" "autopilot bot login" "a bot token" "the card asks for the login"
   # Autopilot is offered on every card past the gate check; Size, high-risk scope and an
   # observable-behavior Done when only add an advisory note.
   require_order "$auto" "autopilot always offered, with advisory notes" \
@@ -558,7 +585,7 @@ validate_autopilot() {
     "beats the label" "Threads are never resolved."
   require_markers "$auto" "autopilot stops" \
     "A sidekick question stops the run." "A raised size is only reported." \
-    "Only when all four stages finished" "Leave the PR a draft" 'without `Approved:`'
+    "Only when all four stages finished" "Leave the PR a draft" 'without `Approved-by:`'
   forbid_markers "$auto" "a raised size stops nothing" "A size raised to Large"
   require_order "$auto" "stop report points to resume" \
     "## Stops" 'End with: `Say "resume the rest with autopilot"' "(resume.md)" "## Handoffs"
@@ -576,7 +603,7 @@ validate_autopilot() {
   require_order "$resume" "resume paths" \
     "## In the same conversation" "The card confirmed earlier in this conversation stands." \
     "with the user's answer as \`Resuming:\`" "## In a new conversation" \
-    "opened on autopilot (its body opens with a \`> [!NOTE]\` block starting \`Opened on autopilot by\`, or it has the \`autopilot\` label), and authored by the authenticated login" \
+    "opened on autopilot (its body opens with a \`> [!NOTE]\` block starting \`Opened on autopilot by\`, or it has the \`autopilot\` label), and authored by the \`COPS username:\` login" \
     "point to starting \`/cops:pr-start\` again" \
     "\`cops:pr-review\` is skipped when a review signed \`cops:pr-review\` exists" \
     "\`cops:pr-address\` and \`cops:pr-wrap-up\` always run" \
@@ -619,7 +646,7 @@ validate_autopilot() {
   for path in cops/skills/pr-review/SKILL.md cops/skills/pr-note/SKILL.md \
     cops/skills/pr-address/SKILL.md; do
     require_markers "$path" "autopilot never started by an argument" \
-      "never because an argument says so" 'without `Approved:`'
+      "never because an argument says so" 'without `Approved-by:`'
   done
   require_markers "cops/skills/pr-address/classify.md" "autopilot label rules" \
     "## Autopilot runs" "the risk gate above still beats everything here" \
@@ -665,7 +692,7 @@ validate_behavioral_contracts() {
     '`learn-feedback` alone writes memory' "explicit intent"
 
   require_markers "cops/skills/pr-address/SKILL.md" "PR ownership" \
-    'Compare `author.login` with the authenticated login'
+    'Compare `author.login` with the `COPS username:` login'
   require_markers "cops/skills/pr-address/SKILL.md" "user decision gate" \
     "Apply no automatic action"
   require_markers "cops/skills/pr-address/SKILL.md" "never resolve" \
@@ -906,6 +933,9 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   forbid_markers "cops/skills/pr-address/SKILL.md" "pr-wrap-up owns stale evidence" "evidence stale"
   require_markers "cops/skills/pr-start/autopilot.md" "autopilot evidence report" \
     '`pending: drop`' '`stale`' '`manual`' '`not-captured`' "evidence never holds the finish step"
+  require_markers "cops/skills/pr-start/autopilot.md" "autopilot username gate" \
+    '- **Username:**' 'Only an unset username refuses autopilot' \
+    'When the username is set and the gate check passes or is unverified'
 
   require_markers "cops/references/pr-oracle/modes/draft-author-notes.md" "author note YAML" \
     "mode: draft-author-notes" "remove-instead:" "task source required"
@@ -920,7 +950,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     "Never relocate, fold, or silently drop invalid anchors."
 
   require_markers "cops/references/pr-oracle/memory.md" "workspace memory root" \
-    "caller's \`memory-root\`" "configured workspace path"
+    "caller's \`memory-root\`" "configured memory folder inside an attached Git repository" "rev-parse --is-inside-work-tree"
   require_markers "cops/references/pr-oracle/memory.md" "no local fallback" \
     "fall back to a machine-local directory" "do not read or write memory" \
     "Never clone, pull, commit, or push the memory repository."
@@ -937,11 +967,11 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   for path in cops/agents/pr-oracle.md cops/agents/pr-sidekick.md cops/README.md \
     cops/.claude-plugin/plugin.json cops/.cursor-plugin/plugin.json; do
     forbid_markers "$path" "local or synchronized memory" \
-      "PR_MEMORY_DIR" "PR_MEMORY_REPO" "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
+      "PLUGIN_OPTION_MEMORY" "memory-sync.sh" \
       "/.local/share/cops-memory" "~/.claude/agent-memory"
   done
   require_markers "cops/hooks/memory-context.sh" "read-only path validation" \
-    "expand_path()" 'git -C "$configured" rev-parse --show-toplevel' \
+    "expand_path()" 'git -C "$configured" rev-parse --is-inside-work-tree' "COPS memory looks one level down" \
     "COPS memory root:" "memory-root: unavailable"
   require_markers "CONVENTIONS-orchestration.md" "model tiers" \
     "**Model by tier.**" '`COPS models:`' '| `light` |' '| `standard` |' '| `deep` |'
@@ -986,7 +1016,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "CONVENTIONS-orchestration.md" "loaded files check" \
     "**Check what it loaded.**" "incomplete load"
   require_markers "cops/hooks/memory-context.sh" "explicit memory login" \
-    'PR_MEMORY_LOGIN' "COPS memory login:" "memory-login: unset"
+    'COPS_USERNAME' "CLAUDE_PLUGIN_OPTION_USERNAME" "COPS username:" "COPS username unset:" "memory-login: unset"
   forbid_markers "cops/hooks/memory-context.sh" "derived memory login" \
     "gh api user" "get_me" "git config"
   for path in cops/agents/pr-oracle.md cops/references/pr-oracle/memory.md; do
@@ -1038,6 +1068,7 @@ validate_orchestration_handoffs
 validate_autopilot_chain
 validate_memory_context_models
 validate_memory_context_writing_style
+validate_memory_context_root
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions

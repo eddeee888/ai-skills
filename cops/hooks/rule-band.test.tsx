@@ -3,9 +3,9 @@ import type { Engine } from 'claude-code/testing'
 import type { On, PromptOrigin } from 'claude-code'
 import { findRule } from './rule-band.ts'
 
-const MEMORY_ON = 'COPS memory root: /memory\nCOPS memory login: octocat\n'
-const MEMORY_OFF = 'COPS memory not configured: PR_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
-const MEMORY = { options: { memory_path: '~/mem', memory_login: 'octocat' } }
+const MEMORY_ON = 'COPS memory root: /memory\nCOPS username: octocat\n'
+const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
+const MEMORY = { options: { memory_path: '~/mem', username: 'octocat' } }
 
 type Ui = Awaited<ReturnType<Engine['ui']['mount']>>
 
@@ -111,8 +111,8 @@ describe('rule band', () => {
     })
   }
 
-  // No plugin option: memory-context.sh reports memory on from PR_MEMORY_PATH.
-  test('offers rules when memory is set only by PR_MEMORY_PATH', async ($, on) => {
+  // No plugin option: memory-context.sh reports memory on from COPS_MEMORY_PATH.
+  test('offers rules when memory is set only by COPS_MEMORY_PATH', async ($, on) => {
     world({ on })
     await submit({ $, text: 'from now on use X' })
     const ui = await mount({ $, surface: 'terminal' })

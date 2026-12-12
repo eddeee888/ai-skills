@@ -1,6 +1,6 @@
 # GitHub access
 
-Read GitHub only through the `gh api` REST reads below, in Bash, whatever `GitHub route:` the input names; never MCP. Never write GitHub, use raw HTTP, or run any `gh` command the table doesn't list, including `gh auth status`: the caller already tested the route.
+Read GitHub only through the `gh api` REST reads below, in Bash, whatever `GitHub route:` the input names; never MCP. Never write GitHub, use raw HTTP, or run any `gh` command the table doesn't list, including `gh auth status`; a failing read returns the sentinel below.
 
 A file or directory read returning 404 means the path is absent. Any other read returning 401/403/404, except the review-thread GraphQL 403 below, → stop that read and return `gh api unavailable — read it in the main chat`.
 

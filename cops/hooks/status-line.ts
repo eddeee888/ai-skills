@@ -20,15 +20,17 @@ export const countLines = ({ text }: { text: string }): number =>
 // { personal: 12, team: 40 } → 'memory: octocat · self 12/200 · team 40/200'
 // { personal: 12 } → 'memory: octocat · self 12/200 · team 0/200'
 // { personal: 12, team: 40 }, git { uncommitted: 1, unpushed: 2 } → 'memory: octocat · self 12/200 · team 40/200 · 1 uncommitted · 2 unpushed'
+// no username, { team: 40 }, git { uncommitted: 1 } → 'memory: team only (no username) · team 40/200 · 1 uncommitted'
 export const describeMemory = ({ context, usage = {}, git }: { context: string; usage?: MemoryUsage; git?: MemoryGit }): string => {
   if (!context.includes('COPS memory root:')) {
     return context.includes('not configured') ? 'memory: ✗ (off)' : 'memory: ✗ (bad path)'
   }
-  const login = /^COPS memory login: (\S+)$/m.exec(context)?.[1]
-  if (!login) {
-    return 'memory: ✗ (no login)'
+  const username = /^COPS username: (\S+)$/m.exec(context)?.[1]
+  const team = `team ${usage.team ?? 0}/${MEMORY_LIMIT}${describeMemoryGit({ git })}`
+  if (!username) {
+    return `memory: team only (no username) · ${team}`
   }
-  return `memory: ${login} · self ${usage.personal ?? 0}/${MEMORY_LIMIT} · team ${usage.team ?? 0}/${MEMORY_LIMIT}${describeMemoryGit({ git })}`
+  return `memory: ${username} · self ${usage.personal ?? 0}/${MEMORY_LIMIT} · ${team}`
 }
 
 // A toast's text once a MEMORY.md nears the lines the oracle reads:

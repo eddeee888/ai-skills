@@ -6,7 +6,7 @@ export type MemoryGit = { uncommitted: number; unpushed?: number }
 // Counts the entries of `git status --porcelain` and the number `git rev-list --count @{u}..HEAD` prints.
 // `ahead` is undefined when that command failed, i.e. there is no upstream:
 // { porcelain: '', ahead: '0\n' } → { uncommitted: 0, unpushed: 0 }
-// { porcelain: ' M memory/team/MEMORY.md\n?? memory/users/octocat/candidates.md\n', ahead: '0\n' } → { uncommitted: 2, unpushed: 0 }
+// { porcelain: ' M team/MEMORY.md\n?? users/octocat/candidates.md\n', ahead: '0\n' } → { uncommitted: 2, unpushed: 0 }
 // { porcelain: '', ahead: '2\n' } → { uncommitted: 0, unpushed: 2 }
 // { porcelain: '', ahead: undefined } → { uncommitted: 0 }
 // { porcelain: '', ahead: 'oops' } → { uncommitted: 0 }

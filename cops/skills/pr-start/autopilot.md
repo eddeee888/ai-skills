@@ -4,14 +4,11 @@ Read this at Step 1 when `--autopilot` was passed; otherwise at Step 3, before s
 
 ## Flag and login
 
-`--autopilot [<login>]` leads the command argument and is not part of the task. Passing it skips the offer and runs autopilot unless the gate check fails.
+`--autopilot` leads the command argument, takes no argument, and is not part of the task. Passing it skips the offer and runs autopilot unless the gate check fails.
 
-The run acts for one human, who is assigned the PR and named in `Approved-by:`:
+The run acts for one human: the login on the session-start `COPS username: <login>` line (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). That login is assigned the PR and named in the banner and in the commits' `Approved-by:`.
 
-- `gh api user --jq '.login + " " + .type'` returns a `User` → that login. A local run needs no argument.
-- It fails, or returns a `Bot` → a bot token. The human login is the flag's argument. No argument → the card asks for the login, and nothing is implemented until the user gives one.
-
-Stage checks that compare the PR author with the authenticated login keep using the authenticated login.
+`COPS username unset:` instead → autopilot is refused, as "Gate check" says; the card shows `🤖 Autopilot: not offered — COPS_USERNAME unset`.
 
 ## Gate check
 
@@ -21,15 +18,16 @@ Run this before the card; it only reads, after SKILL.md Step 1's own checks.
 gh api repos/<owner>/<repo> --jq .permissions.push
 ```
 
-- **Write access:** `permissions.push` is `true` (passes). Refuse only when it is `false` and `gh api user --jq .type` returns `User`. Anything else is unknown: `gh` missing, unauthenticated or erroring, no `permissions` field, a `Bot`, or `Resource not accessible by integration`. Record `push access unverified`; never treat unknown as `false`. Run no MCP or host-tool check.
+- **Write access:** `permissions.push` is `true` (passes). Anything else is unknown, never a refusal: `false` (an app token reports it even when it can push), `gh` missing, unauthenticated or erroring, no `permissions` field, or `Resource not accessible by integration`. Record `push access unverified`. Run no MCP or host-tool check.
+- **Username:** `COPS username unset:` refuses; a login passes.
 
 The `autopilot` label is optional and never a gate.
 
-Only a `false` from a `User` refuses autopilot: with the flag, say so and offer the normal run; without the flag, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
+Only an unset username refuses autopilot: with the flag, say so and offer the normal run; without it, the card shows `🤖 Autopilot: not offered — <failed gate>`. An unverified check refuses nothing. The normal run goes on from Step 2.
 
 ## At the card
 
-When the gate check passes or is unverified, autopilot is offered, and choosing it is the user's call; the card shows no `Autopilot:` line unless a note applies. Each note is a bullet under `🤖 Autopilot: advisory`:
+When the username is set and the gate check passes or is unverified, autopilot is offered, and choosing it is the user's call; the card shows no `Autopilot:` line unless a note applies. Each note is a bullet under `🤖 Autopilot: advisory`:
 
 - `Large` when the Size is Large;
 - `high-risk scope (<area>)` when the scope touches security or auth, data loss, infrastructure or a public API;
@@ -86,7 +84,7 @@ Each stage is its own skill run. On Claude Code, call the Skill tool with the st
 A stage follows its own SKILL.md, including its `Handoffs:` list, with the autopilot difference each file names:
 
 - It asks nothing. A point where it would ask or wait for the user is a stop, except the confirmations autopilot replaces: the review, the notes, and the address rules.
-- Its posts carry the skill signature without `Approved:`, since the user has not seen the text (`CONVENTIONS-posts.md` → "Skill signature").
+- Its posts carry the skill signature without `Approved-by:`, since the user has not seen the text (`CONVENTIONS-posts.md` → "Skill signature").
 - A `memory-candidate:` line is not a stop: hold it, save nothing, and show it in the final report.
 - It suggests no next step.
 - A stage with nothing to do (no findings, no threads, already current, nothing unexplained) has finished.
