@@ -5,7 +5,7 @@ description: 'Leave reasoning as inline comments on the user’s own open PR bef
 
 # Leave author notes on a first implementation
 
-Pick and keep one route exactly as `CONVENTIONS-github.md` → "GitHub access" says.
+Use the GitHub route as `CONVENTIONS-github.md` → "GitHub access" says.
 
 ## 1. Gate
 

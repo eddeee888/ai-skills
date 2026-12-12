@@ -7,7 +7,7 @@ description: 'Address unresolved review threads on the user’s PR after their e
 
 A reviewer's ask isn't the user's decision until the user weighs in. The user's own short reply in a thread — or their own comment on their own diff — is the go-ahead; this skill carries it out. Everything else goes to the user in one batch first.
 
-GitHub steps below are `gh` commands. Pick and keep one access route exactly as `CONVENTIONS-github.md` → "GitHub access" says.
+GitHub steps below are `gh` commands. Use the GitHub route as `CONVENTIONS-github.md` → "GitHub access" says.
 
 ## Step 1: Identify the PR and whether it's the user's
 
