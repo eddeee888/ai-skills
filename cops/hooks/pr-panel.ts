@@ -175,7 +175,7 @@ const field = (prompt: string, name: string) => new RegExp(`${name}:\\s*\`?([^\\
 //   'mode: scout-repo + triage-threads' → modes ['scout-repo', 'triage-threads']
 //   'Run `review-pr`.' (no mode line)    → modes ['review-pr'], the first of MODES the prompt names
 //   'Run it.'                            → modes []
-export const describeCall = ({ agent, prompt }: { agent: string; prompt: string }): Pick<AgentCall, 'modes' | 'memoryRoot' | 'memoryLogin' | 'rules' | 'isLeak'> => {
+export const describeCall = ({ agent, prompt }: { agent: string; prompt: string }): Pick<AgentCall, 'modes' | 'memoryRoot' | 'copsUsername' | 'rules' | 'isLeak'> => {
   if (agent.endsWith('pr-oracle')) {
     const line = /\bmode\b:?(.*)$/im.exec(prompt)?.[1] || ''
     const named = MODES
@@ -187,7 +187,7 @@ export const describeCall = ({ agent, prompt }: { agent: string; prompt: string 
     return {
       modes: named.length > 0 ? named : fallback ? [fallback] : [],
       memoryRoot: field(prompt, 'memory-root'),
-      memoryLogin: field(prompt, 'memory-login'),
+      copsUsername: field(prompt, 'cops-username'),
       isLeak: false,
     }
   }

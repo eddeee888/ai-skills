@@ -75,9 +75,9 @@ export const checkLoaded = ({ text, modes }: { text: string; modes: string[] }):
 // calls of exactly this command, this one included.
 //   oracle, review-pr, Write /mem/users/me/x.md            → ['wrote /mem/users/me/x.md outside a learn-feedback call']
 //   oracle, learn-feedback, memory-root /mem, Write /repo/a.ts → ['wrote /repo/a.ts outside its memory tree']
-//   oracle, learn-feedback, memory-login me, Write /mem/users/me/MEMORY.md → []
-//   oracle, learn-feedback, memory-login me, Write /mem/users/you/MEMORY.md → ['wrote /mem/users/you/MEMORY.md outside its memory tree']
-//   oracle, learn-feedback, memory-login unset, Write /mem/users/me/MEMORY.md → ['wrote /mem/users/me/MEMORY.md outside its memory tree']
+//   oracle, learn-feedback, cops-username me, Write /mem/users/me/MEMORY.md → []
+//   oracle, learn-feedback, cops-username me, Write /mem/users/you/MEMORY.md → ['wrote /mem/users/you/MEMORY.md outside its memory tree']
+//   oracle, learn-feedback, cops-username unset, Write /mem/users/me/MEMORY.md → ['wrote /mem/users/me/MEMORY.md outside its memory tree']
 //   oracle, learn-feedback, Write /mem/team/MEMORY.md          → []
 //   oracle, Bash 'git log -3'                               → []
 //   oracle, Bash 'git push'                                 → ['ran a non-read command: git push']
@@ -95,7 +95,7 @@ export const checkLoaded = ({ text, modes }: { text: string; modes: string[] }):
 //   sidekick, Bash 'gh api graphql -f query=…resolveReviewThread…' → ['resolved a review thread']
 //   sidekick, Bash 'pnpm test', tries 4                     → ['4th try of: pnpm test']
 export const checkTool = ({ call, tool, command, path, tries }: {
-  call: Pick<AgentCall, 'agent' | 'modes' | 'memoryRoot' | 'memoryLogin' | 'mayRewrite'>; tool: string; command?: string; path?: string; tries: number
+  call: Pick<AgentCall, 'agent' | 'modes' | 'memoryRoot' | 'copsUsername' | 'mayRewrite'>; tool: string; command?: string; path?: string; tries: number
 }): string[] => {
   // `git`, then any global options before its subcommand: 'git push', 'git -C /mem commit', 'git --no-pager log'.
   const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+`
@@ -104,8 +104,8 @@ export const checkTool = ({ call, tool, command, path, tries }: {
     const WRITE_TOOLS = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit']
     const isLearning = call.modes?.includes('learn-feedback')
     const root = call.memoryRoot && call.memoryRoot !== 'unavailable' ? `${call.memoryRoot.replace(/\/$/, '')}/` : undefined
-    // Its memory tree: the team's, and its own user's only when `memory-login` names one.
-    const trees = root ? [`${root}team/`, ...(call.memoryLogin && call.memoryLogin !== 'unset' ? [`${root}users/${call.memoryLogin}/`] : [])] : []
+    // Its memory tree: the team's, and its own user's only when `cops-username` names one.
+    const trees = root ? [`${root}team/`, ...(call.copsUsername && call.copsUsername !== 'unset' ? [`${root}users/${call.copsUsername}/`] : [])] : []
     // Commands that change a repository, its checkout or branches, GitHub, or a file; the oracle's Bash only reads.
     // A `gh api` call with -f/-F/--field/--raw-field/--input is a POST unless it says -X GET or is a graphql query.
     const WRITES = new RegExp(String.raw`${GIT}(commit|push|pull|clone|checkout|switch|reset|rebase|merge|add|rm|mv|tag|fetch|cherry-pick|revert|restore|apply|am|clean|init|stash|config|branch\s+(?:-[a-zA-Z]*[dDmMcC][a-zA-Z]*|--delete|--move|--copy))\b|\bgh\s+(pr|issue)\s+(create|edit|merge|close|reopen|comment|review|ready|checkout)\b|\bgh\s+api\b.*\s(-X|--method)\s*(POST|PUT|PATCH|DELETE)\b|\bgh\s+api\b(?!.*\bgraphql\b)(?!.*\s(-X|--method)\s*GET\b).*\s(-f|-F|--field|--raw-field|--input)\b|\bmutation\b|(^|[;&|]\s*)(rm|mv|cp|mkdir|touch|tee|chmod|ln)\s|\bsed\s+-i\b|\s>>?\s*(?!\/dev\/null)[\w./~$]`)

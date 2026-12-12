@@ -1016,17 +1016,17 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "CONVENTIONS-orchestration.md" "loaded files check" \
     "**Check what it loaded.**" "incomplete load"
   require_markers "cops/hooks/memory-context.sh" "explicit memory login" \
-    'COPS_USERNAME' "CLAUDE_PLUGIN_OPTION_USERNAME" "COPS username:" "COPS username unset:" "memory-login: unset"
+    'COPS_USERNAME' "CLAUDE_PLUGIN_OPTION_USERNAME" "COPS username:" "COPS username unset:" "cops-username: unset"
   forbid_markers "cops/hooks/memory-context.sh" "derived memory login" \
     "gh api user" "get_me" "git config"
   for path in cops/agents/pr-oracle.md cops/references/pr-oracle/memory.md; do
-    require_markers "$path" "explicit memory login" "memory-login"
+    require_markers "$path" "explicit memory login" "cops-username"
     forbid_markers "$path" "derived memory login" "mcp__github__get_me" "None → call \`get_me\`"
   done
   require_markers "cops/agents/pr-sidekick.md" "oracle-only memory" \
     "You never read or write memory."
   forbid_markers "cops/agents/pr-sidekick.md" "sidekick memory reads" \
-    "memory-root" "memory-login" "MEMORY.md"
+    "memory-root" "cops-username" "MEMORY.md"
   forbid_markers "cops/hooks/memory-context.sh" "sidekick memory context" \
     "pr-oracle and pr-sidekick"
   for path in cops/references/pr-oracle/modes/brief-task.md \

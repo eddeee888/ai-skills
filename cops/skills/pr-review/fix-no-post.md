@@ -12,7 +12,6 @@ Pass the approved items, after edits and drops, to `pr-sidekick` in one handoff 
 
 ```text
 Repo <owner>/<repo>, PR #<number>, branch <headRefName> (checked out).
-login: <login>
 Findings to fix:
 1. <path>:<line> — <label>: <body exactly as approved> [+ suggestion block] [— answer: <the user's answer to a Question:>]
 2. ...
@@ -45,7 +44,7 @@ The user's Step 3 choice is the approval (`CONVENTIONS-pr-metadata.md` → "Comm
 
 ## Sweep and push
 
-Call `pr-oracle` in `sweep-diff` mode once over the round (`CONVENTIONS-orchestration.md` → "Round"), from the commit before the loop through `HEAD`, with the `GitHub route:` in effect and `memory-root:` / `memory-login:`, on its tier's model (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent").
+Call `pr-oracle` in `sweep-diff` mode once over the round (`CONVENTIONS-orchestration.md` → "Round"), from the commit before the loop through `HEAD`, with the `GitHub route:` in effect and `memory-root:` / `cops-username:`, on its tier's model (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent").
 
 - `clean` → `git push`.
 - In-scope flags → one follow-up sidekick handoff with only those flags and the commit SHAs; it commits and does not push. Its commit stays in the round; re-sweep only that commit: `clean` → push; any flag → stop and bring it to the user.

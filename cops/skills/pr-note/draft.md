@@ -7,7 +7,7 @@ The caller has already enforced the author-only, open-PR, and pre-review gates.
 Call `pr-oracle` in `draft-author-notes` mode, on its tier's model (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"), with:
 
 - owner/repo, PR number and URL;
-- the full saved `headRefOid`, login, selected GitHub route, and checkout path/status;
+- the full saved `headRefOid`, cops-username, selected GitHub route, and checkout path/status;
 - the user's stated task, or PR title/body/linked issue as task sources;
 - every line already covered by the author's `Note:`/`Drive-by:`.
 

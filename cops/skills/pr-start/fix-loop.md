@@ -9,7 +9,7 @@ Read this only after the user confirmed the task card in Step 3, immediately bef
 3. `sweep-diff` — Step 5, over the loop's commits, before any push.
 4. `learn-feedback` — a separate call, only after the user explicitly asks to remember something.
 
-Each call gets `memory-root:` / `memory-login:` and its tier's model from session context (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). The sidekick prompt gets neither. Each oracle call also gets the current `GitHub route:`.
+Each call gets `memory-root:` / `cops-username:` and its tier's model from session context (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). The sidekick prompt gets neither. Oracle calls also get `GitHub route:`.
 
 ## Fix-loop handoff
 
@@ -17,7 +17,6 @@ Spawn `cops:pr-sidekick` on Claude Code, or the `pr-sidekick` subagent on Cursor
 
 ```text
 Repo <owner>/<repo>, branch <branch> (checked out), base <default branch>.
-login: <login>
 Goal: <card Goal>
 Approach: <card Approach bullets joined with "; ", or the chosen option's Changes line>
 In scope: <card In scope bullets, joined with "; ">
@@ -111,7 +110,6 @@ Only for in-scope `sweep-diff` flags, once. Same agent and model as the loop:
 
 ```text
 Repo <owner>/<repo>, branch <branch> (checked out).
-login: <login>
 Commits: <sha list from the fix loop>
 Flags to fix:
 1. <path>:<line> — <what's wrong> — rule: [<id>] <rule>

@@ -234,12 +234,12 @@ Everything COPS writes — PR comments, replies, descriptions, commit messages, 
 
 COPS never creates or synchronizes a machine-local memory store. Memory is optional and must be a folder inside a Git repository already attached to the current workspace.
 
-1. Create a memory folder in a Git repository (e.g. `agent-memory/memory`) and store oracle files under its `users/<github-login>/` and `team/`.
+1. Create a memory folder in a Git repository (e.g. `agent-memory/memory`) and store oracle files under its `users/<cops-username>/` and `team/`.
 2. Clone or attach that repository using the host's normal workspace controls.
 3. Configure the memory folder's path and your GitHub login:
    - **Claude Code:** plugin options `memory_path` and `username`, or environment variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
    - **Cursor:** plugin variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
-   - `COPS_USERNAME` names your personal tree, `<memory path>/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only, nothing personal is read or written, no autopilot, and each skill asks for the login once.
+   - `COPS_USERNAME` names your personal tree, `<memory path>/users/<cops-username>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only, nothing personal is read or written, no autopilot, and each skill asks for the login once.
    - Use an absolute path locally. In a Claude Code cloud environment, extra repositories are checked out at `/home/user/<repo-name>`, so use `/home/user/agent-memory/memory`.
 
    ```text
