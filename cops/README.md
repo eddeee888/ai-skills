@@ -57,7 +57,7 @@ In Claude Code, `cops` adds a status line entry that shows the memory state and 
 memory: octocat · self 12/200 · team 40/200 · 1 uncommitted · 2 unpushed
 ```
 
-- **State:** `memory: <login>`, `memory: team only (no username)` (team memory only, so no `self` count), `memory: ✗ (off)` (no path configured), or `memory: ✗ (bad path)` (the path isn't a Git root). It comes from the same script as the session-start hook, so the two always agree.
+- **State:** `memory: <login>`, `memory: team only (no username)` (team memory only, so no `self` count), `memory: ✗ (off)` (no path configured), or `memory: ✗ (bad path)` (the path isn't a folder inside a Git repository). It comes from the same script as the session-start hook, so the two always agree.
 - **Capacity:** `self <personal>/200 · team <team>/200`, the lines in your personal and the team `MEMORY.md` out of the 200 that `pr-oracle` reads. A missing file counts as 0. A toast warns once per session when either file reaches 180 lines.
 - **Git:** `<n> uncommitted` and `<n> unpushed`, from `git status --porcelain` and `git rev-list --count @{u}..HEAD` in the memory repository; a zero count is left out, a branch with no upstream shows no unpushed part, and a failing git command drops only these parts. COPS never fetches, pulls, commits or pushes it. A toast at session end says when changes are uncommitted.
 
@@ -126,7 +126,7 @@ All three live in one hooks module, [`hooks/cops.tsx`](hooks/cops.tsx). What the
 ## Agents
 
 - [`agents/pr-oracle.md`](agents/pr-oracle.md) — briefs, checks, reviews, and drafts author notes without editing code or GitHub. Its eight modes lazy-load only their dependencies: active-memory modes load `memory.md`, operational GitHub modes load `github-access.md`, review modes load `review-evidence.md`, and only `learn-feedback` loads `learning.md` or writes memory.
-  - **Memory:** a session-start hook resolves the configured path, verifies it is a Git root, and passes it and the configured `COPS_USERNAME` into oracle calls. The oracle is the only agent that reads memory. Personal active rules are in `memory/users/<COPS_USERNAME>/MEMORY.md`, reviewer-derived inactive candidates in `candidates.md`, and explicitly shared rules in `memory/team/MEMORY.md`. Each rule starts with a permanent ID (`[U-014]` personal, `[C-…]` candidate, `[T-…]` team) that is never reused; a promoted candidate keeps its number (`[C-007]` → `[U-007]`), and oracle replies and the **Rules** tab show it.
+  - **Memory:** a session-start hook resolves the configured path, verifies it is a folder inside a Git repository, and passes it and the configured `COPS_USERNAME` into oracle calls. The oracle is the only agent that reads memory. Under the memory folder, personal active rules are in `users/<COPS_USERNAME>/MEMORY.md`, reviewer-derived inactive candidates in `candidates.md`, and explicitly shared rules in `team/MEMORY.md`. Each rule starts with a permanent ID (`[U-014]` personal, `[C-…]` candidate, `[T-…]` team) that is never reused; a promoted candidate keeps its number (`[C-007]` → `[U-007]`), and oracle replies and the **Rules** tab show it.
   - **Consent:** operational modes may suggest `memory-candidate:` but never persist it. Skills call `learn-feedback` separately only after explicit user intent. Direct user rules may become active immediately; reviewer candidates require explicit promotion; team writes require `record-team:`.
   - **One-repo rules aren't remembered.** The oracle suggests that repo's
     `CLAUDE.md` instead, so teammates and CI see it too.
@@ -232,30 +232,30 @@ Everything COPS writes — PR comments, replies, descriptions, commit messages, 
 
 ### Workspace memory
 
-COPS never creates or synchronizes a machine-local memory store. Memory is optional and must be a Git repository already attached to the current workspace.
+COPS never creates or synchronizes a machine-local memory store. Memory is optional and must be a folder inside a Git repository already attached to the current workspace.
 
-1. Create a memory Git repository and store oracle files under `memory/users/<github-login>/` and `memory/team/`.
+1. Create a memory folder in a Git repository (e.g. `agent-memory/memory`) and store oracle files under its `users/<github-login>/` and `team/`.
 2. Clone or attach that repository using the host's normal workspace controls.
-3. Configure its workspace path and your GitHub login:
+3. Configure the memory folder's path and your GitHub login:
    - **Claude Code:** plugin options `memory_path` and `username`, or environment variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
    - **Cursor:** plugin variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
-   - `COPS_USERNAME` names your personal tree, `memory/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only, nothing personal is read or written, no autopilot, and each skill asks for the login once.
-   - Use an absolute path locally. In a Claude Code cloud environment, extra repositories are checked out at `/home/user/<repo-name>`, so use `/home/user/agent-memory`.
+   - `COPS_USERNAME` names your personal tree, `<memory path>/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only, nothing personal is read or written, no autopilot, and each skill asks for the login once.
+   - Use an absolute path locally. In a Claude Code cloud environment, extra repositories are checked out at `/home/user/<repo-name>`, so use `/home/user/agent-memory/memory`.
 
    ```text
    # Local workspace
-   COPS_MEMORY_PATH=/path/to/agent-memory
+   COPS_MEMORY_PATH=/path/to/agent-memory/memory
    COPS_USERNAME=<your-github-login>
 
    # Claude Code cloud environment
-   COPS_MEMORY_PATH=/home/user/agent-memory
+   COPS_MEMORY_PATH=/home/user/agent-memory/memory
    COPS_USERNAME=<your-github-login>
    ```
 
 4. Use normal Git review, commit, pull, and push operations in that repository. COPS does none of them automatically.
 
-The session-start hook trusts the configured location, expands `~/` or `$HOME/`, verifies that it is a Git root, checks that `COPS_USERNAME` looks like a GitHub login, and injects both into context. It does not parse workspace metadata or modify Git or memory.
+The session-start hook trusts the configured location, expands `~/` or `$HOME/`, verifies that it is a folder inside a Git repository, checks that `COPS_USERNAME` looks like a GitHub login, and injects both into context. It does not parse workspace metadata or modify Git or memory. When the folder has no `users/` or `team/` but its `memory/` subfolder does, the hook says memory looks one level down and names the path to set.
 
-If the path is unset, the session-start hook says so, and the first COPS call tells you memory is off. If the path is missing or not a Git root, operational modes continue without memory and `learn-feedback` performs no write. COPS never falls back to `~/.claude`, `$XDG_DATA_HOME`, or another hidden directory.
+If the path is unset, the session-start hook says so, and the first COPS call tells you memory is off. If the path is missing or not a folder inside a Git repository, operational modes continue without memory and `learn-feedback` performs no write. COPS never falls back to `~/.claude`, `$XDG_DATA_HOME`, or another hidden directory.
 
-When upgrading from local or hook-managed memory, copy only your `memory/users/<github-login>/` tree and the shared `memory/team/` tree into the attached repository, review the diff, and commit it normally. COPS does not migrate or publish those files automatically.
+When upgrading from local or hook-managed memory, copy only your `users/<github-login>/` tree and the shared `team/` tree into the memory folder, review the diff, and commit it normally. COPS does not migrate or publish those files automatically.

@@ -1,6 +1,6 @@
 # Learning
 
-Only `learn-feedback` follows this file. Personal active rules live in `memory/users/<github-login>/MEMORY.md`, inactive reviewer-derived candidates in `memory/users/<github-login>/candidates.md`, and team rules in `memory/team/MEMORY.md`. Keep each curated, not a log.
+Only `learn-feedback` follows this file. Under `memory-root`, personal active rules live in `users/<github-login>/MEMORY.md`, inactive reviewer-derived candidates in `users/<github-login>/candidates.md`, and team rules in `team/MEMORY.md`. Keep each curated, not a log.
 
 ## Consent gate
 

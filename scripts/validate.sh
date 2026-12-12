@@ -933,7 +933,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     "Never relocate, fold, or silently drop invalid anchors."
 
   require_markers "cops/references/pr-oracle/memory.md" "workspace memory root" \
-    "caller's \`memory-root\`" "configured workspace path"
+    "caller's \`memory-root\`" "configured memory folder inside an attached Git repository" "rev-parse --is-inside-work-tree"
   require_markers "cops/references/pr-oracle/memory.md" "no local fallback" \
     "fall back to a machine-local directory" "do not read or write memory" \
     "Never clone, pull, commit, or push the memory repository."
