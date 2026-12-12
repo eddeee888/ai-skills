@@ -960,7 +960,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     forbid_markers "$path" "COPS settings names" "PR_""MEMORY" "memory_login"
   done
   require_markers "cops/hooks/memory-context.sh" "read-only path validation" \
-    "expand_path()" 'git -C "$configured" rev-parse --show-toplevel' \
+    "expand_path()" 'git -C "$configured" rev-parse --is-inside-work-tree' "COPS memory looks one level down" \
     "COPS memory root:" "memory-root: unavailable"
   require_markers "CONVENTIONS-orchestration.md" "model tiers" \
     "**Model by tier.**" '`COPS models:`' '| `light` |' '| `standard` |' '| `deep` |'

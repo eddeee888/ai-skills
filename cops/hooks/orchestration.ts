@@ -73,12 +73,12 @@ export const checkLoaded = ({ text, modes }: { text: string; modes: string[] }):
 
 // The rules a cops agent's tool call breaks, from its agent file. `tries` counts this run's Bash
 // calls of exactly this command, this one included.
-//   oracle, review-pr, Write /mem/memory/users/me/x.md     → ['wrote /mem/memory/users/me/x.md outside a learn-feedback call']
+//   oracle, review-pr, Write /mem/users/me/x.md            → ['wrote /mem/users/me/x.md outside a learn-feedback call']
 //   oracle, learn-feedback, memory-root /mem, Write /repo/a.ts → ['wrote /repo/a.ts outside its memory tree']
-//   oracle, learn-feedback, memory-login me, Write /mem/memory/users/me/MEMORY.md → []
-//   oracle, learn-feedback, memory-login me, Write /mem/memory/users/you/MEMORY.md → ['wrote /mem/memory/users/you/MEMORY.md outside its memory tree']
-//   oracle, learn-feedback, memory-login unset, Write /mem/memory/users/me/MEMORY.md → ['wrote /mem/memory/users/me/MEMORY.md outside its memory tree']
-//   oracle, learn-feedback, Write /mem/memory/team/MEMORY.md   → []
+//   oracle, learn-feedback, memory-login me, Write /mem/users/me/MEMORY.md → []
+//   oracle, learn-feedback, memory-login me, Write /mem/users/you/MEMORY.md → ['wrote /mem/users/you/MEMORY.md outside its memory tree']
+//   oracle, learn-feedback, memory-login unset, Write /mem/users/me/MEMORY.md → ['wrote /mem/users/me/MEMORY.md outside its memory tree']
+//   oracle, learn-feedback, Write /mem/team/MEMORY.md          → []
 //   oracle, Bash 'git log -3'                               → []
 //   oracle, Bash 'git push'                                 → ['ran a non-read command: git push']
 //   oracle, Bash 'gh api repos/o/r/issues/1/comments -f body=hi' → ['ran a non-read command: gh api repos/o/r/issues/1/comments -f body=hi']
@@ -103,7 +103,7 @@ export const checkTool = ({ call, tool, command, path, tries }: {
     // Tools that write the file their input names.
     const WRITE_TOOLS = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit']
     const isLearning = call.modes?.includes('learn-feedback')
-    const root = call.memoryRoot && call.memoryRoot !== 'unavailable' ? `${call.memoryRoot.replace(/\/$/, '')}/memory/` : undefined
+    const root = call.memoryRoot && call.memoryRoot !== 'unavailable' ? `${call.memoryRoot.replace(/\/$/, '')}/` : undefined
     // Its memory tree: the team's, and its own user's only when `memory-login` names one.
     const trees = root ? [`${root}team/`, ...(call.memoryLogin && call.memoryLogin !== 'unset' ? [`${root}users/${call.memoryLogin}/`] : [])] : []
     // Commands that change a repository, its checkout or branches, GitHub, or a file; the oracle's Bash only reads.

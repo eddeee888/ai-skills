@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Identifies an attached COPS memory repository without modifying Git state.
+# Identifies an attached COPS memory folder inside a Git repository without modifying Git state.
 
 set -u
 
@@ -54,15 +54,21 @@ json_escape() {
 context="COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory. Pass \`memory-root: unavailable\` to it. At the first COPS skill or agent call this session, tell the user once that memory is off and that setting COPS_MEMORY_PATH and COPS_USERNAME enables it."
 if [ -n "$memory_path" ]; then
   configured="$(canonical_path "$(expand_path "$memory_path")" || true)"
-  git_root=""
+  inside_repo=""
   [ -n "$configured" ] &&
-    git_root="$(GIT_TERMINAL_PROMPT=0 git -C "$configured" rev-parse --show-toplevel 2>/dev/null || true)"
+    inside_repo="$(GIT_TERMINAL_PROMPT=0 git -C "$configured" rev-parse --is-inside-work-tree 2>/dev/null || true)"
 
-  if [ -n "$configured" ] && [ "$git_root" = "$configured" ]; then
+  if [ -n "$configured" ] && [ "$inside_repo" = true ]; then
     context="COPS memory root: $configured
 Pass this exact path as \`memory-root\` to every pr-oracle call (never to pr-sidekick). COPS must not clone, pull, commit, or push it."
+    # Rules sit one folder down: /r holds memory/team/ but no users/ or team/ → point at /r/memory.
+    if [ ! -d "$configured/users" ] && [ ! -d "$configured/team" ] &&
+      { [ -d "$configured/memory/users" ] || [ -d "$configured/memory/team" ]; }; then
+      context="$context
+COPS memory looks one level down: $configured has no users/ or team/ folder, but $configured/memory does. Tell the user once to set COPS_MEMORY_PATH to $configured/memory."
+    fi
   else
-    context="COPS memory unavailable: the configured path is not a Git root. Pass \`memory-root: unavailable\` to pr-oracle."
+    context="COPS memory unavailable: the configured path is not a folder inside a Git repository. Pass \`memory-root: unavailable\` to pr-oracle."
   fi
 fi
 

@@ -92,8 +92,8 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
     return { rules: [] }
   }
   const [personal, team] = await Promise.all([
-    memoryLogin ? readFile({ file: `${root}/memory/users/${memoryLogin}/MEMORY.md` }) : undefined,
-    readFile({ file: `${root}/memory/team/MEMORY.md` }),
+    memoryLogin ? readFile({ file: `${root}/users/${memoryLogin}/MEMORY.md` }) : undefined,
+    readFile({ file: `${root}/team/MEMORY.md` }),
   ])
   return {
     personal,
@@ -105,11 +105,11 @@ const readMemory = async ($: EngineInterface, { context }: { context: string }):
   }
 }
 
-// Uncommitted and unpushed changes in the memory repository, read-only; undefined when git can't say.
-// No upstream leaves `unpushed` out.
+// Uncommitted and unpushed changes under the memory folder, read-only; undefined when git can't say.
+// `-- .` limits both counts to the folder, so other files in its repository don't count. No upstream leaves `unpushed` out.
 const readMemoryGit = async ($: EngineInterface, { root }: { root: string }): Promise<MemoryGit | undefined> => {
-  const statusRun = runProcess($, ['git', '--no-optional-locks', '-C', root, 'status', '--porcelain', '--untracked-files=all'])
-  const aheadRun = runProcess($, ['git', '-C', root, 'rev-list', '--count', '@{u}..HEAD'])
+  const statusRun = runProcess($, ['git', '--no-optional-locks', '-C', root, 'status', '--porcelain', '--untracked-files=all', '--', '.'])
+  const aheadRun = runProcess($, ['git', '-C', root, 'rev-list', '--count', '@{u}..HEAD', '--', '.'])
   const [status, ahead] = await Promise.all([statusRun, aheadRun])
   if (status?.exitCode !== 0) {
     return undefined

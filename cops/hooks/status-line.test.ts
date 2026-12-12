@@ -11,8 +11,8 @@ const failed = (stderr: string): ProcessRunResult => ({
 })
 
 const MEMORY_ON = 'COPS memory root: /memory\nPass this exact path...\nCOPS username: octocat\nPass `memory-login: octocat`...\n'
-const PERSONAL = '/memory/memory/users/octocat/MEMORY.md'
-const TEAM = '/memory/memory/team/MEMORY.md'
+const PERSONAL = '/memory/users/octocat/MEMORY.md'
+const TEAM = '/memory/team/MEMORY.md'
 const lines = ({ count }: { count: number }): string => 'rule\n'.repeat(count)
 const MEMORY_OFF = 'COPS memory not configured: COPS_MEMORY_PATH is unset, so pr-oracle runs without memory.\n'
 
@@ -97,8 +97,8 @@ describe('memory git changes', () => {
     const { status, argvs } = world(on, { memory: MEMORY_ON, files, porcelain: ' M a.md\n', ahead: '2\n' })
     await start($)
     expect(await status).toBe('memory: octocat · self 12/200 · team 40/200 · 1 uncommitted · 2 unpushed')
-    expect(argvs).toContainEqual(['git', '--no-optional-locks', '-C', '/memory', 'status', '--porcelain', '--untracked-files=all'])
-    expect(argvs).toContainEqual(['git', '-C', '/memory', 'rev-list', '--count', '@{u}..HEAD'])
+    expect(argvs).toContainEqual(['git', '--no-optional-locks', '-C', '/memory', 'status', '--porcelain', '--untracked-files=all', '--', '.'])
+    expect(argvs).toContainEqual(['git', '-C', '/memory', 'rev-list', '--count', '@{u}..HEAD', '--', '.'])
   })
 
   test('no upstream drops only the unpushed part', async ($, on) => {
@@ -237,7 +237,7 @@ describe('descriptions', () => {
   test('memory states', () => {
     expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...' })).toBe('memory: team only (no username) · team 0/200')
     expect(describeMemory({ context: MEMORY_OFF })).toBe('memory: ✗ (off)')
-    expect(describeMemory({ context: 'COPS memory unavailable: the configured path is not a Git root.' })).toBe('memory: ✗ (bad path)')
+    expect(describeMemory({ context: 'COPS memory unavailable: the configured path is not a folder inside a Git repository.' })).toBe('memory: ✗ (bad path)')
   })
 
   test('memory usage', () => {
