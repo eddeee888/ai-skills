@@ -160,6 +160,10 @@ validate_memory_context_models() {
   out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME='bad name' bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -q '^COPS username unset:' ||
     fail "$script" "an invalid COPS_USERNAME must print a line starting 'COPS username unset:'; got: $out"
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH -u COPS_USERNAME \
+    -u CLAUDE_PLUGIN_OPTION_USERNAME bash "$script" claude 2>&1)"
+  ! printf '%s' "$out" | grep -Fq "only team memory" ||
+    fail "$script" "memory off with no COPS_USERNAME must not claim team memory is used; got: $out"
   out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_DEEP=d bash "$script" cursor 2>&1)"
   expected='light=inherit standard=inherit deep=d'
