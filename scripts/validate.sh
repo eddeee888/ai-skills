@@ -193,6 +193,21 @@ validate_memory_context_writing_style() {
   rm -rf "$dir"
 }
 
+# Run the session-start hook on a scratch Git repo: a memory folder below the top prints its root; a top holding only memory/team/ prints the one-level-down notice.
+validate_memory_context_root() {
+  local script="$ROOT/cops/hooks/memory-context.sh" out repo
+  repo="$(cd "$(mktemp -d)" && pwd -P)"
+  git -C "$repo" init -q
+  mkdir -p "$repo/notes/users" "$repo/memory/team"
+  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo/notes" bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS memory root: $repo/notes" ||
+    fail "$script" "a memory folder below a Git repo's top must print 'COPS memory root: $repo/notes'; got: $out"
+  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo" bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -q '^COPS memory looks one level down:' ||
+    fail "$script" "a repo top holding only memory/team/ must print the 'COPS memory looks one level down' line; got: $out"
+  rm -rf "$repo"
+}
+
 # Decode percent-encoded Markdown link components.
 url_decode() {
   local value="${1//+/ }"
@@ -1053,6 +1068,7 @@ validate_orchestration_handoffs
 validate_autopilot_chain
 validate_memory_context_models
 validate_memory_context_writing_style
+validate_memory_context_root
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions
