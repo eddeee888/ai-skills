@@ -57,7 +57,7 @@ In Claude Code, `cops` adds a status line entry that shows the memory state and 
 memory: octocat · self 12/200 · team 40/200 · 1 uncommitted · 2 unpushed
 ```
 
-- **State:** `memory: <login>`, `memory: ✗ (no login)`, `memory: ✗ (off)` (no path configured), or `memory: ✗ (bad path)` (the path isn't a Git root). It comes from the same script as the session-start hook, so the two always agree.
+- **State:** `memory: <login>`, `memory: team only (no username)` (team memory only, so no `self` count), `memory: ✗ (off)` (no path configured), or `memory: ✗ (bad path)` (the path isn't a Git root). It comes from the same script as the session-start hook, so the two always agree.
 - **Capacity:** `self <personal>/200 · team <team>/200`, the lines in your personal and the team `MEMORY.md` out of the 200 that `pr-oracle` reads. A missing file counts as 0. A toast warns once per session when either file reaches 180 lines.
 - **Git:** `<n> uncommitted` and `<n> unpushed`, from `git status --porcelain` and `git rev-list --count @{u}..HEAD` in the memory repository; a zero count is left out, a branch with no upstream shows no unpushed part, and a failing git command drops only these parts. COPS never fetches, pulls, commits or pushes it. A toast at session end says when changes are uncommitted.
 
@@ -239,7 +239,7 @@ COPS never creates or synchronizes a machine-local memory store. Memory is optio
 3. Configure its workspace path and your GitHub login:
    - **Claude Code:** plugin options `memory_path` and `username`, or environment variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
    - **Cursor:** plugin variables `COPS_MEMORY_PATH` and `COPS_USERNAME`.
-   - `COPS_USERNAME` names your personal tree, `memory/users/<login>/`. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only; nothing personal is read or written.
+   - `COPS_USERNAME` names your personal tree, `memory/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. COPS never guesses it from `gh`, the GitHub MCP server, Git, or the folders already in the repo. Unset → team memory only, nothing personal is read or written, no autopilot, and each skill asks for the login once.
    - Use an absolute path locally. In a Claude Code cloud environment, extra repositories are checked out at `/home/user/<repo-name>`, so use `/home/user/agent-memory`.
 
    ```text

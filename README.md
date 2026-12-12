@@ -106,7 +106,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
    | Setting | Claude Code | Cursor | Value |
    | --- | --- | --- | --- |
    | Memory path | plugin option `memory_path`, or env `COPS_MEMORY_PATH` | plugin variable `COPS_MEMORY_PATH` | Git root of the memory repo: absolute, `~/…`, or `$HOME/…` |
-   | Username | plugin option `username`, or env `COPS_USERNAME` | plugin variable `COPS_USERNAME` | Your GitHub login; names `memory/users/<login>/` and the person autopilot acts for. Never guessed — unset means team memory only and no autopilot |
+   | Username | plugin option `username`, or env `COPS_USERNAME` | plugin variable `COPS_USERNAME` | Your GitHub login: names `memory/users/<login>/`, the person autopilot acts for, and the user cops skills sign approvals as and check PR authorship against. Never guessed — unset means team memory only, no autopilot, and each skill asks for the login once |
 
    The env variables win over the plugin options. In a Claude Code cloud environment, set them in the environment's variables:
 
@@ -119,11 +119,11 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 
    ```text
    memory: ✗ (off)                                    # memory not loaded: no path set (✗ (bad path) when it isn't a Git root)
-   memory: octocat · self 12/200 · team 40/200        # memory loaded with login, everything committed and pushed
+   memory: octocat · self 12/200 · team 40/200        # memory loaded with username, everything committed and pushed
    memory: octocat · self 12/200 · team 40/200 · 2 uncommitted · 1 unpushed
    ```
 
-   The last line is memory with local changes: `uncommitted` counts modified and untracked files, `unpushed` counts commits not on the upstream yet. A path without a login shows `memory: ✗ (no login)`.
+   The last line is memory with local changes: `uncommitted` counts modified and untracked files, `unpushed` counts commits not on the upstream yet. A path without a username shows `memory: team only (no username) · team 40/200`.
 
 The session-start hook prints the result: `COPS memory root: …` when the path is valid, or `COPS memory not configured` / `COPS memory unavailable` (the path isn't a Git root). It also prints `COPS username: …` every session, or `COPS username unset` when it is missing or not a GitHub login.
 

@@ -66,14 +66,14 @@ Pass this exact path as \`memory-root\` to every pr-oracle call (never to pr-sid
   fi
 fi
 
-# Only an explicitly configured GitHub login names the user: their personal memory tree and autopilot's human. Never derive it.
+# Only an explicitly configured GitHub login names the user: their personal memory tree, autopilot's human, approval signatures and own-PR checks. Never derive it.
 if printf '%s' "$username" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]{0,38})$'; then
   context="$context
 COPS username: $username
 Pass \`memory-login: $username\` to every pr-oracle call."
 else
   context="$context
-COPS username unset: COPS_USERNAME is missing or not a GitHub login, so personal memory is skipped and autopilot is not offered. Pass \`memory-login: unset\` to pr-oracle."
+COPS username unset: COPS_USERNAME is missing or not a GitHub login, so only team memory is used and autopilot is not offered. Ask the user for their GitHub login once before signing an approval or checking PR authorship. Pass \`memory-login: unset\` to pr-oracle."
 fi
 
 # Which model each subagent tier runs on, from the user's COPS_MODEL_* variables; `inherit` keeps the session's model.

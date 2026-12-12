@@ -235,7 +235,7 @@ describe('memory capacity', () => {
 
 describe('descriptions', () => {
   test('memory states', () => {
-    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...' })).toBe('memory: ✗ (no login)')
+    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...' })).toBe('memory: team only (no username) · team 0/200')
     expect(describeMemory({ context: MEMORY_OFF })).toBe('memory: ✗ (off)')
     expect(describeMemory({ context: 'COPS memory unavailable: the configured path is not a Git root.' })).toBe('memory: ✗ (bad path)')
   })
@@ -243,7 +243,10 @@ describe('descriptions', () => {
   test('memory usage', () => {
     expect(describeMemory({ context: MEMORY_ON })).toBe('memory: octocat · self 0/200 · team 0/200')
     expect(describeMemory({ context: MEMORY_ON, usage: { personal: 205, team: 3 } })).toBe('memory: octocat · self 205/200 · team 3/200')
-    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...', usage: { team: 5 } })).toBe('memory: ✗ (no login)')
+    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...', usage: { team: 5 } })).toBe('memory: team only (no username) · team 5/200')
+    expect(describeMemory({ context: 'COPS memory root: /m\nCOPS username unset: ...', usage: { team: 5 }, git: { uncommitted: 1, unpushed: 0 } })).toBe(
+      'memory: team only (no username) · team 5/200 · 1 uncommitted',
+    )
     expect(describeMemory({ context: MEMORY_OFF, usage: { personal: 5 } })).toBe('memory: ✗ (off)')
   })
 
