@@ -154,6 +154,12 @@ validate_memory_context_models() {
   expected="COPS models: light=inherit standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "set, empty, and invalid COPS_MODEL_* must print '$expected'; got: $out"
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME=octocat bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS username: octocat" ||
+    fail "$script" "COPS_USERNAME=octocat with memory off must print 'COPS username: octocat'; got: $out"
+  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME='bad name' bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -q '^COPS username unset:' ||
+    fail "$script" "an invalid COPS_USERNAME must print a line starting 'COPS username unset:'; got: $out"
   out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_DEEP=d bash "$script" cursor 2>&1)"
   expected='light=inherit standard=inherit deep=d'
