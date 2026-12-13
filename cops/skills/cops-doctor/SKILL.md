@@ -15,10 +15,32 @@ Copy every session-start line that begins with `COPS ` from your context, verbat
 printf '%s\n' '<COPS line>' '<COPS line>' | node --no-warnings <base>/doctor.ts [--verbose]
 ```
 
+For example, with memory on and `--verbose`:
+
+```bash
+printf '%s\n' \
+  'COPS memory root: /home/me/agent-memory/memory' \
+  'COPS username: octocat' \
+  'COPS models: light=haiku standard=sonnet deep=opus' \
+  'COPS writing style: /home/me/.claude/plugins/cops/CONVENTIONS-writing.md' \
+  | node --no-warnings <base>/doctor.ts --verbose
+```
+
+```text
+memory: octocat · self 17/200 · team 0/200
+username: octocat — ok
+personal: users/octocat/MEMORY.md — 17/200
+team: none — no team/MEMORY.md
+folder: /home/me/agent-memory/memory — ok
+changes: none uncommitted, none unpushed
+models: light=haiku standard=sonnet deep=opus
+writing style: /home/me/.claude/plugins/cops/CONVENTIONS-writing.md — ok
+```
+
 Keep its output as is. It prints `memory:`, `username:`, `personal:` and `team:`, then with `--verbose` `folder:`, `changes:`, `models:` and `writing style:`.
 
 - No `COPS ` lines in your context → no session-start hook ran; skip the script, say so on the first line, and report only `memory: ✗ (bad path)` with the fix "restart the session so the COPS hook runs".
-- No Node, or the script fails → do the same checks inline by the rules in [doctor.ts](doctor.ts) (`buildReport`), reading the MEMORY.md files and running its two read-only git commands yourself, and say on the first line that they ran inline.
+- No Node, or the script fails → do the same checks inline by the rules in [report.ts](report.ts) (`buildReport`), reading the MEMORY.md files and running the two read-only git commands in [doctor.ts](doctor.ts) yourself, and say on the first line that they ran inline.
 
 ## 2. Agents
 
