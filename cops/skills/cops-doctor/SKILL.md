@@ -36,12 +36,10 @@ printf '%s\n' \
 
 ```text
 memory: octocat
-
 * self 17/200 ✅
 * team 0/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 ```

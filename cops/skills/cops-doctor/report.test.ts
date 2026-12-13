@@ -50,113 +50,94 @@ describe('parseSession', () => {
 describe('buildReport', () => {
   test('configured with personal and team memory', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: false, usage: { personal: 17, team: 40 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('a missing team file counts as 0 lines, like the status line', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: false, usage: { personal: 17 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 0/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('a MEMORY.md over the limit', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: false, usage: { personal: 205, team: 201 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 205/200 ❌ pr-oracle reads only the first 200; trim it
 * team 201/200 ❌ pr-oracle reads only the first 200; trim it
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('username unset', () => {
     expect(buildReport({ session: parseSession({ text: noUsername }), verbose: false, usage: { team: 3 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: ❌ team only (no username) — set COPS_USERNAME to your GitHub login
-
 * self: skipped
 * team 3/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('memory off', () => {
     expect(buildReport({ session: parseSession({ text: off }), verbose: false, usage: {}, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: ❌ off — set COPS_MEMORY_PATH
-
 * self: skipped
 * team: skipped
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('bad path', () => {
     expect(buildReport({ session: parseSession({ text: badPath }), verbose: false, usage: {}, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: ❌ bad path — set COPS_MEMORY_PATH to a folder inside a Git repository
-
 * self: skipped
 * team: skipped
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅`)
   })
 
   test('agents that fall back or run inline', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: false, usage: { personal: 17 }, isWritingStyleFound: true, agents: { oracle: 'fallback', sidekick: 'inline' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 0/200 ✅
 
 agents:
-
 * pr-oracle: ⚠️ runs as a general subagent — reinstall cops to get the agent
 * pr-sidekick: ⚠️ inline — this host has no subagents, so skills do its work in the main chat`)
   })
 
   test('agents not passed', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: false, usage: { personal: 17 }, isWritingStyleFound: true, agents: {} })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 0/200 ✅
 
 agents:
-
 * pr-oracle: unknown
 * pr-sidekick: unknown`)
   })
 
   test('verbose adds the details', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: true, usage: { personal: 17 }, git: { uncommitted: 0, unpushed: 0 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 0/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: octocat · self 17/200 · team 0/200
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -170,17 +151,14 @@ details:
     const usage: MemoryUsage = { personal: 17, team: 40 }
     const git: MemoryGit = { uncommitted: 2, unpushed: 1 }
     expect(buildReport({ session: parseSession({ text: configured }), verbose: true, usage, git, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: ${describeMemory({ context: configured, usage, git })}
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -192,17 +170,14 @@ details:
 
   test('verbose names a missing upstream', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: true, usage: { personal: 17, team: 40 }, git: { uncommitted: 0 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: octocat · self 17/200 · team 40/200
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -214,17 +189,14 @@ details:
 
   test('verbose names a failing git', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: true, usage: { personal: 17, team: 40 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: octocat · self 17/200 · team 40/200
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -236,17 +208,14 @@ details:
 
   test('verbose says when the writing style file is missing', () => {
     expect(buildReport({ session: parseSession({ text: configured }), verbose: true, usage: { personal: 17, team: 40 }, git: { uncommitted: 0, unpushed: 0 }, isWritingStyleFound: false, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: octocat · self 17/200 · team 40/200
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -258,17 +227,14 @@ details:
 
   test('verbose says when COPS_WRITING_STYLE is unreadable', () => {
     expect(buildReport({ session: parseSession({ text: unreadable }), verbose: true, usage: { personal: 17, team: 40 }, git: { uncommitted: 0, unpushed: 0 }, isWritingStyleFound: true, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: octocat
-
 * self 17/200 ✅
 * team 40/200 ✅
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: octocat · self 17/200 · team 40/200
 * folder: /memory ✅
 * self file: users/octocat/MEMORY.md ✅
@@ -280,17 +246,14 @@ details:
 
   test('verbose with memory off', () => {
     expect(buildReport({ session: parseSession({ text: off }), verbose: true, usage: {}, isWritingStyleFound: false, agents: { oracle: 'ok', sidekick: 'ok' } })).toBe(`memory: ❌ off — set COPS_MEMORY_PATH
-
 * self: skipped
 * team: skipped
 
 agents:
-
 * pr-oracle: ✅
 * pr-sidekick: ✅
 
 details:
-
 * status line: memory: ✗ (off)
 * folder: none
 * changes: skipped

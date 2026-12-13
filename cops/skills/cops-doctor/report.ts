@@ -42,9 +42,9 @@ export type AgentState = 'ok' | 'fallback' | 'inline'
 // The report as text. Default: the memory and agents sections. `verbose` adds a details section.
 // `git` is undefined when git can't say; `isWritingStyleFound` says whether the writing-style file exists.
 // configured, { personal: 17 }, both agents ok →
-//   'memory: octocat\n\n* self 17/200 ✅\n* team 0/200 ✅\n\nagents:\n\n* pr-oracle: ✅\n* pr-sidekick: ✅'
-// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH\n\n* self: skipped\n* team: skipped\n\nagents: …'
-// verbose → …, '\n\ndetails:\n\n* status line: memory: octocat · self 17/200 · team 0/200\n* folder: /m ✅\n…'
+//   'memory: octocat\n* self 17/200 ✅\n* team 0/200 ✅\n\nagents:\n* pr-oracle: ✅\n* pr-sidekick: ✅'
+// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH\n* self: skipped\n* team: skipped\n\nagents: …'
+// verbose → …, '\n\ndetails:\n* status line: memory: octocat · self 17/200 · team 0/200\n* folder: /m ✅\n…'
 export const buildReport = ({
   session,
   verbose,
@@ -93,8 +93,8 @@ export const buildReport = ({
     return `${name}: unknown`
   }
   const sections = [
-    `${memoryHeader}\n\n${memoryItems.map(item => `* ${item}`).join('\n')}`,
-    `agents:\n\n${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].map(item => `* ${item}`).join('\n')}`,
+    `${memoryHeader}\n${memoryItems.map(item => `* ${item}`).join('\n')}`,
+    `agents:\n${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].map(item => `* ${item}`).join('\n')}`,
   ]
   if (!verbose) {
     return sections.join('\n\n')
@@ -142,5 +142,5 @@ export const buildReport = ({
     session.models ? `models: ${session.models}` : 'models: unknown — no COPS models line from the session-start hook; COPS_MODEL_* set the tiers',
     writingStyleItem,
   ]
-  return [...sections, `details:\n\n${detailItems.map(item => `* ${item}`).join('\n')}`].join('\n\n')
+  return [...sections, `details:\n${detailItems.map(item => `* ${item}`).join('\n')}`].join('\n\n')
 }
