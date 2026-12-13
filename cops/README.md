@@ -15,7 +15,7 @@ Which skill fits depends on whose PR it is and where it is in review. In lifecyc
 | Your PR, branch moved on | [`pr-wrap-up`](skills/pr-wrap-up/SKILL.md) | Rebases the PR and refreshes its title, description, and changeset, and captures its After evidence on the final code: missing or stale afters are captured with the repo's own tooling, local-only, or labelled `stale`, and screenshots go back to `pending: drop` for you. |
 | Your PR, before anyone comments | [`pr-note`](skills/pr-note/SKILL.md) | Leaves `Note:` / `Drive-by:` reasoning on your own PR. Run it last, on the final diff. |
 | Your PR, reviewers have commented | [`pr-address`](skills/pr-address/SKILL.md) | Addresses unresolved review threads on your PR. |
-| Any time, to check the setup | [`cops-doctor`](skills/cops-doctor/SKILL.md) | Reports the memory line the status line shows, your username, how full each `MEMORY.md` is, and whether `pr-oracle` and `pr-sidekick` start by name; `--verbose` adds the memory folder, unpushed memory changes, model tiers, and the writing-style file. Each line says `ok` or which setting fixes it. Read-only. |
+| Any time, to check the setup | [`cops-doctor`](skills/cops-doctor/SKILL.md) | Reports whose memory loads, how full each `MEMORY.md` is, and whether `pr-oracle` and `pr-sidekick` start by name; `--verbose` adds the status line text, the memory folder and files, uncommitted or unpushed memory changes, model tiers, and the writing-style file. Each item shows ✅ or which setting fixes it. Read-only. |
 
 ### Autopilot
 
@@ -63,7 +63,7 @@ memory: octocat · self 12/200 · team 40/200 · 1 uncommitted · 2 unpushed
 - **Capacity:** `self <personal>/200 · team <team>/200`, the lines in your personal and the team `MEMORY.md` out of the 200 that `pr-oracle` reads. A missing file counts as 0. A toast warns once per session when either file reaches 180 lines.
 - **Git:** `<n> uncommitted` and `<n> unpushed`, from `git status --porcelain -- .` and `git rev-list --count @{u}..HEAD -- .` in the memory folder; a zero count is left out, a branch with no upstream shows no unpushed part, and a failing git command drops only these parts. COPS never fetches, pulls, commits or pushes it. A toast at session end says when changes are uncommitted.
 
-It refreshes at session start, every two minutes, and after a `learn-feedback` call. Where the status line isn't shown, `/cops:cops-doctor` prints the same memory line.
+It refreshes at session start, every two minutes, and after a `learn-feedback` call. Where the status line isn't shown, `/cops:cops-doctor --verbose` prints the same memory line.
 
 ## Rule band
 

@@ -36,103 +36,111 @@ export const parseSession = ({ text }: { text: string }): CopsSession => {
   }
 }
 
-// The report's lines, except the pr-oracle and pr-sidekick lines the skill adds after `team:`.
+/** How a COPS agent starts on this host: by name, as a general-purpose subagent, or not at all (inline). */
+export type AgentState = 'ok' | 'fallback' | 'inline'
+
+// The report as text. Default: the memory and agents sections. `verbose` adds a details section.
 // `git` is undefined when git can't say; `isWritingStyleFound` says whether the writing-style file exists.
-// configured, { personal: 17 } → 'memory: octocat · self 17/200 · team 0/200', 'username: octocat — ok',
-//   'personal: users/octocat/MEMORY.md — 17/200', 'team: none — no team/MEMORY.md'
-// memory off → 'memory: ✗ (off)', …, 'personal: skipped — memory is off; set COPS_MEMORY_PATH'
-// verbose, git { uncommitted: 1, unpushed: 0 } → …, 'changes: 1 uncommitted, none unpushed — commit and push them in the memory repository'
+// configured, { personal: 17 }, both agents ok →
+//   'memory: octocat\n\n* self 17/200 ✅\n* team 0/200 ✅\n\nagents:\n\n* pr-oracle: ✅\n* pr-sidekick: ✅'
+// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH\n\n* self: skipped\n* team: skipped\n\nagents: …'
+// verbose → …, '\n\ndetails:\n\n* status line: memory: octocat · self 17/200 · team 0/200\n* folder: /m ✅\n…'
 export const buildReport = ({
   session,
   verbose,
   usage,
   git,
   isWritingStyleFound,
+  agents,
 }: {
   session: CopsSession
   verbose: boolean
   usage: MemoryUsage
   git?: MemoryGit
   isWritingStyleFound: boolean
-}): string[] => {
+  agents: { oracle?: AgentState; sidekick?: AgentState }
+}): string => {
   const { memory, username } = session
-  const skipped =
-    memory.state === 'off'
-      ? 'skipped — memory is off; set COPS_MEMORY_PATH'
-      : 'skipped — bad path; set COPS_MEMORY_PATH to a folder inside a Git repository'
-  const describeFile = ({ lines }: { lines: number }): string =>
-    lines > MEMORY_LIMIT ? `${lines}/${MEMORY_LIMIT} — pr-oracle reads only the first ${MEMORY_LIMIT}; trim it` : `${lines}/${MEMORY_LIMIT}`
+  const describeFile = ({ name, lines }: { name: string; lines: number }): string =>
+    lines > MEMORY_LIMIT ? `${name} ${lines}/${MEMORY_LIMIT} ❌ pr-oracle reads only the first ${MEMORY_LIMIT}; trim it` : `${name} ${lines}/${MEMORY_LIMIT} ✅`
 
-  const personalLine = ((): string => {
-    if (memory.state !== 'on') {
-      return `personal: ${skipped}`
-    }
-    if (!username) {
-      return 'personal: skipped — no username; set COPS_USERNAME'
-    }
-    if (usage.personal === undefined) {
-      return `personal: none — no users/${username}/MEMORY.md yet`
-    }
-    return `personal: users/${username}/MEMORY.md — ${describeFile({ lines: usage.personal })}`
-  })()
-  const teamLine = ((): string => {
-    if (memory.state !== 'on') {
-      return `team: ${skipped}`
-    }
-    if (usage.team === undefined) {
-      return 'team: none — no team/MEMORY.md'
-    }
-    return `team: team/MEMORY.md — ${describeFile({ lines: usage.team })}`
-  })()
-  const lines = [
-    describeMemory({ context: session.hookText, usage, git }),
-    username ? `username: ${username} — ok` : 'username: unset — set COPS_USERNAME to your GitHub login',
-    personalLine,
-    teamLine,
-  ]
-  if (!verbose) {
-    return lines
-  }
-
-  const folderLine = ((): string => {
+  const memoryHeader = ((): string => {
     if (memory.state === 'off') {
-      return 'folder: off — set COPS_MEMORY_PATH'
+      return 'memory: ❌ off — set COPS_MEMORY_PATH'
     }
     if (memory.state === 'bad path') {
-      return 'folder: bad path — not a folder inside a Git repository; set COPS_MEMORY_PATH'
+      return 'memory: ❌ bad path — set COPS_MEMORY_PATH to a folder inside a Git repository'
     }
-    return `folder: ${memory.root} — ok`
+    if (!username) {
+      return 'memory: ❌ team only (no username) — set COPS_USERNAME to your GitHub login'
+    }
+    return `memory: ${username}`
   })()
-  const changesLine = ((): string => {
+  const memoryItems =
+    memory.state === 'on'
+      ? [username ? describeFile({ name: 'self', lines: usage.personal || 0 }) : 'self: skipped', describeFile({ name: 'team', lines: usage.team || 0 })]
+      : ['self: skipped', 'team: skipped']
+  const describeAgent = ({ name, state }: { name: string; state?: AgentState }): string => {
+    if (state === 'ok') {
+      return `${name}: ✅`
+    }
+    if (state === 'fallback') {
+      return `${name}: ⚠️ runs as a general subagent — reinstall cops to get the agent`
+    }
+    if (state === 'inline') {
+      return `${name}: ⚠️ inline — this host has no subagents, so skills do its work in the main chat`
+    }
+    return `${name}: unknown`
+  }
+  const sections = [
+    `${memoryHeader}\n\n${memoryItems.map(item => `* ${item}`).join('\n')}`,
+    `agents:\n\n${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].map(item => `* ${item}`).join('\n')}`,
+  ]
+  if (!verbose) {
+    return sections.join('\n\n')
+  }
+
+  const folderItem = memory.state === 'on' ? `folder: ${memory.root} ✅` : 'folder: none'
+  const filesItems =
+    memory.state === 'on'
+      ? [
+          username
+            ? `self file: users/${username}/MEMORY.md ${usage.personal === undefined ? '— not there yet' : '✅'}`
+            : 'self file: none — no username',
+          `team file: team/MEMORY.md ${usage.team === undefined ? '— not there yet' : '✅'}`,
+        ]
+      : []
+  const changesItem = ((): string => {
     if (memory.state !== 'on') {
-      return 'changes: skipped — memory is off or the path is bad'
+      return 'changes: skipped'
     }
     if (!git) {
-      return `changes: unknown — git status failed in ${memory.root}`
+      return `changes: ❌ git status failed in ${memory.root}`
     }
-    const uncommitted = git.uncommitted ? `${git.uncommitted} uncommitted` : 'none uncommitted'
-    const unpushedCounts = git.unpushed ? `${git.unpushed} unpushed` : 'none unpushed'
-    const unpushed = git.unpushed === undefined ? 'unpushed unknown (no upstream)' : unpushedCounts
-    const fix = git.uncommitted || git.unpushed ? ' — commit and push them in the memory repository' : ''
-    return `changes: ${uncommitted}, ${unpushed}${fix}`
+    if (git.uncommitted || git.unpushed) {
+      return `changes: ⚠️ ${git.uncommitted} uncommitted, ${git.unpushed || 0} unpushed — commit and push them in the memory repository`
+    }
+    return git.unpushed === undefined ? 'changes: none uncommitted ✅, unpushed unknown (no upstream)' : 'changes: none ✅'
   })()
-  const writingStyleLine = ((): string => {
+  const writingStyleItem = ((): string => {
     if (!session.writingStyle) {
       return 'writing style: unknown — no COPS writing style line from the session-start hook'
     }
     if (!isWritingStyleFound) {
-      return `writing style: ${session.writingStyle.path} — missing; set COPS_WRITING_STYLE to a readable file`
+      return `writing style: ${session.writingStyle.path} ❌ missing — set COPS_WRITING_STYLE to a readable file`
     }
     if (session.writingStyle.isUnavailable) {
-      return `writing style: ${session.writingStyle.path} — COPS_WRITING_STYLE is not a readable file, so this default applies; fix COPS_WRITING_STYLE`
+      return `writing style: ${session.writingStyle.path} ⚠️ COPS_WRITING_STYLE is not a readable file, so this default applies — fix COPS_WRITING_STYLE`
     }
-    return `writing style: ${session.writingStyle.path} — ok`
+    return `writing style: ${session.writingStyle.path} ✅`
   })()
-  return [
-    ...lines,
-    folderLine,
-    changesLine,
+  const detailItems = [
+    `status line: ${describeMemory({ context: session.hookText, usage, git })}`,
+    folderItem,
+    ...filesItems,
+    changesItem,
     session.models ? `models: ${session.models}` : 'models: unknown — no COPS models line from the session-start hook; COPS_MODEL_* set the tiers',
-    writingStyleLine,
+    writingStyleItem,
   ]
+  return [...sections, `details:\n\n${detailItems.map(item => `* ${item}`).join('\n')}`].join('\n\n')
 }
