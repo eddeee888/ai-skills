@@ -35,18 +35,13 @@ printf '%s\n' \
 ```
 
 ```text
-memory: octocat
-* self 17/200 ✅
-* team 0/200 ✅
-
-agents:
-* pr-oracle: ✅
-* pr-sidekick: ✅
+memory: octocat · self 17/200 ✅ · team 0/200 ✅
+agents: pr-oracle ✅ · pr-sidekick ✅
 ```
 
 `--verbose` adds a `details:` section: the status line text, the memory folder, the `MEMORY.md` files, uncommitted or unpushed memory changes, the model tiers, and the writing-style file.
 
-- No `COPS ` lines in your context → no session-start hook ran; skip the script and report only `memory: ❌ no COPS session-start hook — restart the session so the COPS hook runs`, followed by the agents section.
+- No `COPS ` lines in your context → no session-start hook ran; skip the script and report only `memory: ❌ no COPS session-start hook — restart the session so the COPS hook runs`, followed by the agents line.
 - No Node, or the script fails → build the same report inline by the rules in [report.ts](report.ts) (`buildReport`), reading the MEMORY.md files and running the two read-only git commands in [doctor.ts](doctor.ts) yourself, and say on the first line that it ran inline.
 
 ## 3. Report

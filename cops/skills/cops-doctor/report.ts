@@ -42,8 +42,8 @@ export type AgentState = 'ok' | 'fallback' | 'inline'
 // The report as text. Default: the memory and agents sections. `verbose` adds a details section.
 // `git` is undefined when git can't say; `isWritingStyleFound` says whether the writing-style file exists.
 // configured, { personal: 17 }, both agents ok →
-//   'memory: octocat\n* self 17/200 ✅\n* team 0/200 ✅\n\nagents:\n* pr-oracle: ✅\n* pr-sidekick: ✅'
-// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH\n* self: skipped\n* team: skipped\n\nagents: …'
+//   'memory: octocat · self 17/200 ✅ · team 0/200 ✅\nagents: pr-oracle ✅ · pr-sidekick ✅'
+// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH · self skipped · team skipped\nagents: …'
 // verbose → …, '\n\ndetails:\n* status line: memory: octocat · self 17/200 · team 0/200\n* folder: /m ✅\n…'
 export const buildReport = ({
   session,
@@ -78,26 +78,26 @@ export const buildReport = ({
   })()
   const memoryItems =
     memory.state === 'on'
-      ? [username ? describeFile({ name: 'self', lines: usage.personal || 0 }) : 'self: skipped', describeFile({ name: 'team', lines: usage.team || 0 })]
-      : ['self: skipped', 'team: skipped']
+      ? [username ? describeFile({ name: 'self', lines: usage.personal || 0 }) : 'self skipped', describeFile({ name: 'team', lines: usage.team || 0 })]
+      : ['self skipped', 'team skipped']
   const describeAgent = ({ name, state }: { name: string; state?: AgentState }): string => {
     if (state === 'ok') {
-      return `${name}: ✅`
+      return `${name} ✅`
     }
     if (state === 'fallback') {
-      return `${name}: ⚠️ runs as a general subagent — reinstall cops to get the agent`
+      return `${name} ⚠️ runs as a general subagent — reinstall cops to get the agent`
     }
     if (state === 'inline') {
-      return `${name}: ⚠️ inline — this host has no subagents, so skills do its work in the main chat`
+      return `${name} ⚠️ inline — this host has no subagents, so skills do its work in the main chat`
     }
-    return `${name}: unknown`
+    return `${name} unknown`
   }
   const sections = [
-    `${memoryHeader}\n${memoryItems.map(item => `* ${item}`).join('\n')}`,
-    `agents:\n${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].map(item => `* ${item}`).join('\n')}`,
-  ]
+    [memoryHeader, ...memoryItems].join(' · '),
+    `agents: ${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].join(' · ')}`,
+  ].join('\n')
   if (!verbose) {
-    return sections.join('\n\n')
+    return sections
   }
 
   const folderItem = memory.state === 'on' ? `folder: ${memory.root} ✅` : 'folder: none'
@@ -142,5 +142,5 @@ export const buildReport = ({
     session.models ? `models: ${session.models}` : 'models: unknown — no COPS models line from the session-start hook; COPS_MODEL_* set the tiers',
     writingStyleItem,
   ]
-  return [...sections, `details:\n${detailItems.map(item => `* ${item}`).join('\n')}`].join('\n\n')
+  return [sections, `details:\n${detailItems.map(item => `* ${item}`).join('\n')}`].join('\n\n')
 }
