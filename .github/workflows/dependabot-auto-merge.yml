@@ -21,9 +21,48 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      # Auto-merge waits for the required checks and a human approval before it squashes the PR.
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Auto-merge squashes the PR once the required checks pass and it has an approval.
+      # It is enabled before the approval step so a failed approval still leaves auto-merge on.
       - name: Enable squash auto-merge
         run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+
+      # Patch and minor bumps get an approval from this workflow; major bumps wait for a human approval.
+      - name: Approve patch and minor updates
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr review --approve "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+
+  # A bot approval stays valid after a later push, so a commit added to a Dependabot branch by anyone
+  # else must not merge unreviewed. A human then re-enables auto-merge or merges by hand.
+  disable-auto-merge:
+    name: Disable auto-merge after a non-Dependabot push
+    runs-on: ubuntu-latest
+    if: >-
+      startsWith(github.event.pull_request.head.ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Turn off auto-merge if it is on
+        run: |
+          auto_merge_enabled=$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          if [ "$auto_merge_enabled" = "true" ]; then
+            gh pr merge --disable-auto "$PR_URL"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
