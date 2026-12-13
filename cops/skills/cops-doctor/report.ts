@@ -6,7 +6,7 @@ import type { MemoryGit } from '../../hooks/memory-git.ts'
 /** The session-start hook's `COPS …` lines, parsed. `hookText` keeps them as given, for describeMemory. */
 export type CopsSession = {
   hookText: string
-  memory: { state: 'off' } | { state: 'bad path' } | { state: 'on'; root: string; isOneLevelDown: boolean }
+  memory: { state: 'off' } | { state: 'bad path' } | { state: 'on'; root: string }
   username?: string
   models?: string
   writingStyle?: { path: string; isUnavailable: boolean }
@@ -14,7 +14,7 @@ export type CopsSession = {
 
 // Reads the hook's lines the way describeMemory does: only `not configured` means off, and
 // anything else without a `COPS memory root:` line is a bad path.
-// 'COPS memory root: /m\nCOPS username: octocat' → { memory: { state: 'on', root: '/m', isOneLevelDown: false }, username: 'octocat', … }
+// 'COPS memory root: /m\nCOPS username: octocat' → { memory: { state: 'on', root: '/m' }, username: 'octocat', … }
 // 'COPS memory not configured: …' → { memory: { state: 'off' }, … }
 // 'COPS memory unavailable: …' → { memory: { state: 'bad path' }, … }
 // 'COPS writing style unavailable: …\nCOPS writing style: /p/W.md' → { writingStyle: { path: '/p/W.md', isUnavailable: true }, … }
@@ -23,7 +23,7 @@ export const parseSession = ({ text }: { text: string }): CopsSession => {
   const writingStylePath = /^COPS writing style: (.+)$/m.exec(text)?.[1]
   const memory = ((): CopsSession['memory'] => {
     if (root) {
-      return { state: 'on', root, isOneLevelDown: text.includes('COPS memory looks one level down') }
+      return { state: 'on', root }
     }
     return text.includes('not configured') ? { state: 'off' } : { state: 'bad path' }
   })()
@@ -62,7 +62,6 @@ export const buildReport = ({
       : 'skipped — bad path; set COPS_MEMORY_PATH to a folder inside a Git repository'
   const describeFile = ({ lines }: { lines: number }): string =>
     lines > MEMORY_LIMIT ? `${lines}/${MEMORY_LIMIT} — pr-oracle reads only the first ${MEMORY_LIMIT}; trim it` : `${lines}/${MEMORY_LIMIT}`
-  const oneLevelDownFix = memory.state === 'on' && memory.isOneLevelDown ? `set COPS_MEMORY_PATH to ${memory.root}/memory` : undefined
 
   const personalLine = ((): string => {
     if (memory.state !== 'on') {
@@ -72,9 +71,6 @@ export const buildReport = ({
       return 'personal: skipped — no username; set COPS_USERNAME'
     }
     if (usage.personal === undefined) {
-      if (oneLevelDownFix) {
-        return `personal: none — no users/${username}/MEMORY.md here; ${oneLevelDownFix}`
-      }
       return `personal: none — no users/${username}/MEMORY.md yet`
     }
     return `personal: users/${username}/MEMORY.md — ${describeFile({ lines: usage.personal })}`
@@ -84,9 +80,6 @@ export const buildReport = ({
       return `team: ${skipped}`
     }
     if (usage.team === undefined) {
-      if (oneLevelDownFix) {
-        return `team: none — no team/MEMORY.md here; ${oneLevelDownFix}`
-      }
       return 'team: none — no team/MEMORY.md'
     }
     return `team: team/MEMORY.md — ${describeFile({ lines: usage.team })}`
@@ -107,9 +100,6 @@ export const buildReport = ({
     }
     if (memory.state === 'bad path') {
       return 'folder: bad path — not a folder inside a Git repository; set COPS_MEMORY_PATH'
-    }
-    if (oneLevelDownFix) {
-      return `folder: ${memory.root} — no users/ or team/ here; ${oneLevelDownFix}`
     }
     return `folder: ${memory.root} — ok`
   })()

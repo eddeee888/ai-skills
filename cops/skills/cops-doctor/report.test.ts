@@ -18,10 +18,10 @@ const badPath = 'COPS memory unavailable: the configured path is not a folder in
 
 describe('parseSession', () => {
   test('reads each COPS line', () => {
-    const text = `${configured}\nCOPS memory looks one level down: /memory has no users/ or team/ folder, but /memory/memory does.\nCOPS writing style unavailable: COPS_WRITING_STYLE does not name a readable file.`
+    const text = `${configured}\nCOPS writing style unavailable: COPS_WRITING_STYLE does not name a readable file.`
     expect(parseSession({ text })).toEqual({
       hookText: text,
-      memory: { state: 'on', root: '/memory', isOneLevelDown: true },
+      memory: { state: 'on', root: '/memory' },
       username: 'octocat',
       models: 'light=haiku standard=sonnet deep=opus',
       writingStyle: { path: '/plugin/CONVENTIONS-writing.md', isUnavailable: true },
@@ -155,26 +155,6 @@ folder: /memory — ok
 changes: unknown — git status failed in /memory
 models: light=haiku standard=sonnet deep=opus
 writing style: /plugin/CONVENTIONS-writing.md — COPS_WRITING_STYLE is not a readable file, so this default applies; fix COPS_WRITING_STYLE`)
-  })
-
-  test('verbose points one level down when the hook says so', () => {
-    const oneDown = `${configured}\nCOPS memory looks one level down: /memory has no users/ or team/ folder, but /memory/memory does.`
-    expect(buildReport({ session: parseSession({ text: oneDown }), verbose: true, usage: {}, isWritingStyleFound: true }).join('\n')).toBe(`memory: octocat · self 0/200 · team 0/200
-username: octocat — ok
-personal: none — no users/octocat/MEMORY.md here; set COPS_MEMORY_PATH to /memory/memory
-team: none — no team/MEMORY.md here; set COPS_MEMORY_PATH to /memory/memory
-folder: /memory — no users/ or team/ here; set COPS_MEMORY_PATH to /memory/memory
-changes: unknown — git status failed in /memory
-models: light=haiku standard=sonnet deep=opus
-writing style: /plugin/CONVENTIONS-writing.md — ok`)
-  })
-
-  test('personal and team name the fix when the hook says the memory is one level down', () => {
-    const oneDown = `${configured}\nCOPS memory looks one level down: /memory has no users/ or team/ folder, but /memory/memory does.`
-    expect(buildReport({ session: parseSession({ text: oneDown }), verbose: false, usage: {}, isWritingStyleFound: true }).join('\n')).toBe(`memory: octocat · self 0/200 · team 0/200
-username: octocat — ok
-personal: none — no users/octocat/MEMORY.md here; set COPS_MEMORY_PATH to /memory/memory
-team: none — no team/MEMORY.md here; set COPS_MEMORY_PATH to /memory/memory`)
   })
 
   test('the memory line is the status line text', () => {
