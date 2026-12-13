@@ -11,7 +11,12 @@ jobs:
     name: Enable auto-merge
     runs-on: ubuntu-latest
     # Only Dependabot PRs from this repository get a write-scoped token.
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    # GitHub Actions bumps edit files under .github/workflows/, which GITHUB_TOKEN cannot merge
+    # (it has no `workflows` permission), so those PRs are merged by hand.
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'dependabot/github_actions/')
     permissions:
       contents: write
       pull-requests: write
