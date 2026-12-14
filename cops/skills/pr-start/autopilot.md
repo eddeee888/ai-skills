@@ -1,6 +1,6 @@
 # pr-start: autopilot
 
-Read this at Step 1 when `--autopilot` was passed, or at Step 3 once the user picks `Confirm on autopilot`, never otherwise. Autopilot carries one confirmed card to a finished draft PR without another prompt (`CONVENTIONS-orchestration.md` → "Autopilot runs"). The card is the only prompt ([autopilot-offer.md](autopilot-offer.md) → "At the card"). Everything SKILL.md says still holds unless this file names the difference. The gate check and the card are in [autopilot-offer.md](autopilot-offer.md).
+Read this at Step 1 when `--autopilot` was passed, on a resume ([resume.md](resume.md)), or at Step 3 once the user picks `Confirm on autopilot`, never otherwise. Autopilot carries one confirmed card to a finished draft PR without another prompt (`CONVENTIONS-orchestration.md` → "Autopilot runs"). The card is the only prompt ([autopilot-offer.md](autopilot-offer.md) → "At the card"). Everything SKILL.md says still holds unless this file names the difference. The gate check and the card are in [autopilot-offer.md](autopilot-offer.md).
 
 ## Flag and login
 
