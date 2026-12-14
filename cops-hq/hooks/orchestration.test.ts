@@ -123,6 +123,17 @@ describe('handoff checklist', () => {
     await ui.unmount()
   })
 
+  test('another skill’s Handoffs list ticks nothing in the running checklist', async ($, on) => {
+    world({ $, on })
+    await $.skill.prompt({ skill: 'cops:pr-review', text: 'Review it.' })
+    await $.turn.complete({
+      answer: 'Handoffs:\n- scout-repo + brief-task ✓\n- fix loop inline (small)\n- sweep-diff ✓\n', durationMs: 1, isAborted: false, turnId: 'main-1', reason: 'answer',
+    })
+    const ui = await mount({ $ })
+    expect(await text({ ui })).toContain('[ ] fix loop')
+    await ui.unmount()
+  })
+
   test('a spawn inside a subagent ticks nothing', async ($, on) => {
     world({ $, on })
     await $.skill.prompt({ skill: 'cops:pr-review', text: 'Review it.' })

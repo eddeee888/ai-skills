@@ -683,15 +683,20 @@ export const register: Register = (on, options) => {
     try {
       const running = e.agentId ? null : await read($, checklist)
       if (running) {
-        // The final report's `Handoffs:` lines the main chat ran itself tick their label:
-        //   '- fix loop inline (small)'              → ticks 'fix loop'
-        //   '- fix loop ✗ (sidekick failed)'         → ticks nothing
-        //   '- fix loop inline (no subagent capability)' → ticks nothing
+        // The final report's `Handoffs:` lines the main chat ran itself tick their label, unless the list
+        // names a label only another skill has, which makes it that skill's list:
+        //   running pr-start, '- fix loop inline (small)'                  → ticks 'fix loop'
+        //   running pr-start, '- fix loop ✗ (sidekick failed)'             → ticks nothing
+        //   running pr-start, '- fix loop inline (no subagent capability)' → ticks nothing
+        //   running pr-review, '- scout-repo + brief-task ✓\n- fix loop inline (small)' → ticks nothing
         const listed = /^\s*Handoffs:[ \t]*\r?\n((?:[ \t]*- .*(?:\r?\n|$))*)/m.exec(e.answer)
         const lines = listed ? listed[1].split(/\r?\n/).map(line => line.trim()) : []
-        const inline = EXPECTED_HANDOFFS[running.skill]
-          .map(handoff => handoff.label)
-          .filter(label => lines.includes(`- ${label} inline (small)`) && !running.ticked.includes(label))
+        const labels = EXPECTED_HANDOFFS[running.skill].map(handoff => handoff.label)
+        const foreign = Object.entries(EXPECTED_HANDOFFS)
+          .flatMap(([skill, handoffs]) => (skill === running.skill ? [] : handoffs.map(handoff => handoff.label)))
+          .filter(label => !labels.includes(label))
+        const isOwnList = !lines.some(line => foreign.includes(/^- (.+?) (?:✓|✗|inline \(|fallback \()/.exec(line)?.[1] || ''))
+        const inline = labels.filter(label => isOwnList && lines.includes(`- ${label} inline (small)`) && !running.ticked.includes(label))
         if (inline.length > 0) {
           await update($, checklist, () => ({ ...running, ticked: [...running.ticked, ...inline] }))
           $.ui.invalidate('ui.render')
