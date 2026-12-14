@@ -94,7 +94,7 @@ validate_cops_hq_copies() {
     fi
   done
   [ ! -e "$ROOT/cops/hooks/cops.tsx" ] && ! grep -q '"modules"' "$ROOT/cops/hooks/hooks.json" ||
-    fail "$ROOT/cops/hooks/hooks.json" "cops must not ship a hooks module; it lives in cops-hq (#172)"
+    fail "$ROOT/cops/hooks/hooks.json" "cops must not ship a hooks module; it lives in cops-hq"
 }
 
 # Keep the HQ pane's handoff checklist in step with the orchestration convention:
