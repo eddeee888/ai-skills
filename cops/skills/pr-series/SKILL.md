@@ -62,21 +62,12 @@ In the plan's order. Start an item only after the item before it merged or was c
 1. **Branch.** Anywhere else, check out the default branch, pull it, and start the item from there; pr-start proposes the new branch on its card.
 2. **Run** `/cops:pr-start <issue URL> — <checkbox text>`, with `--autopilot preapproved` before the task only for an `autopilot: yes` item. The run opens the PR.
    - Autopilot → its chain self-reviews the PR and assigns the user.
-   - Plain run → suggest `/cops:pr-review`, then assign the user:
-
-     ```bash
-     gh api -X POST repos/<owner>/<repo>/issues/<pr>/assignees -f 'assignees[]=<login>'
-     ```
+   - Plain run → suggest `/cops:pr-review`, then assign the user.
 
 3. **Wait for the merge.** The host has a PR subscription (Claude Code cloud: `subscribe_pr_activity`; Cursor: its equivalent) → subscribe and wait. None → stop, and pick up when the user says the PR merged.
-4. **Confirm the merge:**
-
-   ```bash
-   gh api repos/<owner>/<repo>/pulls/<pr> --jq '{state, merged}'
-   ```
-
-   - `merged: true` → tick the box.
-   - `state: closed`, `merged: false` → stop and ask how to continue.
+4. **Confirm the merge** from the PR's state:
+   - Merged → tick the box.
+   - Closed without merging → stop and ask how to continue.
    - Still open → keep waiting.
 5. **Tick the box** ("Ticking a box").
 
@@ -92,14 +83,9 @@ Check it with a read: a command, an API call, or a page. Proved → tick the box
 
 ### Ticking a box
 
-Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit:
+Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit.
 
-```bash
-gh api repos/<owner>/<repo>/issues/<n> --jq .body
-gh api -X PATCH repos/<owner>/<repo>/issues/<n> -F body=@<file>
-```
-
-After the PATCH, read the body again. If this box isn't ticked, or a box that was ticked in the earlier read is now unticked, redo the edit from the new read.
+After the edit, read the body again. If this box isn't ticked, or a box that was ticked in the earlier read is now unticked, redo the edit from the new read.
 
 Write the body to a file as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires. The checkbox text changed or is gone → stop and ask; don't tick another box.
 
