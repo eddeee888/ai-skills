@@ -19,7 +19,7 @@ Never record secrets or tokens, reviewer traits, links, one-PR facts, or reposit
 
 ## Format and upkeep
 
-Rules are top-level `- ` bullets under `## <group>` headings the user chooses. Headings are for readability only; each rule's `applies-to:` decides where it applies. Use no `###` headings or nested bullets, since only top-level bullets under `## ` headings are read as rules. A rule that fits no group goes under `## Everywhere`. Direct rules use `(stated by user)`, reviewer candidates retain concise provenance, and team rules use `(stated by <cops-username>)`. A rule that only concerns some file types ends with `applies-to: <glob>[, <glob>]`, by type, never a repository path, such as `**/*.md` or `**/*.sh, **/*.bash`; one that holds for any file has none.
+Rules are top-level `- ` bullets under `## <group>` headings the user chooses. Headings are for readability only; each rule's `applies-to:` decides where it applies. Use no `###` headings or nested bullets, since COPS HQ counts only top-level bullets under `## ` headings as rules. A rule that fits no group goes under `## Everywhere`. Direct rules use `(stated by user)`, reviewer candidates retain concise provenance, and team rules use `(stated by <cops-username>)`. A rule that only concerns some file types ends with `applies-to: <glob>[, <glob>]`, by type, never a repository path, such as `**/*.md` or `**/*.sh, **/*.bash`; one that holds for any file has none.
 
 ```markdown
 Retired: U-002
