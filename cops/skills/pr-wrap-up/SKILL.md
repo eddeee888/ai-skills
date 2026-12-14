@@ -33,7 +33,7 @@ Only the short ends run here. Steps 2–6 — rebase, reading the branch, change
    Write the drafted title to <scratch dir>/pr-wrap-up-title.txt and the body
    to <scratch dir>/pr-wrap-up-body.md (the session's scratch directory, else
    a `mktemp -d` directory; absolute paths). Return both paths. Don't edit the PR.
-   Return at most 5 lines: pushed (sha, or "nothing to push"), changeset
+   Return only these lines, plus both paths: pushed (sha, or "nothing to push"), changeset
    (created | updated | none), title changed (yes/no),
    evidence (n captured, n stale, n none), one line on what moved — or the
    question, or "already current".
