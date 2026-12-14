@@ -9,7 +9,8 @@
     "render:memory-flow": "bash scripts/render-memory-flow.sh",
     "test:hooks": "claude plugin test cops",
     "eval:cops": "node evals/cops/run.ts",
-    "eval:cops:score": "node evals/cops/score.ts"
+    "eval:cops:score": "node evals/cops/score.ts",
+    "eval:cops:compare": "node evals/cops/compare.ts"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.341",

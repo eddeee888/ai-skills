@@ -51,6 +51,14 @@ node evals/cops/run.ts --model haiku --memory ~/agent-memory/memory --tasks pr-1
 node evals/cops/score.ts evals/cops/runs/<run folder>
 ```
 
+Compare a new run with the baseline, which prints the change per metric, per size and per task:
+
+```bash
+node evals/cops/compare.ts evals/cops/results/<baseline>.json evals/cops/results/<new run>.json
+```
+
+It warns when the two runs used different models, memory commits or task sets, since then the plugin isn't the only difference.
+
 `--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips tasks that already have a `meta.json` and starts the rest from a clean folder, so a stopped run can pick up where it left off.
 
 Run folders under `runs/` hold full transcripts and clones and stay out of git. Commit the `results/` files.
