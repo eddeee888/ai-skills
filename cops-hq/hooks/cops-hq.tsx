@@ -689,7 +689,7 @@ export const register: Register = (on, options) => {
         //   '- fix loop inline (no subagent capability)' → ticks nothing
         const listed = /^\s*Handoffs:[ \t]*\r?\n((?:[ \t]*- .*(?:\r?\n|$))*)/m.exec(e.answer)
         const lines = listed ? listed[1].split(/\r?\n/).map(line => line.trim()) : []
-        const inline = (EXPECTED_HANDOFFS[running.skill] || [])
+        const inline = EXPECTED_HANDOFFS[running.skill]
           .map(handoff => handoff.label)
           .filter(label => lines.includes(`- ${label} inline (small)`) && !running.ticked.includes(label))
         if (inline.length > 0) {
