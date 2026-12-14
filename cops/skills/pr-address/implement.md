@@ -35,7 +35,7 @@ summary for the reply) or skipped (why) — then one line for the final test run
 Also return the `applied:` line for the rules above.
 ```
 
-No subagent capability means perform the same implement/test/commit loop inline and mark the handoff as required by `CONVENTIONS-orchestration.md`; convenience is not unavailability.
+No subagent capability, or a batch small enough to run inline (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent") → run the same implement/test/commit loop here and mark the handoff as that section says.
 
 ## Report
 

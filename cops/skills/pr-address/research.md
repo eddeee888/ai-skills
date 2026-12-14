@@ -4,7 +4,7 @@ Read this file only after Step 4 has settled every user decision and immediately
 
 Research an accurate answer with real backing: documentation, a blog post, a forum thread, or relevant GitHub code or repositories. Every posted source must be linked and accessible to the PR's reviewers exactly as `CONVENTIONS-posts.md` → "Citing sources" requires. Code links must be commit-pinned permalinks.
 
-Answer in the main chat only when the required evidence is already in the conversation. Any answer requiring a web fetch or reading code goes to one read-only research subagent (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent"). Give it only the question, path and line, plus this instruction:
+Answer in the main chat when the evidence is already in the conversation or a few code reads away. A web fetch, or research across many files or sources, goes to one read-only research subagent (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent"). Give it only the question, path and line, plus this instruction:
 
 ```text
 Research this. Return a one-sentence answer, then one point per bullet,
