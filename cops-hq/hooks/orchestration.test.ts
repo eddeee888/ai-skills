@@ -88,6 +88,32 @@ describe('handoff checklist', () => {
     await ui.unmount()
   })
 
+  test('a main turn whose final report marks fix loop inline (small) ticks it', async ($, on) => {
+    world({ $, on })
+    await $.skill.prompt({ skill: 'cops:pr-start', text: 'Start the PR.' })
+    await $.turn.complete({
+      answer: 'Done.\n\nHandoffs:\n- scout-repo + brief-task ✓\n- fix loop inline (small)\n', durationMs: 1, isAborted: false, turnId: 'main-1', reason: 'answer',
+    })
+    const ui = await mount({ $ })
+    const drawn = await text({ ui })
+    expect(drawn).toContain('[x] fix loop')
+    expect(drawn).toContain('[ ] scout-repo + brief-task')
+    await ui.unmount()
+  })
+
+  test('a failed or unknown line in the final report stays unticked', async ($, on) => {
+    world({ $, on })
+    await $.skill.prompt({ skill: 'cops:pr-start', text: 'Start the PR.' })
+    await $.turn.complete({
+      answer: 'Handoffs:\n- fix loop ✗ (sidekick failed)\n- made up inline (small)\n', durationMs: 1, isAborted: false, turnId: 'main-1', reason: 'answer',
+    })
+    const ui = await mount({ $ })
+    const drawn = await text({ ui })
+    expect(drawn).toContain('[ ] fix loop')
+    expect(drawn).not.toContain('made up')
+    await ui.unmount()
+  })
+
   test('a spawn inside a subagent ticks nothing', async ($, on) => {
     world({ $, on })
     await $.skill.prompt({ skill: 'cops:pr-review', text: 'Review it.' })
