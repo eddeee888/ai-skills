@@ -10,7 +10,7 @@ Named handoffs (implement/test/commit, write/run-test, survey, research, rebase/
 - **An editing subagent can't consult the oracle or read memory.** Main chat calls `pr-oracle` first and includes output, with `for: pr-sidekick` on `brief-task`.
 - **One at a time on a shared checkout.** Never parallel editing subagents.
 - **Short results.** Return only requested lines; a question, not a guess. Sidekick, or inline work, adds `applied:`; main chat compares its `applied:`/`not applied:` IDs with `Rules that apply:`: missing → resume once naming them; still missing, or an unbriefed ID → ask the user.
-- **Round.** A round's fix commits get one `sweep-diff` (pre-round to `HEAD`) and one push; a sweep follow-up's commit gets one more sweep.
+- **Round.** A round's fix commits get one `sweep-diff` (pre-round to `HEAD`) and one push; a sweep follow-up's result lines check its commit.
 - **Foreground by default.** Set `run_in_background` only when the user explicitly asks.
 - **Bounded retries.** "Until" allows at most 3 attempts. After the third, stop, leave work uncommitted, and report attempts and remaining failure; do not respawn unasked.
 - **Resume, don't restart.** Carry question+answer and resume, checking completed rebase/commit/push work.

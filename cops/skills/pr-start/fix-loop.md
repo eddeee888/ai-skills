@@ -126,4 +126,4 @@ the test run.
 Also return the `applied:` line.
 ```
 
-Skipped flags go to the user before Step 6. The follow-up's commit stays in the same round (`CONVENTIONS-orchestration.md` → "Round"): SKILL.md Step 5 re-sweeps only that commit before Step 6.
+Skipped flags go to the user before Step 6. The follow-up's commit stays in the same round (`CONVENTIONS-orchestration.md` → "Round"): SKILL.md Step 5 checks its per-flag lines and test run before Step 6.
