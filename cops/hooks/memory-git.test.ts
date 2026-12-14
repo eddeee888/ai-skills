@@ -1,4 +1,11 @@
-import { describe, expect, test } from 'claude-code/testing'
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+
+// cops has no hooks module, so `claude plugin test` can't run it; these run on `node --test`.
+const expect = (actual: unknown) => ({
+  toBe: (expected: unknown) => assert.equal(actual, expected),
+  toEqual: (expected: unknown) => assert.deepEqual(actual, expected),
+})
 import { describeMemoryGit, parseMemoryGit } from './memory-git.ts'
 
 describe('parseMemoryGit', () => {
