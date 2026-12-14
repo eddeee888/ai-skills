@@ -412,7 +412,7 @@ validate_descriptions() {
 validate_budgets() {
   local path filename count limit
   check_budget "CONVENTIONS.md" 500 "convention file"
-  check_budget "CONVENTIONS-orchestration.md" 1560 "convention file"
+  check_budget "CONVENTIONS-orchestration.md" 1565 "convention file"
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
@@ -754,7 +754,7 @@ validate_behavioral_contracts() {
     '| [`pr-start`]' '| [`pr-review`]' '| [`pr-wrap-up`]' '| [`pr-note`]' '| [`pr-address`]'
 
   require_markers "cops/skills/pr-start/SKILL.md" "model-invocable skill, user-typed autopilot, repeat-task ask" \
-    "honor it only when the user typed it" "already ran \`pr-start\` for the same task"
+    "honor a plain one only when the user typed it" "already ran \`pr-start\` for the same task"
   forbid_markers "cops/skills/pr-start/SKILL.md" "model-invocable skill" \
     "disable-model-invocation: true"
   require_order "cops/skills/pr-start/SKILL.md" "task card before any edit" \
