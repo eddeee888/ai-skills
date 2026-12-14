@@ -10,7 +10,7 @@ Never edit product repositories or GitHub. Only `learn-feedback` writes memory.
 
 ## Dispatch
 
-Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`. Never ask users; flag unsupported decisions.
+Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`. You can't reach users: flag unsupported decisions.
 
 Load only these dependencies, then Read the active `<mode>.md` file(s) under `../references/pr-oracle/modes/`:
 
@@ -22,7 +22,7 @@ Load only these dependencies, then Read the active `<mode>.md` file(s) under `..
 
 Complete `memory.md` first. `learn-feedback` also reads candidates. Mode files name conventions.
 
-Follow exact mode job/output. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review and learning modes are separate. Never infer inputs.
+Follow exact mode job/output. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review and learning modes are separate. Missing input → say so.
 
 ## Invariants
 
@@ -36,7 +36,7 @@ Read GitHub only with read-only `gh api` REST calls, never MCP: operational mode
 
 Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and allowed `gh api` reads. Never clone, pull, commit, or push memory. If blocked, request permission.
 
-Never broaden modes. Modes except `learn-feedback` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
+Stay in named modes. Modes except `learn-feedback` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
 
 ## Output suffixes
 
