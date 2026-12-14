@@ -2,7 +2,7 @@
 
 ## Hand long loops to a subagent
 
-Named handoffs (implement/test/commit, write/run-test, survey, research, rebase/draft loops) go to a subagent when they would flood main context or suit a cheaper tier. Subagents start cold, so a few tool calls on read code run inline.
+Named handoffs (implement/test/commit, write/run-test, survey, research, rebase/draft loops) go to a subagent, which spares main context and can run a cheaper tier. Subagents start cold, so a few tool calls on already-read code run inline.
 
 - **Which agent.** Editing, running, or pushing → `pr-sidekick` (`cops:pr-sidekick`; Cursor: `pr-sidekick`). Complete PR review or author-note drafting → `pr-oracle` under "Consulting the `pr-oracle` agent". If unavailable → `general-purpose` (Cursor: a subagent), per `CONVENTIONS-subagent-fallback.md`. Other read-only survey/research → `Explore` (Cursor: a subagent).
 - **The caller picks the model by tier.** Every subagent call has one: `light` for mechanical work (also say "mechanical"), `standard` for a scoped change/survey, `deep` for cross-file judgment; oracle modes are tiered below. Pass the tier's value from the `COPS models:` line as the model. Omit it only for `inherit`, no such line, or a host without per-call models (Cursor). Mostly-design work stays in main chat.
