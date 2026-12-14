@@ -91,6 +91,22 @@ const runClaude = ({ taskDir, args }: { taskDir: string; args: string[] }): numb
   return result.status
 }
 
+// The result event of each claude call in the task's transcript so far, oldest first.
+const readResults = ({ taskDir }: { taskDir: string }): Record<string, unknown>[] => {
+  const transcriptPath = join(taskDir, 'transcript.jsonl')
+  if (!existsSync(transcriptPath)) {
+    return []
+  }
+  return readFileSync(transcriptPath, 'utf8').split('\n').flatMap(line => {
+    try {
+      const event = JSON.parse(line)
+      return event.type === 'result' ? [event] : []
+    } catch {
+      return []
+    }
+  })
+}
+
 for (const task of tasks) {
   const taskDir = join(runDir, task.id)
   const work = join(taskDir, 'work')
@@ -99,7 +115,9 @@ for (const task of tasks) {
   let meta: RunMeta
   if (existsSync(metaPath)) {
     meta = JSON.parse(readFileSync(metaPath, 'utf8'))
-    if (meta.confirmed) {
+    // A confirmed task whose last call ended in an API error, such as a usage limit, is confirmed again.
+    const lastResult = readResults({ taskDir }).at(-1)
+    if (meta.confirmed && !(lastResult && lastResult.is_error)) {
       console.log(`${task.id}: already in ${taskDir}, skipped`)
       continue
     }
@@ -142,15 +160,8 @@ for (const task of tasks) {
   // Autopilot still waits for the task card's confirmation, its only prompt, so answer it in the same
   // session within what is left of the task's budget.
   const pushed = git({ cwd: origin, args: ['for-each-ref', '--format=%(refname:short)', 'refs/heads'] }).split('\n').some(branch => branch && branch !== 'main')
-  const results = readFileSync(join(taskDir, 'transcript.jsonl'), 'utf8').split('\n').flatMap(line => {
-    try {
-      const event = JSON.parse(line)
-      return event.type === 'result' ? [event] : []
-    } catch {
-      return []
-    }
-  })
-  const sessionId = results.length > 0 ? String(results[results.length - 1].session_id || '') : ''
+  const results = readResults({ taskDir })
+  const sessionId = String(results.at(-1)?.session_id || '')
   const remainingUsd = budgetUsd - results.reduce((sum, event) => sum + Number(event.total_cost_usd || 0), 0)
   if (!pushed && sessionId && remainingUsd > 0) {
     console.log(`${task.id}: confirming the task card ($${remainingUsd.toFixed(2)} left)`)
