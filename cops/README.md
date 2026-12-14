@@ -45,8 +45,7 @@ The [COPS HQ pane](../cops-hq/README.md#cops-hq-pane) works out the same thing f
 3. **Attach memory when wanted.** Keep memory in its own Git repository, configure its workspace path, and attach it as described in [Workspace memory](#workspace-memory). With no valid path, COPS runs without memory and never creates a machine-local store. A direct rule is remembered only when you explicitly ask; reviewer feedback stays inactive until you explicitly promote it.
 4. **Check it.** Run a skill, e.g. `/cops:pr-review <PR URL>`. Its report
    ends with a `Handoffs:` list. `✓` on each line means the agents ran;
-   `inline (…)` means one wasn't available and the skill did that step
-   itself. Or run `/cops:cops-doctor` (Cursor: `/cops-doctor`) for a
+   `inline (…)` means the step ran in the main chat instead. Or run `/cops:cops-doctor` (Cursor: `/cops-doctor`) for a
    read-only report of the setup.
 
 The agents need no setup of their own: installing `cops` makes them
