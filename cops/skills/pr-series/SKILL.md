@@ -1,6 +1,6 @@
 ---
 name: pr-series
-description: 'Work through a ticket’s task list (GitHub checklist, Jira subtasks, plain list), one PR per item: plan, wait for the go-ahead, run `/cops:pr-start` per item, wait for each merge and mark it done. One thread or cloud agent per item in a Claude or Cursor project, else this session. Use for “work through issue #12’s checklist” or “one PR per task.”'
+description: 'Work through a ticket’s task list (GitHub checklist, Jira subtasks, plain list), one PR per item: plan, wait for the go-ahead, run `/cops:pr-start` for each, wait for each merge and mark it done. One thread or cloud agent per item in a Claude or Cursor project, else this session. Use for “work through issue #12’s checklist”.'
 ---
 
 # Work through a ticket's task list
