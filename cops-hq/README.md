@@ -2,7 +2,7 @@
 
 The Claude Code status line, rule band and COPS HQ pane for [`cops`](../cops/README.md). It is one hooks module, [`hooks/cops-hq.tsx`](hooks/cops-hq.tsx), and nothing else: no skills or agents.
 
-It is a plugin of its own because Claude Code cloud sessions turned `cops` off while it shipped this module, taking every `cops:*` skill down with it ([#172](https://github.com/eddeee888/ai-skills/issues/172)). Install it next to `cops` on desktop or CLI Claude Code; leave it out where hooks modules can't run.
+Install it next to `cops` on desktop or CLI Claude Code. Leave it out where hooks modules can't run, such as cloud sessions: keeping the module here lets `cops` load there.
 
 ## Setup
 
