@@ -34,9 +34,9 @@ MCP route: `list_pull_requests` (`CONVENTIONS-github.md` table). It fails → th
 - This conversation already ran `pr-start` for the same task → ask whether to start another PR, judging from the conversation alone. Declined → stop and point to the earlier PR.
 - On the default branch → propose a new `<type>/<short-slug>` branch on the card (`CONVENTIONS-pr-metadata.md` → "Non-issue branch naming"); never commit to the default branch.
 - Uncommitted changes you didn't make → ask if they belong.
-- `--autopilot` → read [autopilot.md](autopilot.md) now; a failed check there offers the normal run.
+- `--autopilot` → read [autopilot.md](autopilot.md) and [autopilot-offer.md](autopilot-offer.md) now; a failed gate check there offers the normal run.
 
-Take the login from the session-start `COPS username:` line; `COPS username unset:` → ask for it once (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). Keep it for trailers and `Approved-by:`; autopilot still refuses an unset username (autopilot.md → "Flag and login").
+Take the login from the session-start `COPS username:` line; `COPS username unset:` → ask for it once (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). Keep it for trailers and `Approved-by:`; autopilot still refuses an unset username ([autopilot-offer.md](autopilot-offer.md) → "Gate check").
 
 ## 2. Profile and brief
 
@@ -51,7 +51,7 @@ A hard gate. Ask with the card as one question (`CONVENTIONS-posts.md` → "Appr
 Before showing the card:
 
 1. Read [size.md](size.md) now (`CONVENTIONS-pr-metadata.md` → "Task size") and derive the Size.
-2. Always read [autopilot.md](autopilot.md) before showing the card, flag or not.
+2. Always read [autopilot-offer.md](autopilot-offer.md) before showing the card, flag or not.
 
 Blank line between groups, one fact per line, short enough not to wrap, `- ` bullets for anything holding more than one fact, no markdown bold or headings. Drop an optional line with nothing to say.
 
@@ -78,13 +78,13 @@ Blank line between groups, one fact per line, short enough not to wrap, `- ` bul
 - <reason>
 🌿 Branch: <current branch | new <type>/<short-slug> from <default branch>>
 🤖 Autopilot: <not offered — <failed gate> | advisory>
-- <advisory note, per autopilot.md>
+- <advisory note, per autopilot-offer.md>
 
 Confirm, or edit any line.
 ```
 
 - **Branch** → always shown: the current branch, or on the default branch the new one.
-- **Autopilot** → only when it is not offered or has advisory notes (autopilot.md → "At the card"); otherwise omit the line.
+- **Autopilot** → only when it is not offered or has advisory notes (autopilot-offer.md → "At the card"); otherwise omit the line.
 - **Bug** → Done when is "this failing test passes: <test name or behavior>". The fix loop writes it first and confirms it fails for the reported reason.
 - **Evidence** (required) → the brief's `Evidence:` line (`CONVENTIONS-evidence.md` → "Evidence scenarios"), a bullet per scenario, or `none — <why>`. An edit stands; it doesn't re-run `brief-task`.
 - **Guide** → each brief `Guide:` line: its checks join Done when, its files join In scope, and one Approach bullet says to follow `<path>`. The sidekick sees only the card, so a guide step left off it is skipped.
@@ -92,7 +92,7 @@ Confirm, or edit any line.
 - **Options instead of one approach** → "Options on the card" in [size.md](size.md).
 - Never suggest or hand off to another plugin's skill from the card.
 
-A Goal or likely-files edit changing what the brief covers → rerun `brief-task` before Step 4. Once confirmed, create any new branch the card names (`git switch -c <type>/<short-slug>`).
+A Goal or likely-files edit changing what the brief covers → rerun `brief-task` before Step 4. Once confirmed, create any new branch the card names (`git switch -c <type>/<short-slug>`). Picked `Confirm on autopilot` → read [autopilot.md](autopilot.md) before Step 4.
 
 ## 4. Fix loop
 
