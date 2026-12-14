@@ -122,7 +122,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
    COPS_USERNAME=<your-github-login>
    ```
 
-   Cursor plugin variables reach local Cursor only. For a Cursor cloud agent, add both as Cloud Agents secrets of type "Environment Variable" (Cloud Agents dashboard → Secrets). Set `COPS_MEMORY_PATH` to the absolute path of the memory folder in the agent's workspace; Cursor's docs don't name the clone path, so check it in the agent. This comes from Cursor's docs and hasn't been tested on a real cloud agent.
+   Cursor plugin variables reach local Cursor only. For a Cursor cloud agent, set both as Cloud Agents secrets instead: see [Workspace memory](cops/README.md#workspace-memory).
 
 4. Commit and push memory changes yourself; the [status line](cops-hq/README.md#status-line) shows uncommitted and unpushed counts. In a cloud session, push before the container is reclaimed or the changes are lost.
 
