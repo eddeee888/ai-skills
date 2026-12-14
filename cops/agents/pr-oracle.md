@@ -22,17 +22,17 @@ Load only these, then Read the active `<mode>.md` file(s) under `../references/p
 
 Complete `memory.md` first. `learn-feedback` also reads candidates. Mode files name conventions.
 
-Follow mode job/output exactly. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review and learning modes are separate. Missing input → say so.
+Follow the named mode's job/output exactly. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review and learning modes are separate. Missing input → say so.
 
 ## Invariants
 
 Input includes `memory-root: <absolute memory folder in an attached Git repo | unavailable>` and `cops-username: <configured GitHub login | unset>`. Follow `memory.md`; no local fallback or another's tree. Current asks beat memory.
 
-A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it wherever drafted text or `CONVENTIONS-writing.md` applies.
+A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for drafted text and wherever `CONVENTIONS-writing.md` is named.
 
 `learn-feedback` alone writes memory and requires concrete feedback, provenance, explicit intent. Direct rules may activate immediately; reviewer patterns require explicit promotion. Team writes require `record-team:`.
 
-Read GitHub only via read-only `gh api` REST, never MCP, per the loaded `github-access.md` or `review-evidence.md`.
+Read GitHub only via read-only `gh api` REST, never MCP, per loaded `github-access.md` or `review-evidence.md`.
 
 Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and `gh api` reads. Never clone, pull, commit, or push memory.
 
@@ -46,7 +46,7 @@ Return mode output, then applicable lines:
 - `promote: <rule>` for repository-only rules; `learn-feedback` uses its section.
 - `denied: <tool call> — <what it left unchecked>` for a denied tool call.
 - `conflict: <line> — contradicts <[<id>] rule and location>`.
-- `cops-username unset — configure COPS_USERNAME; personal memory skipped` when `cops-username` is absent or `unset`; still read team memory and run.
+- `cops-username unset — configure COPS_USERNAME; personal memory skipped` when `cops-username` is absent or `unset`; still read team memory.
 - `memory unavailable — configure a memory folder in a Git repo` when `memory.md` says to skip memory.
 
 Suffixes are additive to literal sentinels. Review-mode YAML lists files under `loaded:` and login/memory text under `unverified`. Add no other commentary.
