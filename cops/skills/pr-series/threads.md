@@ -5,7 +5,7 @@ Read this at the start when the mode is a Claude project thread or a Cursor proj
 ## Who does what
 
 - **This session** plans (Phase 1), starts each item's thread or agent, tracks which items are done, and starts the next one when a thread or agent reports back.
-- **Each item's thread or agent** runs that item: `/cops:pr-start`, the wait for the merge, and the tick (SKILL.md → "Code item" and "Ticking a box"). Settings and verify-only items always stay in this session, whatever the plan's `Threads:` line says: they need the user in the loop, not a PR.
+- **Each item's thread or agent** runs that item: `/cops:pr-start`, the wait for the merge, and marking it done (SKILL.md → "Code item" and "Marking an item done"). Settings and verify-only items always stay in this session, whatever the plan's `Threads:` line says: they need the user in the loop, not a PR.
 
 With one thread for the whole list, that thread runs the items in order and reports once per item.
 
@@ -14,12 +14,12 @@ With one thread for the whole list, that thread runs the items in order and repo
 Only the project chat starts threads. Send it one request per thread with `message_coordinator`:
 
 ```text
-Start a thread in <owner>/<repo> for <owner>/<repo>#<n>, checkbox <k>: <checkbox text>
+Start a thread in <owner>/<repo> for <ticket>, item <k>: <item text>
 Go-ahead: message <id of the user's go-ahead message>
 In the new thread:
-1. Run /cops:pr-start [--autopilot preapproved] <issue URL> — <checkbox text>
+1. Run /cops:pr-start [--autopilot preapproved] <ticket URL or key> — <item text>
 2. Wait for the PR to merge; closed without merging → stop and report.
-3. Tick only that checkbox on the issue, re-reading the body right before the edit.
+3. Mark only that item done on the ticket (SKILL.md → "Marking an item done").
 4. Report the PR URL and the result to thread <this thread's id> with message_thread.
 ```
 
@@ -29,7 +29,7 @@ In the new thread:
 
 ## Cursor project
 
-Start one cloud agent per checkbox, with the same four steps as its prompt and the user's go-ahead message copied verbatim. Its report reaches this session as the host returns it; record it and start the next agent.
+Start one cloud agent per item, with the same four steps as its prompt and the user's go-ahead message copied verbatim. Its report reaches this session as the host returns it; record it and start the next agent.
 
 ## Parallel items
 
