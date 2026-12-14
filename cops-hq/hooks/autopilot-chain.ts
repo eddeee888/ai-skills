@@ -54,15 +54,15 @@ const isResume = ({ run }: { run: SkillRun }): boolean => /^\s*--autopilot\s+res
 //   by model, `--autopilot preapproved fix the thing`  → true
 //   by other, `--autopilot preapproved fix the thing`  → false
 //   by you,   `--autopilot resume <URL>`               → false
-const isAutopilotStart = (one: SkillRun): boolean => {
-  const args = one.args || ''
-  if (!isSameSkill({ a: one.skill, b: 'cops:pr-start' }) || !/^\s*--autopilot\b/.test(args) || isResume({ run: one })) {
+const isAutopilotStart = ({ run }: { run: SkillRun }): boolean => {
+  const args = run.args || ''
+  if (!isSameSkill({ a: run.skill, b: 'cops:pr-start' }) || !/^\s*--autopilot\b/.test(args) || isResume({ run })) {
     return false
   }
   if (/^\s*--autopilot\s+preapproved\b/.test(args)) {
-    return one.by === 'you' || one.by === 'model'
+    return run.by === 'you' || run.by === 'model'
   }
-  return one.by === 'you'
+  return run.by === 'you'
 }
 
 export const describeChain = ({ runs, calls = [], view, turnEndedAt, now }: {
@@ -81,14 +81,14 @@ export const describeChain = ({ runs, calls = [], view, turnEndedAt, now }: {
     return name !== undefined && AUTOPILOT_STAGES.some(stage => stage === `cops:pr-${name}` && isSameSkill({ a: run.skill, b: stage }))
   }
   // A later `--autopilot` run starts a new chain, so stage runs from before it belong to an earlier one.
-  const latestStart = runs.findLast(isAutopilotStart)
+  const latestStart = runs.findLast(run => isAutopilotStart({ run }))
   const stageRuns = runs
     .filter(one => one.n > (latestStart?.n ?? 0) && isStageRun({ run: one }))
     .map(one => ({ run: one, url: ((one.args || '').match(/https?:\/\/\S+/) || [])[0] }))
   const url = stageRuns.at(-1)?.url
   const chainRuns = stageRuns.filter(one => one.url === url).map(one => one.run)
   const first = chainRuns[0]
-  const fix = runs.findLast(one => isSameSkill({ a: one.skill, b: 'cops:pr-start' }) && (first ? one.n < first.n : isAutopilotStart(one)))
+  const fix = runs.findLast(one => isSameSkill({ a: one.skill, b: 'cops:pr-start' }) && (first ? one.n < first.n : isAutopilotStart({ run: one })))
   if (!fix && !first) {
     return undefined
   }
