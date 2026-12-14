@@ -7,8 +7,6 @@ description: 'Work through a GitHub issue checklist, one PR per checkbox: plan t
 
 Each unticked checkbox on the issue becomes one PR, or one confirmed setting or check. Nothing starts before the user OKs the plan.
 
-GitHub steps below are `gh api` commands. Keep one access route as `CONVENTIONS-github.md` → "GitHub access" says.
-
 ## Mode
 
 Decide the mode once, at the start, from the session; it is never a stop.
@@ -21,11 +19,7 @@ Decide the mode once, at the start, from the session; it is never a stop.
 
 Read-only. Read the issue body and comments.
 
-Skip ticked boxes. Classify each unticked box:
-
-- **code** → needs a PR.
-- **setting** → a repository or service setting, changed through an API or a settings page.
-- **verify-only** → a fact to confirm; nothing changes.
+Skip ticked boxes. Classify each unticked box as code (needs a PR), setting, or verify-only (a fact to confirm).
 
 Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Say per code item whether it runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes when the item is clear enough to finish without a question, since autopilot asks nothing mid-run. In a thread mode, recommend how to thread the list and why. Parallel items must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
 
@@ -50,34 +44,27 @@ The go-ahead must be the user's own message. It lets an item run as `/cops:pr-st
 
 ## Phase 2: Work through the items
 
-In the plan's order. Start an item only after the item before it merged or was confirmed, unless the user agreed to run them in parallel. In a thread mode, each thread or agent does the run, wait and tick below, and this session tracks progress and starts the next one when told ([threads.md](threads.md)).
+In the plan's order, each item after the one before it is done unless the plan runs them in parallel. In a thread mode, each thread or agent does the run, wait and tick below, and this session tracks progress and starts the next one when told ([threads.md](threads.md)).
 
 ### Code item
 
-1. **Run** `/cops:pr-start <issue URL> — <checkbox text>`, with `--autopilot preapproved` before the task only for an `autopilot: yes` item. The run opens the PR.
-   - Autopilot → its chain self-reviews the PR and assigns the user.
-   - Plain run → suggest `/cops:pr-review`, then assign the user.
-
-2. **Wait for the merge.** The host has a PR subscription (Claude Code cloud: `subscribe_pr_activity`; Cursor: its equivalent) → subscribe and wait. None → stop, and pick up when the user says the PR merged. Closed without merging → stop and ask how to continue.
-3. **Tick the box** ("Ticking a box").
+1. **Run** `/cops:pr-start <issue URL> — <checkbox text>`, as the plan said. After a plain run, assign the user; autopilot already does.
+2. **Wait for the merge**, with a PR subscription where the host has one (Claude Code cloud: `subscribe_pr_activity`). None → stop, and pick up when the user says the PR merged.
+3. **Tick the box.**
 
 In this session, start each item from the updated default branch, so it builds on the merged PRs before it.
 
 ### Setting
 
-1. Change it through the API when one exists and the route can call it.
-2. No API, or the call fails → link the settings page, say the exact value to set, and wait for the user to say it's done.
-3. Read the setting back. It matches → tick the box. It doesn't → stop.
+Change it through the API where you can; otherwise link the settings page with the exact value and wait for the user. Read it back, then tick the box.
 
 ### Verify-only
 
-Check it with a read: a command, an API call, or a page. Proved → tick the box. No read can prove it → say exactly what would, wait for the user's confirmation, then tick.
+Check it, then tick the box. Nothing you can read proves it → say what would, and wait for the user's confirmation.
 
 ### Ticking a box
 
 Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit, since parallel items may have ticked theirs.
-
-Write the body to a file as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires. The checkbox text changed or is gone → stop and ask; don't tick another box.
 
 ## Stops
 
