@@ -27,7 +27,7 @@ gh api repos/<owner>/<repo>/issues/<n> --jq '{title, state, body}'
 gh api --paginate repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body'
 ```
 
-Skip ticked boxes (`- [x]`). Classify each unticked box:
+Skip ticked boxes. A task-list box starts with a marker (`-`, `*`, `+` or a number and `.`), then `[ ]` or `[x]`, with `x` in either case. Classify each unticked box:
 
 - **code** → needs a PR.
 - **setting** → a repository or service setting, changed through an API or a settings page.
@@ -98,7 +98,7 @@ Check it with a read: a command, an API call, or a page. Proved → tick the box
 
 ### Ticking a box
 
-Change only that checkbox's `- [ ]` to `- [x]`, in the body read right before the edit:
+Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit:
 
 ```bash
 gh api repos/<owner>/<repo>/issues/<n> --jq .body
