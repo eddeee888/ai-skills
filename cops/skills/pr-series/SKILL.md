@@ -19,13 +19,7 @@ Decide the mode once, at the start, from the session; it is never a stop.
 
 ## Phase 1: Plan
 
-Read-only. Read the issue body and comments:
-
-```bash
-git remote get-url origin
-gh api repos/<owner>/<repo>/issues/<n> --jq '{title, state, body}'
-gh api --paginate repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body'
-```
+Read-only. Read the issue body and comments.
 
 Skip ticked boxes. A task-list box starts with a marker (`-`, `*`, `+` or a number and `.`), then `[ ]` or `[x]`, with `x` in either case. Classify each unticked box:
 
