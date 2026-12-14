@@ -764,7 +764,7 @@ validate_behavioral_contracts() {
     "## 5. Sweep" 'Nothing is pushed before a clean `sweep-diff`' "git push"
 
   require_order "cops/skills/pr-start/SKILL.md" "task card Size line" \
-    "- <one change per bullet, at most 3>" "Size: <Small|Medium|Large>" "- <reason>" \
+    "- <one change per bullet>" "Size: <Small|Medium|Large>" "- <reason>" \
     "Confirm, or edit any line."
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/size.md \
     oss/skills/issue-analyze/size-bug.md oss/skills/issue-analyze/size-feature.md; do

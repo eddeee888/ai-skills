@@ -53,7 +53,7 @@ Before showing the card:
 1. Read [size.md](size.md) now (`CONVENTIONS-pr-metadata.md` → "Task size") and derive the Size.
 2. Always read [autopilot.md](autopilot.md) before showing the card, flag or not.
 
-Blank line between groups, one fact per line (about 100 characters), `- ` bullets for anything holding more than one fact, no markdown bold or headings. Drop an optional line with nothing to say.
+Blank line between groups, one fact per line, short enough not to wrap, `- ` bullets for anything holding more than one fact, no markdown bold or headings. Drop an optional line with nothing to say.
 
 ```text
 📋 Task card
@@ -72,7 +72,7 @@ Blank line between groups, one fact per line (about 100 characters), `- ` bullet
 - <nearby things it must leave alone>
 
 🛠️ Approach:
-- <one change per bullet, at most 3>
+- <one change per bullet>
 
 📏 Size: <Small|Medium|Large>
 - <reason>
