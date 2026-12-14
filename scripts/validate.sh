@@ -440,7 +440,7 @@ validate_budgets() {
   done
 
   if [ -f "$ROOT/cops/skills/pr-start/autopilot.md" ]; then
-    check_budget "cops/skills/pr-start/autopilot.md" 1350 "lazy instruction"
+    check_budget "cops/skills/pr-start/autopilot.md" 1355 "lazy instruction"
   else
     fail "cops/skills/pr-start/autopilot.md" "missing autopilot instruction file"
   fi
@@ -603,7 +603,7 @@ validate_autopilot() {
     "Only when all four stages finished" "Leave the PR a draft" 'without `Approved-by:`'
   forbid_markers "$auto" "a raised size stops nothing" "A size raised to Large"
   require_order "$auto" "stop report points to resume" \
-    "## Stops" 'End with: `Say "resume the rest with autopilot"' "(resume.md)" "## Handoffs"
+    "## Stops" 'End with: `Say "resume the rest with autopilot"' "to continue on autopilot\` ([resume.md](resume.md))" "## Handoffs"
 
   # Resume: the user's own words or typed flag are the consent; never a second PR or fix loop on it.
   local resume="cops/skills/pr-start/resume.md"
