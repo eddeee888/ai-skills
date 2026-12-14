@@ -21,18 +21,13 @@ Decide the mode once, at the start, from the session; it is never a stop.
 
 Read-only. Read the issue body and comments.
 
-Skip ticked boxes. A task-list box starts with a marker (`-`, `*`, `+` or a number and `.`), then `[ ]` or `[x]`, with `x` in either case. Classify each unticked box:
+Skip ticked boxes. Classify each unticked box:
 
 - **code** → needs a PR.
 - **setting** → a repository or service setting, changed through an API or a settings page.
 - **verify-only** → a fact to confirm; nothing changes.
 
-Then:
-
-1. Note the order and each item's dependencies, from the list order and what the items say.
-2. Put code items first, in dependency order; settings, then verify-only items, last. A setting or check a code item depends on goes right before that item.
-3. Say per code item whether it runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes only when the item is clear enough to finish without a question.
-4. In a thread mode, recommend threading: one thread for a short list in strict order, one per checkbox for a long list. Offer parallel items only when they don't depend on each other, and run them in parallel only if the user agrees.
+Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Say per code item whether it runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes when the item is clear enough to finish without a question, since autopilot asks nothing mid-run. In a thread mode, recommend how to thread the list and why. Parallel items must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
 
 Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item"), then wait:
 
@@ -59,17 +54,14 @@ In the plan's order. Start an item only after the item before it merged or was c
 
 ### Code item
 
-1. **Branch.** Anywhere else, check out the default branch, pull it, and start the item from there; pr-start proposes the new branch on its card.
-2. **Run** `/cops:pr-start <issue URL> — <checkbox text>`, with `--autopilot preapproved` before the task only for an `autopilot: yes` item. The run opens the PR.
+1. **Run** `/cops:pr-start <issue URL> — <checkbox text>`, with `--autopilot preapproved` before the task only for an `autopilot: yes` item. The run opens the PR.
    - Autopilot → its chain self-reviews the PR and assigns the user.
    - Plain run → suggest `/cops:pr-review`, then assign the user.
 
-3. **Wait for the merge.** The host has a PR subscription (Claude Code cloud: `subscribe_pr_activity`; Cursor: its equivalent) → subscribe and wait. None → stop, and pick up when the user says the PR merged.
-4. **Confirm the merge** from the PR's state:
-   - Merged → tick the box.
-   - Closed without merging → stop and ask how to continue.
-   - Still open → keep waiting.
-5. **Tick the box** ("Ticking a box").
+2. **Wait for the merge.** The host has a PR subscription (Claude Code cloud: `subscribe_pr_activity`; Cursor: its equivalent) → subscribe and wait. None → stop, and pick up when the user says the PR merged. Closed without merging → stop and ask how to continue.
+3. **Tick the box** ("Ticking a box").
+
+In this session, start each item from the updated default branch, so it builds on the merged PRs before it.
 
 ### Setting
 
@@ -83,9 +75,7 @@ Check it with a read: a command, an API call, or a page. Proved → tick the box
 
 ### Ticking a box
 
-Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit.
-
-After the edit, read the body again. If this box isn't ticked, or a box that was ticked in the earlier read is now unticked, redo the edit from the new read.
+Change only that checkbox's `[ ]` to `[x]`, keeping its marker, in the body read right before the edit, since parallel items may have ticked theirs.
 
 Write the body to a file as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires. The checkbox text changed or is gone → stop and ask; don't tick another box.
 
