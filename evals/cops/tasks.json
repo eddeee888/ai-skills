@@ -1,0 +1,490 @@
+{
+  "repo": "https://github.com/eddeee888/ai-skills.git",
+  "tasks": [
+    {
+      "id": "pr-166",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/166",
+      "base": "588f461e67370c75328bf7aa2b1929ea88086765",
+      "ask": "Drop the coding mandate from the pr-oracle description\n\nWhy:\n- The `pr-oracle` description loads in every session. It told main chat to run `scout-repo` + `brief-task` before any coding and `sweep-diff` before every commit, even outside COPS skills.\n- The prompt audit flagged this as a mandate that adds oracle calls nobody asked for (#165, T3).",
+      "expectedFiles": [
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/agents/pr-oracle.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png"
+      ]
+    },
+    {
+      "id": "pr-157",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/157",
+      "base": "ddeaa993f63050a66aae5ae3a94682cbe8a1221e",
+      "ask": "Add the missing #156 rule to root CONVENTIONS-writing.md\n\nWhy:\nThis adds the line #156 left out of the root `CONVENTIONS-writing.md`, which makes `validate.sh` pass on `main` again.\n\n#156 added \"A new idea added to a paragraph goes in a new paragraph or bullet.\" to `cops/CONVENTIONS-writing.md` and `oss/CONVENTIONS-writing.md`, but not to the root copy. The byte-identical check then [failed](https://github.com/eddeee888/ai-skills/actions/runs/48417853110/job/148710733434).",
+      "expectedFiles": [
+        "CONVENTIONS-writing.md"
+      ]
+    },
+    {
+      "id": "pr-139",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/139",
+      "base": "7dcbbf3101961ae1727f2f14366e2537ffed6af6",
+      "ask": "Offer autopilot when write access can't be checked\n\nWhy:\nThe autopilot gate only read `permissions.push` via `gh api`. In cloud and sandboxed sessions `gh` and the GitHub MCP server are often unusable, so the check couldn't answer and autopilot was refused although the push might succeed.",
+      "expectedFiles": [
+        "cops/README.md",
+        "cops/skills/pr-start/autopilot.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-119",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/119",
+      "base": "fa235e3fedb4b5b6ceb623bf6e3269cc8eb56d17",
+      "ask": "Route pr-start to GitHub MCP when the gh token is an app token\n\nWhy:\n- The route probe `gh api repos/<o>/<r> --jq .default_branch` **succeeds on a GitHub App installation token**, because the token can read repository metadata.\n- Later calls then fail: `gh api user` returns `403 Resource not accessible by integration`, and `.permissions.push` is `false`, so PR writes are blocked.\n- `pr-start` stops with a misleading \"no permission\" message, although GitHub MCP `get_me` works with the same session.",
+      "expectedFiles": [
+        "CONVENTIONS-github.md",
+        "cops/CONVENTIONS-github.md",
+        "oss/CONVENTIONS-github.md"
+      ]
+    },
+    {
+      "id": "pr-107",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/107",
+      "base": "731e46e2098a3efcea6f897881bb654d47306fe8",
+      "ask": "Write PR drafts outside .git\n\nWhy:\nThis PR moves PR title and body drafts out of `$(git rev-parse --git-dir)` so skills stop inviting `cd .git`. Those working-directory flips caused about 15 false stop-hook alarms and 22 context re-injections in the session measured in #99 (item A2).",
+      "expectedFiles": [
+        "CONVENTIONS-github.md",
+        "cops/CONVENTIONS-github.md",
+        "cops/skills/pr-review/post-review.md",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-wrap-up/SKILL.md",
+        "oss/CONVENTIONS-github.md"
+      ]
+    },
+    {
+      "id": "pr-86",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/86",
+      "base": "f9044938d07f618b0be47fefc6566ccfaf08e7db",
+      "ask": "Stop reusing the hook parameter name `next` as a variable\n\nWhy:\n- The Claude directory warns `MOD_ANSWERS_PERMISSION` on the `command.run` hook (`cops/hooks/cops.tsx` line 431): it can't be sure which event `next` is given.\n- One of its listed causes is a name spelled like a hook parameter being declared elsewhere in the file. `refreshThreads` declared `const next`, the same name as the hooks' `next` parameter.",
+      "expectedFiles": [
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/hooks/cops.tsx",
+        "docs/memory-flow.png"
+      ]
+    },
+    {
+      "id": "pr-84",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/84",
+      "base": "a8aad0854b5481a0fdb827758b1058c825b9291b",
+      "ask": "Give the process helper a name no other binding uses\n\nWhy:\n- The Claude directory rejects the cops mod with `MOD_CAPABILITY_USE_NOT_PLAIN` at `cops/hooks/cops.tsx` lines 111, 112 and 126, which are all `run($, …)` calls.\n- `run` is a top-level helper, but the `tool.call` hook also declared a local `const run` array. **Our best guess is that the directory can't tell which `run` the calls mean, so it can't follow `$` into the helper.**",
+      "expectedFiles": [
+        "cops/hooks/cops.tsx"
+      ]
+    },
+    {
+      "id": "pr-100",
+      "size": "small",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/100",
+      "base": "0ca2bdbaf04271caefef3225b864b737f0449fd3",
+      "ask": "Run dependent subagent calls in the foreground\n\nWhy:\nThis PR stops subagent waits from costing empty turns. Background calls whose result the next step needs ended the turn with \"it's running\", and each wake-up re-read a huge context (about 180 extra turns in the session measured in [#99](https://github.com/eddeee888/ai-skills/issues/99)).",
+      "expectedFiles": [
+        "CONVENTIONS-orchestration.md",
+        "cops/CONVENTIONS-orchestration.md",
+        "oss/CONVENTIONS-orchestration.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-155",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/155",
+      "base": "83056a8e6ced16b64e30de279e726faba2ad6cfe",
+      "ask": "Put the lead sentence in its own paragraph\n\nWhy:\nPut the lead sentence of a multi-paragraph post in its own paragraph, so the main point reads first and alone.\n\n\"Lead with the point\" already required the answer to come first, but it said nothing about separating it from the evidence. In a [graphql-inspector#2644 comment](https://github.com/graphql-hive/graphql-inspector/issues/2644#issuecomment-7517651479), \"we'll close it as resolved\" ran straight into the evidence and got lost until it was moved into its own paragraph.",
+      "expectedFiles": [
+        "CONVENTIONS-writing.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-writing.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-writing.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-150",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/150",
+      "base": "8a9fed2db9bd29c589e18dbd1c5a4c3b28c3a3a0",
+      "ask": "Hand pr-start's code findings to the sidekick\n\nWhy:\n- To draft the task card, `pr-start`'s main chat reads the code: for example `visitor.ts:200-260` and `380-430`, where lists are written.\n- The sidekick's prompt (`fix-loop.md`) had no slot for that, so the sidekick explored the same files again.\n- In an eval on graphql-code-generator (add an enum `listType` option, 15 `pr-start` runs on haiku, sonnet and opus), the sidekick averaged 8–14 tool calls and about 0.24–0.45M input tokens per run.\n- Follows #149.",
+      "expectedFiles": [
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-start/fix-loop.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-149",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/149",
+      "base": "b8236c153236804ed13714057b70c595de70e981",
+      "ask": "Carry the repo's task guide onto the pr-start card\n\nWhy:\n- Some repos keep an `AGENTS.md` index that links task guides, e.g. graphql-code-generator's `agents/config-options.md`. That guide says how to add a config option: one generated example per value, default first, plus a regenerated docs schema.\n- `scout-repo` read only `CLAUDE.md` and `CONTRIBUTING.md`, so the oracle never saw `AGENTS.md` or the guides it links.\n- `pr-sidekick` sees only the task card. A guide step that isn't on the card is skipped, or the sidekick stops because the guide's files are out of scope.",
+      "expectedFiles": [
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/README.md",
+        "cops/references/pr-oracle/modes/brief-task.md",
+        "cops/references/pr-oracle/modes/scout-repo.md",
+        "cops/skills/pr-start/SKILL.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-141",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/141",
+      "base": "54affcc735c1ceeb918a2235559712cbd62b6f9c",
+      "ask": "Treat app-token push false as unverified in the autopilot gate\n\nWhy:\n- On a GitHub App token, `gh api repos/<o>/<r> --jq .permissions.push` returns `false` even though **pushes and PR writes work**.\n- The autopilot gate then refuses autopilot wrongly. The case was observed on a private repo, so there is no public link.\n- Follow-up to #139, which made write access three-state.",
+      "expectedFiles": [
+        "CONVENTIONS-github.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-github.md",
+        "cops/README.md",
+        "cops/skills/pr-start/autopilot.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-github.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-136",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/136",
+      "base": "aad9e916936b6ca8cabc7b67f9ca51fe49cddcc7",
+      "ask": "Hand pr-wrap-up Steps 2-6 to pr-sidekick and label general-purpose rows\n\nWhy:\n- The `pr-wrap-up` step \"Subagent: Steps 2–6\" never named an agent, so the main model picked **`general-purpose`** instead of `cops:pr-sidekick`.\n- `general-purpose` starts with a much larger context (the full tool list) than the COPS agents, and re-reads it on every turn.\n- The pane's rebase guard only watches `cops:pr-sidekick`, so it never applied to that run.\n- The pane showed `general-purpose` rows as plain text, so the unexpected agent was easy to miss.",
+      "expectedFiles": [
+        "cops/hooks/pr-panel.test.ts",
+        "cops/hooks/pr-panel.ts",
+        "cops/skills/pr-wrap-up/SKILL.md"
+      ]
+    },
+    {
+      "id": "pr-133",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/133",
+      "base": "88c15a8f00985546a23b91b74725f5fd2345bfdd",
+      "ask": "Fall back to the host's GitHub tool or git instead of failing\n\nWhy:\n- `pr-start` stopped at its Gate when neither `gh` nor a GitHub MCP server worked (\"If unavailable, fail the step\").\n- **Cursor cloud agents have neither**, so `pr-start` never got to the task card there, even though the agent can push with git and has its own PR tool.",
+      "expectedFiles": [
+        "CONVENTIONS-github.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-github.md",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-start/open-pr.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-github.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-125",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/125",
+      "base": "311e4b9f9d9d66ff1f7d6ed1db6de78e793fafbd",
+      "ask": "Have pr-sidekick report applied remembered rules\n\nWhy:\n- `pr-sidekick` is handed `Rules that apply:` but **never reports which rules it applied**, so a skipped or violated rule is invisible to the caller.",
+      "expectedFiles": [
+        "CONVENTIONS-orchestration.md",
+        "cops/CONVENTIONS-orchestration.md",
+        "cops/README.md",
+        "cops/agents/pr-sidekick.md",
+        "cops/skills/pr-address/SKILL.md",
+        "cops/skills/pr-address/implement.md",
+        "cops/skills/pr-review/fix-no-post.md",
+        "cops/skills/pr-start/fix-loop.md",
+        "cops/skills/pr-start/open-pr.md",
+        "oss/CONVENTIONS-orchestration.md",
+        "oss/skills/issue-fix/SKILL.md",
+        "oss/skills/issue-fix/fix-loop.md",
+        "oss/skills/issue-verify/SKILL.md",
+        "oss/skills/issue-verify/draft.md"
+      ]
+    },
+    {
+      "id": "pr-103",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/103",
+      "base": "d2797a001b0113ddae5d754d97ce3bfc2709dc44",
+      "ask": "Add pr-start trigger phrases and an Autopilot card line\n\nWhy:\nThis PR makes `pr-start` easier to trigger and harder to run without an autopilot decision: the description now gives example phrases, and Step 3 is an ordered checklist that always reads `autopilot.md` and fills a required `Autopilot:` card line before the card is shown.\n\n- \"Start #99\" did not trigger `pr-start` because its description had no example phrases ([issue #99](https://github.com/eddeee888/ai-skills/issues/99)); the examples are now in the description ([`eddeee888/ai-skills` `cops/skills/pr-start/SKILL.md:3`](https://github.com/eddeee888/ai-skills/blob/f343fbae40f1923693018f3b685d82d1ea5e9571/cops/skills/pr-start/SKILL.md#L3)).\n- Before this PR, `autopilot.md` was read only for Small or Medium cards or when the flag was typed, and the card had no required autopilot line. So a Large card, or a re-shown card after an edit dropped autopilot, had no defined `Autopilot:` value. It is now read before any card ([`eddeee888/ai-skills` `cops/skills/pr-start/autopilot.md:3`](https://github.com/eddeee888/ai-skills/blob/f343fbae40f1923693018f3b685d82d1ea5e9571/cops/skills/pr-start/autopilot.md#L3)), and the checklist fills the line on every card ([`eddeee888/ai-skills` `cops/skills/pr-start/SKILL.md:54`](https://github.com/eddeee888/ai-skills/blob/f343fbae40f1923693018f3b685d82d1ea5e9571/cops/skills/pr-start/SKILL.md#L54), [`eddeee888/ai-skills` `cops/skills/pr-start/SKILL.md:55`](https://github.com/eddeee888/ai-skills/blob/f343fbae40f1923693018f3b685d82d1ea5e9571/cops/skills/pr-start/SKILL.md#L55)).",
+      "expectedFiles": [
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-start/autopilot.md",
+        "docs/memory-flow.png",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-95",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/95",
+      "base": "3d0f5b295ee134838f3ac42d974909232011e103",
+      "ask": "Make the task card's Evidence line required\n\nWhy:\nThis PR makes the task card's `Evidence:` line required (phase 1b of #90), so evidence is never silent: the card always answers it, as scenarios or `Evidence: none — <why>`. Phase 1 (#93) shipped the line as optional, omitted when the change had no UI, API, CLI or architecture surface; the decision recorded in #90 is that it is **required**.",
+      "expectedFiles": [
+        "CONVENTIONS-evidence.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-evidence.md",
+        "cops/README.md",
+        "cops/references/pr-oracle/modes/brief-task.md",
+        "cops/skills/pr-start/SKILL.md",
+        "oss/CONVENTIONS-evidence.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-87",
+      "size": "medium",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/87",
+      "base": "55f1e4d82ac2b1c9232e8936b7817524cf0b5276",
+      "ask": "Show the code in draft and fix-option questions\n\nWhy:\nWhen `pr-note`, `pr-review`, `pr-address` or `issue-fix` ask for a decision, the question shows the `path:line` and the text, but not the code it's about. Deciding meant opening the diff separately.",
+      "expectedFiles": [
+        "CONVENTIONS-posts.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-posts.md",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-posts.md",
+        "oss/skills/issue-fix/SKILL.md",
+        "oss/skills/issue-fix/options.md"
+      ]
+    },
+    {
+      "id": "pr-162",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/162",
+      "base": "60e3b11514d3550d6aa06912d8479f8dfb66701a",
+      "ask": "Add a cops-doctor skill to check the COPS setup\n\nWhy:\n- The status line is the only place that shows whether COPS is set up, and some hosts and sessions don't show it.\n- Without it, there is no quick way to see whether memory is on, whose memory loads, or whether the COPS agents start.",
+      "expectedFiles": [
+        "README.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/README.md",
+        "cops/skills/cops-doctor/SKILL.md",
+        "cops/skills/cops-doctor/doctor.ts",
+        "cops/skills/cops-doctor/report.test.ts",
+        "cops/skills/cops-doctor/report.ts",
+        "docs/memory-flow.html"
+      ]
+    },
+    {
+      "id": "pr-154",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/154",
+      "base": "3209f6f671bec75da34cc3eefd9e50abed00531a",
+      "ask": "Add a shared writing style, replaceable with COPS_WRITING_STYLE\n\nWhy:\n- General writing rules (length, lead with the point, emphasis, citations) were **scattered across the posts and PR-metadata conventions**, each scoped to one kind of text.\n- Skill, agent, and reference files had no writing guidance at all.\n- Users had no way to apply their own house style to what COPS writes.",
+      "expectedFiles": [
+        "CONVENTIONS-posts.md",
+        "CONVENTIONS-pr-metadata.md",
+        "CONVENTIONS-writing.md",
+        "CONVENTIONS.md",
+        "README.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-posts.md",
+        "cops/CONVENTIONS-pr-metadata.md",
+        "cops/CONVENTIONS-writing.md",
+        "cops/CONVENTIONS.md",
+        "cops/README.md",
+        "cops/agents/pr-oracle.md",
+        "cops/agents/pr-sidekick.md",
+        "cops/hooks/memory-context.sh",
+        "cops/references/pr-oracle/modes/draft-author-notes.md",
+        "cops/references/pr-oracle/modes/review-pr.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-posts.md",
+        "oss/CONVENTIONS-pr-metadata.md",
+        "oss/CONVENTIONS-writing.md",
+        "oss/CONVENTIONS.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-138",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/138",
+      "base": "a4c905da038a1caac6f0537a2f4a332f23361113",
+      "ask": "Add a subagent fallback convention for a missing pr-oracle or pr-sidekick\n\nWhy:\nSkills went inline, or stopped, when `pr-oracle` or `pr-sidekick` could not be spawned by name. This keeps that work in a subagent by running a `general-purpose` one when the named agent is missing.",
+      "expectedFiles": [
+        "CONVENTIONS-orchestration.md",
+        "CONVENTIONS-subagent-fallback.md",
+        "CONVENTIONS.md",
+        "README.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-orchestration.md",
+        "cops/CONVENTIONS-subagent-fallback.md",
+        "cops/CONVENTIONS.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-orchestration.md",
+        "oss/CONVENTIONS-subagent-fallback.md",
+        "oss/CONVENTIONS.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-113",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/113",
+      "base": "4e96a8a23586512111f3283aad9abe1651be2189",
+      "ask": "Give memory rules permanent IDs\n\nWhy:\n- Memory rules are long bullets with no handle, so referring to one in chat, a commit or a PR means quoting it.\n- **Positional numbers would not work**: rules move from `candidates.md` to `MEMORY.md` and get deleted, so a position shifts and old references point at the wrong rule.",
+      "expectedFiles": [
+        "CONVENTIONS-orchestration.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-orchestration.md",
+        "cops/README.md",
+        "cops/agents/pr-oracle.md",
+        "cops/agents/pr-sidekick.md",
+        "cops/hooks/rule-usage.test.ts",
+        "cops/hooks/rule-usage.ts",
+        "cops/references/pr-oracle/learning.md",
+        "cops/references/pr-oracle/memory.md",
+        "cops/references/pr-oracle/modes/brief-task.md",
+        "cops/references/pr-oracle/modes/draft-author-notes.md",
+        "cops/references/pr-oracle/modes/grill-description.md",
+        "cops/references/pr-oracle/modes/learn-feedback.md",
+        "cops/references/pr-oracle/modes/review-pr.md",
+        "cops/references/pr-oracle/modes/scout-repo.md",
+        "cops/references/pr-oracle/modes/sweep-diff.md",
+        "cops/references/pr-oracle/modes/triage-threads.md",
+        "cops/skills/pr-address/implement.md",
+        "cops/skills/pr-start/fix-loop.md",
+        "docs/memory-flow.html",
+        "docs/memory-flow.png",
+        "oss/.claude-plugin/plugin.json",
+        "oss/.cursor-plugin/plugin.json",
+        "oss/CONVENTIONS-orchestration.md",
+        "oss/skills/issue-fix/fix-loop.md",
+        "oss/skills/issue-verify/draft.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-112",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/112",
+      "base": "c567eec765572e73ef8c7d8e5d0acde1c9316497",
+      "ask": "Route subagent GitHub access through gh api REST\n\nWhy:\nThis PR makes GitHub access consistent across Claude Code cloud and local, because subagents were reported as saying \"no gh\" (stated in chat). The session review found:\n\n- In a cloud session `gh auth status` fails (the injected token reports invalid) while `gh api` REST reads work.\n- **GraphQL is blocked (403)**, so every `gh pr view|list|create|edit|ready` and `gh api graphql` fails there.\n- In cloud the oracle had four read-only MCP tools and the sidekick four (one a reply write); on desktop local both had no MCP tools and no `ToolSearch`, so the MCP route could not work for them.\n- `gh api` through Bash was the only GitHub path that worked for subagents in both environments.",
+      "expectedFiles": [
+        "CONVENTIONS-github.md",
+        "README.md",
+        "cops/CONVENTIONS-github.md",
+        "cops/README.md",
+        "cops/agents/pr-oracle.md",
+        "cops/agents/pr-sidekick.md",
+        "cops/references/pr-oracle/github-access.md",
+        "cops/references/pr-oracle/modes/scout-repo.md",
+        "cops/references/pr-oracle/modes/sweep-diff.md",
+        "cops/references/pr-oracle/modes/triage-threads.md",
+        "cops/references/pr-oracle/review-evidence.md",
+        "cops/skills/pr-address/SKILL.md",
+        "cops/skills/pr-address/fetch-threads.md",
+        "cops/skills/pr-address/implement.md",
+        "cops/skills/pr-note/SKILL.md",
+        "cops/skills/pr-review/SKILL.md",
+        "cops/skills/pr-review/fix-no-post.md",
+        "cops/skills/pr-review/post-review.md",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-start/autopilot.md",
+        "cops/skills/pr-start/fix-loop.md",
+        "cops/skills/pr-wrap-up/SKILL.md",
+        "cops/skills/pr-wrap-up/draft.md",
+        "oss/CONVENTIONS-github.md",
+        "oss/skills/issue-analyze/SKILL.md",
+        "oss/skills/issue-create/SKILL.md",
+        "oss/skills/issue-fix/SKILL.md",
+        "oss/skills/issue-verify/SKILL.md",
+        "oss/skills/issue-verify/draft.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-106",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/106",
+      "base": "de7283f36d0740f2f51c89cc13a11e718686d4b3",
+      "ask": "Always offer pr-start autopilot, add emoji card headings and resume\n\nWhy:\nThis PR makes autopilot something the user chooses at the card instead of something the plugin refuses, and gives a stopped run a way to continue: the Size, high-risk scope and observable-behavior refusals become an advisory suffix on the card, and a new resume path picks a run up from where it stopped.\n\n- Per [#99](https://github.com/eddeee888/ai-skills/issues/99) item C (\"design gate before Large work\"), a Large card was refused 4 times and overridden 4 times.\n- **This PR drops every refusal, including the blast-radius and unresolved-design Large case that #99 keeps refusing**; that is the author's decision, and an open review Question asks whether to go that far.\n- A run that stopped partway had no way to continue.",
+      "expectedFiles": [
+        "CONVENTIONS-orchestration.md",
+        "cops/CONVENTIONS-orchestration.md",
+        "cops/README.md",
+        "cops/hooks/autopilot-chain.test.ts",
+        "cops/hooks/autopilot-chain.ts",
+        "cops/skills/pr-address/SKILL.md",
+        "cops/skills/pr-note/SKILL.md",
+        "cops/skills/pr-review/SKILL.md",
+        "cops/skills/pr-start/SKILL.md",
+        "cops/skills/pr-start/autopilot.md",
+        "cops/skills/pr-start/fix-loop.md",
+        "cops/skills/pr-start/resume.md",
+        "cops/skills/pr-start/size.md",
+        "cops/skills/pr-wrap-up/SKILL.md",
+        "oss/CONVENTIONS-orchestration.md",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "pr-93",
+      "size": "large",
+      "pr": "https://github.com/eddeee888/ai-skills/pull/93",
+      "base": "be691c26af4b129f1c0bd3edb6652fd5a24c96ca",
+      "ask": "Add the evidence contract, phase 1\n\nWhy:\nThis PR lays the read-only contract for before/after evidence in the cops lifecycle (phase 1 of #90), so later phases can capture and refresh evidence against an agreed shape. Reviewers can't currently *see* a UI, API or CLI change, and any evidence goes stale unnoticed. **Phase 1 changes no behaviour that captures anything:** it defines the convention, lets the oracle detect what the repo can capture with, and lets the task card name the scenarios.",
+      "expectedFiles": [
+        "CONVENTIONS-evidence.md",
+        "CONVENTIONS.md",
+        "README.md",
+        "cops/.claude-plugin/plugin.json",
+        "cops/.cursor-plugin/plugin.json",
+        "cops/CONVENTIONS-evidence.md",
+        "cops/CONVENTIONS.md",
+        "cops/README.md",
+        "cops/references/pr-oracle/modes/brief-task.md",
+        "cops/references/pr-oracle/modes/scout-repo.md",
+        "cops/skills/pr-start/SKILL.md",
+        "oss/CONVENTIONS-evidence.md",
+        "oss/CONVENTIONS.md",
+        "scripts/validate.sh"
+      ]
+    }
+  ]
+}

@@ -2,3 +2,6 @@ node_modules/
 
 # Types Claude Code writes beside a plugin loaded from this checkout
 .claude-plugin/types/
+
+# COPS eval run folders: transcripts and clones
+evals/cops/runs/

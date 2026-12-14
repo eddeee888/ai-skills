@@ -186,6 +186,8 @@ It also prints each word-capped file's count, cap, and headroom. After editing a
 bash scripts/sync-conventions.sh
 ```
 
+To measure a COPS prompt change, run the eval set in [`evals/cops/`](evals/cops/README.md) on `main` and on your branch, then compare the two results files.
+
 To render the diagram, install the locked dependencies first:
 
 ```bash

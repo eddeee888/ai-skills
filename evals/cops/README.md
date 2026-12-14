@@ -1,0 +1,56 @@
+# COPS evals
+
+A fixed set of past tasks to measure COPS prompt changes against ([#165](https://github.com/eddeee888/ai-skills/issues/165), T1). Run it once on `main` for a baseline, then again on a branch with a change, and compare the two results files.
+
+## What a run measures
+
+`run.ts` runs `/cops:pr-start --autopilot <ask>` headless on each task. `score.ts` then records, per task and per size:
+
+- **Cost per finished PR**: the run's total `total_cost_usd` (as Claude Code reports it, oracle and sidekick calls included) divided by the tasks that finished. Unfinished tasks still count toward the spend.
+- **Sweep flags**: lines `sweep-diff` returned with a `rule:` citation.
+- **Rule IDs missing from `applied:`**: IDs a sidekick prompt's `Rules that apply:` line gave it that its `applied:` line doesn't mention, applied or not.
+- **Out-of-scope files**: files changed since the base, committed or not, that the original PR didn't change.
+- Oracle and sidekick call counts, turns and duration.
+
+A task is finished when a branch other than `main` reached the sandbox's origin. Autopilot pushes only after a clean sweep, so this is pr-start up to the push. The autopilot chain (self-review, address, wrap-up, notes) isn't measured, because it posts to a real PR.
+
+## The tasks
+
+[`tasks.json`](tasks.json) holds 25 merged PRs from this repo, each with:
+
+- `base`: the commit before it merged, which the run starts from;
+- `ask`: its title as an imperative, plus the PR's Why section;
+- `expectedFiles`: the files the PR changed;
+- `size`: 8 `small` (1–6 files, a few lines), 10 `medium`, 7 `large` (new skills, conventions or renames across many files).
+
+The plugin under test is always this checkout's `cops/`, not the one at the task's base.
+
+## Sandbox
+
+Each task gets its own clone under the run folder, with `main` at `base` and a local bare repo as `origin`. A `gh` on `PATH` fails every call, so nothing reaches GitHub. COPS falls back to git, and autopilot stops when it tries to open the PR.
+
+The memory folder is copied into the run folder first. Every task starts from the same rules, and nothing a run writes reaches the real memory.
+
+`claude` loads only `cops/` (`--plugin-dir`, `--setting-sources project`, `--strict-mcp-config`), so an installed `cops` or your user settings don't change the result. It runs with `--dangerously-skip-permissions` inside the clone. **Run it on a machine where that is acceptable.**
+
+## Running it
+
+Needs Node 24 and a signed-in `claude`.
+
+```bash
+# Build every sandbox without starting claude
+node evals/cops/run.ts --dry-run
+
+# Baseline on one tier; --budget caps each task in USD (default 5)
+node evals/cops/run.ts --model opus --memory ~/agent-memory/memory --budget 5
+
+# A few tasks only
+node evals/cops/run.ts --model haiku --memory ~/agent-memory/memory --tasks pr-157,pr-86
+
+# Score a run folder: writes results/<run folder>.json and .md
+node evals/cops/score.ts evals/cops/runs/<run folder>
+```
+
+`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips tasks that already have a `meta.json`, so a stopped run can pick up where it left off.
+
+Run folders under `runs/` hold full transcripts and clones and stay out of git. Commit the `results/` files.
