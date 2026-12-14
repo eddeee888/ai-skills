@@ -8,7 +8,7 @@ type Report = { run: string; model: string; copsVersion: string; memoryHead: str
 
 const [basePath, headPath] = process.argv.slice(2)
 if (!basePath || !headPath) {
-  console.error('Usage: node evals/cops/compare.ts <baseline results .json> <new results .json>')
+  console.error('Usage: pnpm eval:cops:compare <baseline results .json> <new results .json>')
   process.exit(2)
 }
 const base: Report = JSON.parse(readFileSync(basePath, 'utf8'))

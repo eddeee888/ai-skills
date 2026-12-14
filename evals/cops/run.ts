@@ -29,7 +29,7 @@ const { values } = parseArgs({
 })
 const dryRun = values['dry-run']
 if (!dryRun && (!values.model || !values.memory)) {
-  console.error('Usage: node evals/cops/run.ts --model <opus|sonnet|haiku|id> --memory <COPS memory folder> [--budget 5] [--tasks pr-157,pr-86] [--out <dir>] [--dry-run]')
+  console.error('Usage: pnpm eval:cops --model <opus|sonnet|haiku|id> --memory <COPS memory folder> [--budget 5] [--tasks pr-157,pr-86] [--out <dir>] [--dry-run]')
   process.exit(2)
 }
 
@@ -131,4 +131,4 @@ for (const task of tasks) {
   writeFileSync(join(taskDir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`)
 }
 
-console.log(dryRun ? `Dry run done: ${runDir}` : `Done. Score it with: node evals/cops/score.ts ${runDir}`)
+console.log(dryRun ? `Dry run done: ${runDir}` : `Done. Score it with: pnpm eval:cops:score ${relative(repoRoot, runDir)}`)

@@ -35,26 +35,26 @@ The memory folder is copied into the run folder first. Every task starts from th
 
 ## Running it
 
-Needs Node 24 and a signed-in `claude`.
+Needs Node 24 and a signed-in `claude`. Run these from the repo root; relative paths resolve from there.
 
 ```bash
 # Build every sandbox without starting claude
-node evals/cops/run.ts --dry-run
+pnpm eval:cops --dry-run
 
 # Baseline on one tier; --budget caps each task in USD (default 5)
-node evals/cops/run.ts --model opus --memory ~/agent-memory/memory --budget 5
+pnpm eval:cops --model opus --memory ~/agent-memory/memory --budget 5
 
 # A few tasks only
-node evals/cops/run.ts --model haiku --memory ~/agent-memory/memory --tasks pr-157,pr-86
+pnpm eval:cops --model haiku --memory ~/agent-memory/memory --tasks pr-157,pr-86
 
 # Score a run folder: writes results/<run folder>.json and .md
-node evals/cops/score.ts evals/cops/runs/<run folder>
+pnpm eval:cops:score evals/cops/runs/<run folder>
 ```
 
 Compare a new run with the baseline, which prints the change per metric, per size and per task:
 
 ```bash
-node evals/cops/compare.ts evals/cops/results/<baseline>.json evals/cops/results/<new run>.json
+pnpm eval:cops:compare evals/cops/results/<baseline>.json evals/cops/results/<new run>.json
 ```
 
 It warns when the two runs used different models, memory commits or task sets, since then the plugin isn't the only difference.

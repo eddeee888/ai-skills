@@ -21,7 +21,7 @@ const RULE_ID = /\b[A-Z]+-\d{3,}\b/g
 
 const runDir = resolve(process.argv[2] || '')
 if (!process.argv[2] || !existsSync(runDir)) {
-  console.error('Usage: node evals/cops/score.ts <run folder from run.ts>')
+  console.error('Usage: pnpm eval:cops:score <run folder from run.ts>')
   process.exit(2)
 }
 
