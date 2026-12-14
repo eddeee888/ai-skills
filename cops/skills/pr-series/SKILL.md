@@ -21,7 +21,7 @@ Read-only. Read the ticket and its comments.
 
 Skip items already done. Classify each open item as code (needs a PR), setting, or verify-only (a fact to confirm).
 
-Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Say per code item, in its `autopilot:` sub-bullet, whether it runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes when the item is clear enough to finish without a question, since autopilot asks nothing mid-run. Mark every code item `autopilot: no` when the session starts with `COPS username unset:`, and say so in its `autopilot:` sub-bullet: pr-start refuses autopilot then, so the item would stop on a question. In a thread mode, recommend how to thread the list and why. Parallel items run only in a thread mode, since this session works on one branch at a time; they must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
+Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Say per code item, in its `autopilot:` sub-bullet, whether it runs on autopilot and why ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes when the item is clear enough to finish without a question, since autopilot asks nothing mid-run. Mark every code item `autopilot: no` when the session starts with `COPS username unset:`, and say so in its `autopilot:` sub-bullet: pr-start refuses autopilot then, so the item would stop on a question. In a thread mode, recommend how to thread the list and why. Parallel items run only in a thread mode, since this session works on one branch at a time; they must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
 
 Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item"), then wait:
 
@@ -30,7 +30,7 @@ Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one
 
 1. <item text>
    - type: code
-   - autopilot: yes | no
+   - autopilot: yes | no, <why>
    - after: <item numbers it depends on, or "none">
 2. <item text>
    - type: setting
