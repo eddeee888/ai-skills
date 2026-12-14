@@ -107,7 +107,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 2. Make it available next to the code repository:
    - **Local:** clone it anywhere, e.g. `~/code/agent-memory`.
    - **Claude Code on the web / cloud sessions:** add it as an extra repository on the environment (or session), so it's checked out beside the main repo, at `/home/user/<repo-name>` (e.g. `/home/user/agent-memory`).
-   - **Cursor:** include it in the workspace.
+   - **Cursor:** include it in the workspace. For a Cursor cloud agent, select it alongside the code repo when you create a multi-repo environment.
 3. Point COPS at it:
 
    | Setting | Claude Code | Cursor | Value |
@@ -121,6 +121,8 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
    COPS_MEMORY_PATH=/home/user/agent-memory/memory
    COPS_USERNAME=<your-github-login>
    ```
+
+   Cursor plugin variables reach local Cursor only. For a Cursor cloud agent, set both as Cloud Agents secrets instead: see [Workspace memory](cops/README.md#workspace-memory).
 
 4. Commit and push memory changes yourself; the [status line](cops-hq/README.md#status-line) shows uncommitted and unpushed counts. In a cloud session, push before the container is reclaimed or the changes are lost.
 
