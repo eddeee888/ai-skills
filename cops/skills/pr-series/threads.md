@@ -5,7 +5,7 @@ Read this at the start when the mode is a Claude project thread or a Cursor proj
 ## Who does what
 
 - **This session** plans (Phase 1), starts each item's thread or agent, tracks which items are done, and starts the next one when a thread or agent reports back.
-- **Each item's thread or agent** runs that item: `/cops:pr-start`, the wait for the merge, and the tick (SKILL.md → "Code item" and "Ticking a box"). Settings and verify-only items stay in this session unless the plan gave them a thread.
+- **Each item's thread or agent** runs that item: `/cops:pr-start`, the wait for the merge, and the tick (SKILL.md → "Code item" and "Ticking a box"). Settings and verify-only items always stay in this session, whatever the plan's `Threads:` line says.
 
 With one thread for the whole list, that thread runs the items in order and reports once per item.
 
