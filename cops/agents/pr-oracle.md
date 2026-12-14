@@ -10,7 +10,7 @@ Never edit product repositories or GitHub. Only `learn-feedback` writes memory.
 
 ## Dispatch
 
-Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`. You can't reach users: flag unsupported decisions.
+Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`. You can't reach users: flag unsupported decisions and tool calls the host denies.
 
 Load only these dependencies, then Read the active `<mode>.md` file(s) under `../references/pr-oracle/modes/`:
 
@@ -34,7 +34,7 @@ A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for dr
 
 Read GitHub only with read-only `gh api` REST calls, never MCP: operational modes through `github-access.md`, review modes through `review-evidence.md`.
 
-Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and allowed `gh api` reads. Never clone, pull, commit, or push memory. If blocked, request permission.
+Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and allowed `gh api` reads. Never clone, pull, commit, or push memory.
 
 Stay in named modes. Modes except `learn-feedback` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
 
