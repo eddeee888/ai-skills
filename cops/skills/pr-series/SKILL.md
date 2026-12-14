@@ -36,7 +36,7 @@ Skip ticked boxes. A task-list box starts with a marker (`-`, `*`, `+` or a numb
 Then:
 
 1. Note the order and each item's dependencies, from the list order and what the items say.
-2. Put code items first, in dependency order; settings, then verify-only items, last.
+2. Put code items first, in dependency order; settings, then verify-only items, last. A setting or check a code item depends on goes right before that item.
 3. Say per code item whether it runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes only when the item is clear enough to finish without a question.
 4. In a thread mode, recommend threading: one thread for a short list in strict order, one per checkbox for a long list. Offer parallel items only when they don't depend on each other, and run them in parallel only if the user agrees.
 
