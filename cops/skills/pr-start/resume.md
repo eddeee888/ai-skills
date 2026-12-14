@@ -8,7 +8,7 @@ Only the user's own words in their own message start a resume, such as "resume t
 
 Asked in words, call pr-start with args `--autopilot resume [<PR URL>]`: the pane reads a resume from those args, and the user's message is the consent, not the call's author. A plain `--autopilot` the model passes stays ignored; `--autopilot preapproved` follows autopilot.md → "Flag and login".
 
-That message is the consent: show no card. Print the `Autopilot authorises: …` line from autopilot.md → "At the card", then run. The login is the one autopilot.md → "Flag and login" names; `COPS username unset:` → stop and say autopilot needs `COPS_USERNAME`.
+That message is the consent: show no card. Print the `Autopilot authorises: …` line from [autopilot-offer.md](autopilot-offer.md) → "At the card", then run. The login is the one autopilot.md → "Flag and login" names; `COPS username unset:` → stop and say autopilot needs `COPS_USERNAME`.
 
 ## In the same conversation
 
