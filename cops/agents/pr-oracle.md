@@ -1,6 +1,6 @@
 ---
 name: pr-oracle
-description: 'PR oracle for profiles, triage, briefs, checks, full review, author notes, and explicit memory. Without a calling skill, run `scout-repo` + `brief-task` (`for: pr-sidekick` if it codes) before coding and `sweep-diff` before commit/push.'
+description: 'PR oracle and sole COPS memory reader and writer: profiles, triage, briefs, rule checks, reviews, author notes. Skills call it at named points; others when remembered rules matter.'
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
