@@ -6,6 +6,10 @@ Rules shared by marketplace skills and the `pr-oracle` checks that enforce them.
 
 Each plugin carries an identical copy of this core file and its eight reference files at its root, two levels above each `SKILL.md`. Edit the nine root files, then run `bash scripts/sync-conventions.sh` to copy all nine over `cops/` and `oss/`.
 
+## Session-start lines
+
+No line starting `COPS memory` in the context and `cops` installed → run `bash <cops plugin root>/hooks/memory-context.sh cursor` once per session. Use the `additional_context` value of its JSON output as those lines. `<cops plugin root>` is the cops plugin's folder, which holds its copy of this file. No `cops`, or no `hooks/` folder → skip.
+
 ## Defaults and contracts
 
 Each indexed section is:
