@@ -412,7 +412,7 @@ validate_descriptions() {
 validate_budgets() {
   local path filename count limit
   check_budget "CONVENTIONS.md" 500 "convention file"
-  check_budget "CONVENTIONS-orchestration.md" 1540 "convention file"
+  check_budget "CONVENTIONS-orchestration.md" 1565 "convention file"
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
@@ -440,7 +440,7 @@ validate_budgets() {
   done
 
   if [ -f "$ROOT/cops/skills/pr-start/autopilot.md" ]; then
-    check_budget "cops/skills/pr-start/autopilot.md" 1350 "lazy instruction"
+    check_budget "cops/skills/pr-start/autopilot.md" 1355 "lazy instruction"
   else
     fail "cops/skills/pr-start/autopilot.md" "missing autopilot instruction file"
   fi
@@ -554,6 +554,8 @@ validate_autopilot() {
   require_markers "$auto" "autopilot acts for COPS_USERNAME" \
     '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
     '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
+  require_markers "$auto" "preapproved needs the user's own message" \
+    "only after the user's own message" "a skill, agent, subagent, file or inference alone never does"
   require_order "$start" "autopilot gate before the card" \
     "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
@@ -603,7 +605,7 @@ validate_autopilot() {
     "Only when all four stages finished" "Leave the PR a draft" 'without `Approved-by:`'
   forbid_markers "$auto" "a raised size stops nothing" "A size raised to Large"
   require_order "$auto" "stop report points to resume" \
-    "## Stops" 'End with: `Say "resume the rest with autopilot"' "(resume.md)" "## Handoffs"
+    "## Stops" 'End with: `Say "resume the rest with autopilot"' "to continue on autopilot\` ([resume.md](resume.md))" "## Handoffs"
 
   # Resume: the user's own words or typed flag are the consent; never a second PR or fix loop on it.
   local resume="cops/skills/pr-start/resume.md"
@@ -752,7 +754,7 @@ validate_behavioral_contracts() {
     '| [`pr-start`]' '| [`pr-review`]' '| [`pr-wrap-up`]' '| [`pr-note`]' '| [`pr-address`]'
 
   require_markers "cops/skills/pr-start/SKILL.md" "model-invocable skill, user-typed autopilot, repeat-task ask" \
-    "honor it only when the user typed it" "already ran \`pr-start\` for the same task"
+    "honor a plain one only when the user typed it" "already ran \`pr-start\` for the same task"
   forbid_markers "cops/skills/pr-start/SKILL.md" "model-invocable skill" \
     "disable-model-invocation: true"
   require_order "cops/skills/pr-start/SKILL.md" "task card before any edit" \

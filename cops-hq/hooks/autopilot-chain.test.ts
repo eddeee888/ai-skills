@@ -248,6 +248,14 @@ describe('describeChain', () => {
     expect(describe_({ runs: [start({ at: 1, by: 'model' })] })).toBeUndefined()
   })
 
+  test('a preapproved autopilot run the model passes starts a chain, while a plain one does not', () => {
+    const preapproved = ({ by }: { by: SkillRun['by'] }): SkillRun => skill({ name: 'cops:pr-start', args: '--autopilot preapproved fix the thing', at: 1, by })
+    expect(describe_({ runs: [preapproved({ by: 'model' })] })?.line).toBe('Autopilot · fix ⠋ → review · → address · → wrap-up · → note · → ready ?')
+    expect(describe_({ runs: [preapproved({ by: 'you' })] })?.line).toBe('Autopilot · fix ⠋ → review · → address · → wrap-up · → note · → ready ?')
+    expect(describe_({ runs: [preapproved({ by: 'other' })] })).toBeUndefined()
+    expect(describe_({ runs: [start({ at: 1, by: 'model' })] })).toBeUndefined()
+  })
+
   test('a second autopilot run shows from its fix stage', () => {
     const runs = [start({ at: 1 }), stage({ name: 'review', at: 2 }), start({ at: 3 })]
     const chain = describe_({ runs })
