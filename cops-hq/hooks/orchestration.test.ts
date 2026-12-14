@@ -114,6 +114,15 @@ describe('handoff checklist', () => {
     await ui.unmount()
   })
 
+  test('a subagent turn whose answer marks fix loop inline (small) ticks nothing', async ($, on) => {
+    world({ $, on, runs: { 'Check the repo.': { answer: 'Handoffs:\n- fix loop inline (small)\n' } } })
+    await $.skill.prompt({ skill: 'cops:pr-start', text: 'Start the PR.' })
+    await $.tool.call({ tool: 'Agent', tool_use_id: 'tu-sub', prompt: 'Check the repo.', description: 'check', subagent_type: 'Explore' })
+    const ui = await mount({ $ })
+    expect(await text({ ui })).toContain('[ ] fix loop')
+    await ui.unmount()
+  })
+
   test('a spawn inside a subagent ticks nothing', async ($, on) => {
     world({ $, on })
     await $.skill.prompt({ skill: 'cops:pr-review', text: 'Review it.' })
