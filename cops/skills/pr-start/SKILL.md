@@ -92,7 +92,7 @@ Confirm, or edit any line.
 - **Options instead of one approach** → "Options on the card" in [size.md](size.md).
 - Never suggest or hand off to another plugin's skill from the card.
 
-A Goal or likely-files edit changing what the brief covers → rerun `brief-task` before Step 4. Once confirmed, create any new branch the card names (`git switch -c <type>/<short-slug>`). Picked `Confirm on autopilot` → read [autopilot.md](autopilot.md) before Step 4.
+A Goal or likely-files edit changing what the brief covers → rerun `brief-task` before Step 4. Once confirmed, create any new branch the card names (`git switch -c <type>/<short-slug>`). Picked `Confirm on autopilot` → read [autopilot.md](autopilot.md) before Step 4. Without a question tool, the user's OK of the printed offer counts as that pick.
 
 ## 4. Fix loop
 
