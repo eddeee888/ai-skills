@@ -8,7 +8,7 @@ Each plugin carries an identical copy of this core file and its eight reference 
 
 ## Session-start lines
 
-When the session context has no `COPS memory` line and `cops` is installed, run `bash <cops plugin root>/hooks/memory-context.sh cursor` once per session (`cursor` prints JSON). Reuse its `additional_context` value as the session-start `COPS` lines. `<cops plugin root>` is the cops plugin's folder, holding this file's copy. `cops` not installed, or its `hooks/` folder missing → skip.
+When the session context has no `COPS memory` line and `cops` is installed, run `bash <cops plugin root>/hooks/memory-context.sh cursor` once per session (`cursor` prints JSON). Reuse its `additional_context` value as the session-start `COPS` lines. `<cops plugin root>` is two levels above a `cops` skill's `SKILL.md`. `cops` not installed, or its `hooks/` folder missing → skip.
 
 ## Defaults and contracts
 
