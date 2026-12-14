@@ -2,19 +2,19 @@
 
 ## Hand long loops to a subagent
 
-When a skill names a handoff and the host can spawn a subagent, make it every time. This includes implement/test/commit, write/run-test, survey, research, and rebase/draft loops. Size or already-read code is no exemption. If handoff seems overhead, ask; never silently skip.
+Named handoffs (implement/test/commit, write/run-test, survey, research, rebase/draft loops) go to a subagent, which spares main context and can run a cheaper tier. Subagents start cold, so a few tool calls on already-read code run inline.
 
 - **Which agent.** Editing, running, or pushing → `pr-sidekick` (`cops:pr-sidekick`; Cursor: `pr-sidekick`). Complete PR review or author-note drafting → `pr-oracle` under "Consulting the `pr-oracle` agent". If unavailable → `general-purpose` (Cursor: a subagent), per `CONVENTIONS-subagent-fallback.md`. Other read-only survey/research → `Explore` (Cursor: a subagent).
 - **The caller picks the model by tier.** Every subagent call has one: `light` for mechanical work (also say "mechanical"), `standard` for a scoped change/survey, `deep` for cross-file judgment; oracle modes are tiered below. Pass the tier's value from the `COPS models:` line as the model. Omit it only for `inherit`, no such line, or a host without per-call models (Cursor). Mostly-design work stays in main chat.
-- **The prompt is only the filled template**: no transcript, diff, skill copy, or unrequested material.
+- **The prompt is only the filled template**: no transcript, diff, skill copy, or extras.
 - **An editing subagent can't consult the oracle or read memory.** Main chat calls `pr-oracle` first and includes output, with `for: pr-sidekick` on `brief-task`.
 - **One at a time on a shared checkout.** Never parallel editing subagents.
-- **Short results.** Return only requested lines; a question, not a guess. Sidekick adds `applied:`; main chat compares its `applied:`/`not applied:` IDs with its `Rules that apply:` line: missing → resume once naming them; still missing, or an unbriefed ID → ask the user.
-- **Round.** Every spawn/check is a main-chat step. A round's fix commits get one `sweep-diff` (pre-round to `HEAD`) and one push; a sweep follow-up's commit gets one more sweep.
-- **Foreground by default.** Never set `run_in_background` unless the user explicitly asks for a background run.
+- **Short results.** Return only requested lines; a question, not a guess. Sidekick, or inline work, adds `applied:`; main chat compares its `applied:`/`not applied:` IDs with `Rules that apply:`: missing → resume once naming them; still missing, or an unbriefed ID → ask the user.
+- **Round.** A round's fix commits get one `sweep-diff` (pre-round to `HEAD`) and one push; a sweep follow-up's commit gets one more sweep.
+- **Foreground by default.** Set `run_in_background` only when the user explicitly asks.
 - **Bounded retries.** "Until" allows at most 3 attempts. After the third, stop, leave work uncommitted, and report attempts and remaining failure; do not respawn unasked.
-- **Resume, don't restart.** After a question, carry question+answer and resume, checking completed rebase/commit/push work.
-- **No way to spawn** means no subagent tool, not inconvenience. Run inline and mark `inline` under "Handoffs in the final report".
+- **Resume, don't restart.** Carry question+answer and resume, checking completed rebase/commit/push work.
+- **No way to spawn** means no subagent tool. Run inline and mark `inline (no subagent capability)` under "Handoffs in the final report".
 
 Required handoffs: `cops:pr-address` (5a batches, 5b research); `cops:pr-wrap-up` (Steps 2–6); `cops:pr-review` (`review-pr`, fix loop); `cops:pr-note` (`draft-author-notes`); `cops:pr-start` (fix loop); `oss:issue-fix` (root cause, implementation); `oss:issue-verify` (failing test); `oss:issue-analyze` (code survey).
 
@@ -33,6 +33,7 @@ Handoffs:
 - `✓ (general-purpose in place of pr-sidekick)`: `general-purpose` ran the sidekick handoff per `CONVENTIONS-subagent-fallback.md`.
 - `fallback (pr-oracle unavailable; general read-only subagent)`: valid only for labels `review-pr` and `draft-author-notes`, after applying the oracle mode contract to that subagent.
 - `inline (no subagent capability)`: valid for a named subagent handoff only when no subagent tool exists.
+- `inline (small)`: valid for a named subagent handoff that is a few tool calls on code main chat already read.
 - `inline (cops plugin isn't installed)`: valid for an oracle handoff only when `cops` is absent.
 - `✗ (<reason>)`: skipped only with user agreement.
 
@@ -44,7 +45,7 @@ Final-report users: every `cops` and `oss` skill.
 
 `oss` works alone; when installed, `cops` supplies `pr-oracle`, `pr-sidekick`, and `pr-wrap-up`.
 
-- **How to tell.** Installed when this session has `cops:pr-oracle`, `cops:pr-sidekick`, `/cops:pr-wrap-up` on Claude Code; or `pr-oracle`, `pr-sidekick`, `/pr-wrap-up` on Cursor. Check once and cache. Cursor is never missing.
+- **How to tell.** Installed when this session has `cops:pr-oracle`, `cops:pr-sidekick`, `/cops:pr-wrap-up` on Claude Code; or `pr-oracle`, `pr-sidekick`, `/pr-wrap-up` on Cursor. Cache it. Cursor is never missing.
 - **Missing → fall back, never stop or ask for installation.** `pr-oracle` → `general-purpose` per `CONVENTIONS-subagent-fallback.md` when the mode's reference files are readable, else perform its specified step inline and mark `inline (cops plugin isn't installed)`; `pr-sidekick` → fallback above; `pr-wrap-up` → say title and description need manual updating, without naming `/cops:pr-wrap-up`.
 - **Defaults without the oracle.** With no profile/`overrides:`, inspect repo `CLAUDE.md` and `CONTRIBUTING.md` before applying a *Default*.
 

@@ -42,7 +42,7 @@ Only the short ends run here. Steps 2–6 — rebase, reading the branch, change
    "Already current" → say so and stop. A question → ask the user, then spawn it again with `Resuming:` filled in (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent").
 3. **Here:** Step 7, on the draft files.
 
-No way to spawn a subagent → read `draft.md` and run Steps 2–6 here.
+No way to spawn a subagent, or work small enough to run inline (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent") → read `draft.md` and run Steps 2–6 here, marking the handoff as that section says (`inline (small)` for the small case).
 
 ## Step 1: Check whether a PR exists
 
