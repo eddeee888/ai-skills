@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes the cops and oss plugin versions into the stamp of docs/memory-flow.html.
+// Writes the cops, cops-hq and oss plugin versions into the stamp of docs/memory-flow.html.
 // CI runs this and fails if the file changes, so a version bump needs a re-render.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const htmlPath = join(root, 'docs', 'memory-flow.html');
 
 const versions = [];
-for (const plugin of ['cops', 'oss']) {
+for (const plugin of ['cops', 'cops-hq', 'oss']) {
   const manifest = join(root, plugin, '.claude-plugin', 'plugin.json');
   let version;
   try {

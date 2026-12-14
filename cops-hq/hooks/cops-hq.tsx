@@ -14,7 +14,7 @@ import { countUses, describeRules, describeUse, hashRule, matchEntries, parseApp
 import { countLines, describeCapacityWarning, describeMemory } from './status-line.ts'
 import { addUsage, describeUsage, keyCall, toUsage } from './usage-stats.ts'
 
-// The plugin's one hooks module: the status line, the COPS HQ pane of threads,
+// The cops-hq plugin's one hooks module, kept apart from cops so cops loads where hooks modules can't run: the status line, the COPS HQ pane of threads,
 // the next skill, skill runs with their agent calls and orchestration checks, and the memory inbox, its Rules tab of
 // remembered rules' usage, and the band offering to remember a rule the person typed. What each says is worked out in
 // status-line.ts, pr-panel.ts, orchestration.ts, memory-inbox.ts, rule-usage.ts and rule-band.ts.
@@ -36,18 +36,18 @@ const RULE_USAGE = 'ruleUsage'
 // The `$.store` key of what finished cops agent calls cost per mode or job, kept across sessions.
 const USAGE = 'usage'
 
-const threads = atom({ plugin: 'cops', key: 'threads' } as const, { status: 'loading' })
-const handled = atom({ plugin: 'cops', key: 'handled' } as const, [])
-const agents = atom({ plugin: 'cops', key: 'agents' } as const, [])
-const skills = atom({ plugin: 'cops', key: 'skills' } as const, [])
-const isDismissed = atom({ plugin: 'cops', key: 'isDismissed' } as const, false)
-const ruleOffer = atom({ plugin: 'cops', key: 'ruleOffer' } as const, null)
-const isMemoryOn = atom({ plugin: 'cops', key: 'isMemoryOn' } as const, false)
-const openItems = atom({ plugin: 'cops', key: 'openItems' } as const, [])
-const checklist = atom({ plugin: 'cops', key: 'checklist' } as const, null)
-const paneTab = atom({ plugin: 'cops', key: 'paneTab' } as const, 'hq')
-const memoryRules = atom({ plugin: 'cops', key: 'memoryRules' } as const, [])
-const turnEndedAt = atom({ plugin: 'cops', key: 'turnEndedAt' } as const, null)
+const threads = atom({ plugin: 'cops-hq', key: 'threads' } as const, { status: 'loading' })
+const handled = atom({ plugin: 'cops-hq', key: 'handled' } as const, [])
+const agents = atom({ plugin: 'cops-hq', key: 'agents' } as const, [])
+const skills = atom({ plugin: 'cops-hq', key: 'skills' } as const, [])
+const isDismissed = atom({ plugin: 'cops-hq', key: 'isDismissed' } as const, false)
+const ruleOffer = atom({ plugin: 'cops-hq', key: 'ruleOffer' } as const, null)
+const isMemoryOn = atom({ plugin: 'cops-hq', key: 'isMemoryOn' } as const, false)
+const openItems = atom({ plugin: 'cops-hq', key: 'openItems' } as const, [])
+const checklist = atom({ plugin: 'cops-hq', key: 'checklist' } as const, null)
+const paneTab = atom({ plugin: 'cops-hq', key: 'paneTab' } as const, 'hq')
+const memoryRules = atom({ plugin: 'cops-hq', key: 'memoryRules' } as const, [])
+const turnEndedAt = atom({ plugin: 'cops-hq', key: 'turnEndedAt' } as const, null)
 
 const runProcess = async ($: EngineInterface, argv: readonly string[]) => {
   try {
@@ -815,7 +815,7 @@ export const register: Register = (on, options) => {
       return (
         <Box flexDirection="column" gap={1}>
           {tabs}
-          {version && <Text dimColor>COPS {version}</Text>}
+          {version && <Text dimColor>COPS HQ {version}</Text>}
           <Box flexDirection="column">
             <Box flexDirection="row" gap={1}>
               <Text bold>Usage</Text>

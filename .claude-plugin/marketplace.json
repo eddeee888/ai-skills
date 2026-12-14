@@ -13,6 +13,11 @@
       "name": "cops",
       "source": "./cops",
       "description": "Skills for working with pull requests."
+    },
+    {
+      "name": "cops-hq",
+      "source": "./cops-hq",
+      "description": "Claude Code status line, rule band and COPS HQ pane for cops."
     }
   ]
 }

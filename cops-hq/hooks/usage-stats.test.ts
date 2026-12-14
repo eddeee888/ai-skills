@@ -80,7 +80,7 @@ const oracle = async ({ $, mode, model }: { $: Engine; mode: string; model?: str
 const mount = async ({ $ }: { $: Engine }): Promise<Ui> => {
   await $.session.start({ cwd: '/repo', surface: null, isInteractive: false })
   return $.ui.mount({
-    plugin: 'cops', surface: 'terminal', component: 'Pane', requestId: 'cops-hq',
+    plugin: 'cops-hq', surface: 'terminal', component: 'Pane', requestId: 'cops-hq',
     props: { title: 'COPS HQ', isFocused: true, bodyColumns: 200, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
   })
 }
@@ -194,16 +194,16 @@ describe('Stats tab', () => {
   })
 
   test('shows the plugin version above Usage when the manifest has one', MEMORY, async ($, on) => {
-    world({ on, manifest: JSON.stringify({ name: 'cops', version: '0.1.14' }) })
+    world({ on, manifest: JSON.stringify({ name: 'cops-hq', version: '0.1.14' }) })
     const ui = await mount({ $ })
     await stats({ $, ui })
     const drawn = await text({ ui })
-    expect(drawn).toContain('COPS 0.1.14')
-    expect(drawn.indexOf('COPS 0.1.14')).toBeLessThan(drawn.indexOf('Usage'))
+    expect(drawn).toContain('COPS HQ 0.1.14')
+    expect(drawn.indexOf('COPS HQ 0.1.14')).toBeLessThan(drawn.indexOf('Usage'))
     await ui.unmount()
   })
 
-  for (const [why, manifest] of [['is missing', undefined], ['isn\'t JSON', 'not json'], ['has no string version', JSON.stringify({ name: 'cops', version: 14 })]]) {
+  for (const [why, manifest] of [['is missing', undefined], ['isn\'t JSON', 'not json'], ['has no string version', JSON.stringify({ name: 'cops-hq', version: 14 })]]) {
     test(`shows no version line, and still draws Usage, when the manifest ${why}`, MEMORY, async ($, on) => {
       world({ on, manifest })
       const ui = await mount({ $ })

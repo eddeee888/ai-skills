@@ -1,0 +1,28 @@
+{
+  "name": "cops-hq",
+  "displayName": "COPS HQ",
+  "version": "0.1.0",
+  "description": "Claude Code status line, rule band and COPS HQ pane for the cops plugin. Desktop and CLI only; cops works without it.",
+  "author": { "name": "eddeee888" },
+  "license": "MIT",
+  "homepage": "https://github.com/eddeee888/ai-skills/tree/main/cops-hq",
+  "repository": "https://github.com/eddeee888/ai-skills",
+  "documentationUrl": "https://github.com/eddeee888/ai-skills/blob/main/cops-hq/README.md",
+  "supportUrl": "https://github.com/eddeee888/ai-skills/issues",
+  "termsOfServiceUrl": "https://github.com/eddeee888/ai-skills/blob/main/LICENSE",
+  "icon": "./assets/logo.svg",
+  "types": "./types/index.d.ts",
+  "keywords": ["pr", "github", "status-line"],
+  "userConfig": {
+    "memory_path": {
+      "type": "string",
+      "title": "COPS memory folder",
+      "description": "The same memory folder as the cops plugin's setting, e.g. /home/user/agent-memory/memory. The status line, Rules tab, inbox and rule band read it; nothing here writes it. Supports absolute paths, ~/..., and $HOME/...."
+    },
+    "username": {
+      "type": "string",
+      "title": "COPS username",
+      "description": "The same GitHub login as the cops plugin's setting. Names your personal memory tree, <memory path>/users/<cops-username>/, for the status line and Rules tab."
+    }
+  }
+}

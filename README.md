@@ -39,6 +39,10 @@ Used by both plugins' skills (`cops:pr-oracle` / `cops:pr-sidekick` in Claude Co
 - [`pr-oracle`](cops/agents/pr-oracle.md) — remembers recurring review themes, profiles repository setup, and drafts complete PR reviews and author notes.
 - [`pr-sidekick`](cops/agents/pr-sidekick.md) — runs the implement/test/commit loops skills hand off, applying the remembered rules the oracle picks for each job.
 
+#### COPS HQ
+
+[`cops-hq/`](cops-hq/) — Claude Code only: the status line, rule band and COPS HQ pane for `cops`. A plugin of its own so `cops` has no hooks module and still loads in Claude Code cloud sessions. Install it next to `cops` on desktop or CLI.
+
 ![How skills, pr-oracle, pr-sidekick, and memory connect: the main chat runs each skill, pr-oracle is the only agent that reads memory, and pr-sidekick gets remembered rules only through its prompt](docs/memory-flow.png)
 
 ## Install
@@ -53,6 +57,7 @@ Add the marketplace, then install the plugin(s) you want:
 /plugin marketplace add eddeee888/ai-skills
 /plugin install oss
 /plugin install cops
+/plugin install cops-hq
 ```
 
 Local checkout for development:
@@ -60,6 +65,7 @@ Local checkout for development:
 ```
 claude --plugin-dir ./oss
 claude --plugin-dir ./cops
+claude --plugin-dir ./cops-hq
 ```
 
 ### Cursor
@@ -83,7 +89,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
 
 ### GitHub access
 
-- **`gh` CLI** — the skills use `gh api` REST calls when a `gh api repos/<owner>/<repo>` read works, and the `pr-oracle` and `pr-sidekick` agents read GitHub only through it; the [COPS HQ pane](cops/README.md#cops-hq-pane) needs it for review threads.
+- **`gh` CLI** — the skills use `gh api` REST calls when a `gh api repos/<owner>/<repo>` read works, and the `pr-oracle` and `pr-sidekick` agents read GitHub only through it; the [COPS HQ pane](cops-hq/README.md#cops-hq-pane) needs it for review threads.
 - **GitHub MCP server** — the main chat falls back to it when `gh api` doesn't work.
 
 ### Memory repository
@@ -116,7 +122,7 @@ Local checkout for development: copy `oss` and `cops` into `~/.cursor/plugins/lo
    COPS_USERNAME=<your-github-login>
    ```
 
-4. Commit and push memory changes yourself; the [status line](cops/README.md#status-line) shows uncommitted and unpushed counts. In a cloud session, push before the container is reclaimed or the changes are lost.
+4. Commit and push memory changes yourself; the [status line](cops-hq/README.md#status-line) shows uncommitted and unpushed counts. In a cloud session, push before the container is reclaimed or the changes are lost.
 
    ```text
    memory: ✗ (off)                                    # memory not loaded: no path set (✗ (bad path) when it isn't a folder inside a Git repository)

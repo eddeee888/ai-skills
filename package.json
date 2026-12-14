@@ -7,7 +7,7 @@
   },
   "scripts": {
     "render:memory-flow": "bash scripts/render-memory-flow.sh",
-    "test:hooks": "claude plugin test cops"
+    "test:hooks": "node --test cops/hooks/memory-git.test.ts cops/skills/cops-doctor/report.test.ts && claude plugin test cops-hq"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.341",
