@@ -47,7 +47,7 @@ The user's Step 3 choice is the approval (`CONVENTIONS-pr-metadata.md` → "Comm
 Call `pr-oracle` in `sweep-diff` mode once over the round (`CONVENTIONS-orchestration.md` → "Round"), from the commit before the loop through `HEAD`, with the `GitHub route:` in effect and `memory-root:` / `cops-username:`, on its tier's model (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent").
 
 - `clean` → `git push`.
-- In-scope flags → one follow-up sidekick handoff with only those flags and the commit SHAs; it commits and does not push. Its commit stays in the round and is not swept again: every flag `fixed` and tests passing → push; a `skipped` flag or failing test → stop and bring it to the user.
+- In-scope flags → one follow-up sidekick handoff with only those flags and the commit SHAs; it commits and does not push. Its commit stays in the round, checked by its result lines: every flag `fixed` and tests passing → push; a `skipped` flag or failing test → stop and bring it to the user.
 - A flag outside the findings → bring it to the user; don't widen the PR.
 
 No commits → push nothing.

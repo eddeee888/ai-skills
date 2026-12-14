@@ -105,7 +105,7 @@ A question back → ask the user, then respawn with `Resuming:`; autopilot stops
 Call `pr-oracle` in `sweep-diff` mode over the round (`CONVENTIONS-orchestration.md` → "Round"; pre-loop commit to `HEAD`; pass `GitHub route:`, `memory-root:`/`cops-username:` again).
 
 - `clean` → Step 6.
-- In-scope flags → exactly one follow-up sidekick handoff with only those flags and the commit SHAs (template in fix-loop.md). Its commit stays in the round and is not swept again: every flag `fixed` and tests passing → Step 6; a `skipped` flag or failing test → stop and bring it to the user.
+- In-scope flags → exactly one follow-up sidekick handoff with only those flags and the commit SHAs (template in fix-loop.md). Its commit stays in the round, checked by its result lines: every flag `fixed` and tests passing → Step 6; a `skipped` flag or failing test → stop and bring it to the user.
 - A flag outside the card's scope → bring it to the user; don't widen the PR.
 
 Nothing is pushed before a clean `sweep-diff`.
