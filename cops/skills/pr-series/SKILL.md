@@ -48,7 +48,7 @@ In the plan's order, each item after the one before it is done unless the plan r
 
 ### Code item
 
-1. **Run** `/cops:pr-start <ticket URL or key> — <item text>`, as the plan said. After a plain run, assign the user; autopilot already does.
+1. **Run** `/cops:pr-start <ticket URL or key> — <item text>`, as the plan said.
 2. **Wait for the merge**, with a PR subscription where the host has one (Claude Code cloud: `subscribe_pr_activity`). None → stop, and pick up when the user says the PR merged.
 3. **Mark it done.**
 

@@ -17,7 +17,7 @@ Only the project chat starts threads. Send it one request per thread with `messa
 Start a thread in <owner>/<repo> for <ticket>, item <k>: <item text>
 Go-ahead: message <id of the user's go-ahead message>
 In the new thread:
-1. Run /cops:pr-start [--autopilot preapproved] <ticket URL or key> — <item text>. After a plain run, assign <login> to the PR.
+1. Run /cops:pr-start [--autopilot preapproved] <ticket URL or key> — <item text>
 2. Wait for the PR to merge, with a PR subscription if this host has one; closed without merging → stop and report.
 3. Mark only that item done on the ticket, as the cops:pr-series skill's SKILL.md → "Marking an item done" says.
 4. Report the PR URL and the result to thread <this thread's id> with message_thread.
