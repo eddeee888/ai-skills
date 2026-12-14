@@ -4,9 +4,9 @@ A fixed set of past tasks to measure COPS prompt changes against ([#165](https:/
 
 ## What a run measures
 
-`run.ts` runs `/cops:pr-start --autopilot <ask>` headless on each task. `score.ts` then records, per task and per size:
+`run.ts` runs `/cops:pr-start --autopilot <ask>` headless on each task. Autopilot still stops at the task card for a confirmation, so the runner then resumes the same session with `Confirm`, within what is left of the task's budget. `score.ts` then records, per task and per size:
 
-- **Cost per finished PR**: the run's total `total_cost_usd` (as Claude Code reports it, oracle and sidekick calls included) divided by the tasks that finished. Unfinished tasks still count toward the spend.
+- **Cost per finished PR**: the run's total `total_cost_usd` across both calls per task (as Claude Code reports it, oracle and sidekick calls included) divided by the tasks that finished. Unfinished tasks still count toward the spend.
 - **Sweep flags**: lines `sweep-diff` returned with a `rule:` citation.
 - **Rule IDs missing from `applied:`**: IDs a sidekick prompt's `Rules that apply:` line gave it that its `applied:` line doesn't mention, applied or not.
 - **Out-of-scope files**: files changed since the base, committed or not, that the original PR didn't change.
@@ -59,6 +59,6 @@ pnpm eval:cops:compare evals/cops/results/<baseline>.json evals/cops/results/<ne
 
 It warns when the two runs used different models, memory commits or task sets, since then the plugin isn't the only difference.
 
-`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips tasks that already have a `meta.json` and starts the rest from a clean folder, so a stopped run can pick up where it left off.
+`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips confirmed tasks, confirms tasks that stopped at the card, and starts the rest from a clean folder, so a stopped run can pick up where it left off.
 
 Run folders under `runs/` hold full transcripts and clones and stay out of git. Commit the `results/` files.

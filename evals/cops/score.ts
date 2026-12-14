@@ -102,7 +102,9 @@ const scoreTask = ({ taskDir, meta }: { taskDir: string; meta: RunMeta }): TaskS
 
   // Finished means a branch other than main reached the local origin: autopilot pushes only after a clean sweep.
   const pushed = git({ cwd: join(taskDir, 'origin.git'), args: ['for-each-ref', '--format=%(refname:short)', 'refs/heads'] }).split('\n').filter(branch => branch && branch !== 'main')
-  const result = events.findLast(event => event.type === 'result')
+  // One result per claude call: the first run, then the resumed session that confirmed the task card.
+  const results = events.filter(event => event.type === 'result')
+  const result = results[results.length - 1]
   const stoppedBy = ((): string => {
     if (!result) {
       return `no result event (exit ${meta.exitCode})`
@@ -115,7 +117,9 @@ const scoreTask = ({ taskDir, meta }: { taskDir: string; meta: RunMeta }): TaskS
 
   return {
     id: meta.id, size: meta.size, pr: meta.pr, finished: pushed.length > 0, stoppedBy,
-    costUsd: Number(result?.total_cost_usd || 0), turns: Number(result?.num_turns || 0), durationMs: Number(result?.duration_ms || 0),
+    costUsd: results.reduce((sum, event) => sum + Number(event.total_cost_usd || 0), 0),
+    turns: results.reduce((sum, event) => sum + Number(event.num_turns || 0), 0),
+    durationMs: results.reduce((sum, event) => sum + Number(event.duration_ms || 0), 0),
     oracleCalls: oracleCalls.length, sidekickCalls: sidekickCalls.length, sweeps: sweeps.length, sweepFlags,
     rulesGiven: rulesGiven.size, rulesMissingFromApplied: [...rulesMissingFromApplied], sidekickRepliesWithoutApplied,
     changedFiles: changed.length, outOfScopeFiles,

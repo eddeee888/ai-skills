@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util'
 type Task = { id: string; size: string; pr: string; base: string; ask: string; expectedFiles: string[] }
 type RunMeta = {
   id: string; size: string; pr: string; base: string; expectedFiles: string[]; model: string; budgetUsd: number
-  copsVersion: string; memoryHead: string; command: string[]; startedAt: string; finishedAt?: string; exitCode?: number | null
+  copsVersion: string; memoryHead: string; command: string[]; startedAt: string; finishedAt?: string; exitCode?: number | null; confirmed?: boolean
 }
 
 const git = ({ cwd, args }: { cwd: string; args: string[] }): string =>
@@ -73,62 +73,92 @@ const memoryCopy = ((): { path: string; head: string } => {
   return { path: join(copy, relative(memoryRepo, memoryPath)), head: git({ cwd: memoryRepo, args: ['rev-parse', 'HEAD'] }) }
 })()
 
+const env = { ...process.env, PATH: `${binDir}:${process.env.PATH}`, COPS_MEMORY_PATH: memoryCopy.path, COPS_USERNAME: values.username }
+const flags = [
+  '--plugin-dir', pluginDir,
+  '--setting-sources', 'project',
+  '--strict-mcp-config',
+  '--model', model,
+  '--output-format', 'stream-json', '--verbose',
+  '--dangerously-skip-permissions',
+]
+
+// Runs claude in the task's checkout, appending its stream-json to the task's transcript.
+const runClaude = ({ taskDir, args }: { taskDir: string; args: string[] }): number | null => {
+  const transcript = openSync(join(taskDir, 'transcript.jsonl'), 'a')
+  const result = spawnSync('claude', args, { cwd: join(taskDir, 'work'), stdio: ['ignore', transcript, 'inherit'], env })
+  closeSync(transcript)
+  return result.status
+}
+
 for (const task of tasks) {
   const taskDir = join(runDir, task.id)
   const work = join(taskDir, 'work')
   const origin = join(taskDir, 'origin.git')
-  if (existsSync(join(taskDir, 'meta.json'))) {
-    console.log(`${task.id}: already in ${taskDir}, skipped`)
-    continue
-  }
-  // A task stopped mid-run has no meta.json; start it again from a clean folder.
-  rmSync(taskDir, { recursive: true, force: true })
-  mkdirSync(taskDir, { recursive: true })
-
-  // A checkout whose main is the task's base commit, pushing to a local bare origin.
-  git({ cwd: taskDir, args: ['clone', '--quiet', '--no-checkout', repoRoot, work] })
-  git({ cwd: work, args: ['checkout', '--quiet', '-B', 'main', task.base] })
-  for (const branch of git({ cwd: work, args: ['for-each-ref', '--format=%(refname:short)', 'refs/heads'] }).split('\n')) {
-    if (branch !== 'main') {
-      git({ cwd: work, args: ['branch', '--quiet', '-D', branch] })
+  const metaPath = join(taskDir, 'meta.json')
+  let meta: RunMeta
+  if (existsSync(metaPath)) {
+    meta = JSON.parse(readFileSync(metaPath, 'utf8'))
+    if (meta.confirmed) {
+      console.log(`${task.id}: already in ${taskDir}, skipped`)
+      continue
     }
-  }
-  git({ cwd: taskDir, args: ['init', '--quiet', '--bare', origin] })
-  git({ cwd: work, args: ['remote', 'set-url', 'origin', origin] })
-  git({ cwd: work, args: ['push', '--quiet', '-u', 'origin', 'main'] })
-  git({ cwd: work, args: ['fetch', '--quiet', '--prune', 'origin'] })
-  git({ cwd: origin, args: ['symbolic-ref', 'HEAD', 'refs/heads/main'] })
+  } else {
+    // A task stopped mid-run has no meta.json; start it again from a clean folder.
+    rmSync(taskDir, { recursive: true, force: true })
+    mkdirSync(taskDir, { recursive: true })
 
-  const command = [
-    '-p', `/cops:pr-start --autopilot ${task.ask}`,
-    '--plugin-dir', pluginDir,
-    '--setting-sources', 'project',
-    '--strict-mcp-config',
-    '--model', model,
-    '--max-budget-usd', String(budgetUsd),
-    '--output-format', 'stream-json', '--verbose',
-    '--dangerously-skip-permissions',
-  ]
-  const meta: RunMeta = {
-    id: task.id, size: task.size, pr: task.pr, base: task.base, expectedFiles: task.expectedFiles, model, budgetUsd,
-    copsVersion, memoryHead: memoryCopy.head, command: ['claude', ...command], startedAt: new Date().toISOString(),
+    // A checkout whose main is the task's base commit, pushing to a local bare origin.
+    git({ cwd: taskDir, args: ['clone', '--quiet', '--no-checkout', repoRoot, work] })
+    git({ cwd: work, args: ['checkout', '--quiet', '-B', 'main', task.base] })
+    for (const branch of git({ cwd: work, args: ['for-each-ref', '--format=%(refname:short)', 'refs/heads'] }).split('\n')) {
+      if (branch !== 'main') {
+        git({ cwd: work, args: ['branch', '--quiet', '-D', branch] })
+      }
+    }
+    git({ cwd: taskDir, args: ['init', '--quiet', '--bare', origin] })
+    git({ cwd: work, args: ['remote', 'set-url', 'origin', origin] })
+    git({ cwd: work, args: ['push', '--quiet', '-u', 'origin', 'main'] })
+    git({ cwd: work, args: ['fetch', '--quiet', '--prune', 'origin'] })
+    git({ cwd: origin, args: ['symbolic-ref', 'HEAD', 'refs/heads/main'] })
+
+    const command = ['-p', `/cops:pr-start --autopilot ${task.ask}`, ...flags, '--max-budget-usd', String(budgetUsd)]
+    meta = {
+      id: task.id, size: task.size, pr: task.pr, base: task.base, expectedFiles: task.expectedFiles, model, budgetUsd,
+      copsVersion, memoryHead: memoryCopy.head, command: ['claude', ...command], startedAt: new Date().toISOString(),
+    }
+    if (dryRun) {
+      console.log(`${task.id}: sandbox ready at ${work} (main = ${task.base.slice(0, 7)})`)
+      continue
+    }
+    console.log(`${task.id}: running on ${model} (cap $${budgetUsd})`)
+    meta.exitCode = runClaude({ taskDir, args: command })
+    writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`)
   }
   if (dryRun) {
-    console.log(`${task.id}: sandbox ready at ${work} (main = ${task.base.slice(0, 7)})`)
     continue
   }
 
-  console.log(`${task.id}: running on ${model} (cap $${budgetUsd})`)
-  const transcript = openSync(join(taskDir, 'transcript.jsonl'), 'w')
-  const result = spawnSync('claude', command, {
-    cwd: work,
-    stdio: ['ignore', transcript, 'inherit'],
-    env: { ...process.env, PATH: `${binDir}:${process.env.PATH}`, COPS_MEMORY_PATH: memoryCopy.path, COPS_USERNAME: values.username },
+  // Autopilot still waits for the task card's confirmation, its only prompt, so answer it in the same
+  // session within what is left of the task's budget.
+  const pushed = git({ cwd: origin, args: ['for-each-ref', '--format=%(refname:short)', 'refs/heads'] }).split('\n').some(branch => branch && branch !== 'main')
+  const results = readFileSync(join(taskDir, 'transcript.jsonl'), 'utf8').split('\n').flatMap(line => {
+    try {
+      const event = JSON.parse(line)
+      return event.type === 'result' ? [event] : []
+    } catch {
+      return []
+    }
   })
-  closeSync(transcript)
+  const sessionId = results.length > 0 ? String(results[results.length - 1].session_id || '') : ''
+  const remainingUsd = budgetUsd - results.reduce((sum, event) => sum + Number(event.total_cost_usd || 0), 0)
+  if (!pushed && sessionId && remainingUsd > 0) {
+    console.log(`${task.id}: confirming the task card ($${remainingUsd.toFixed(2)} left)`)
+    meta.exitCode = runClaude({ taskDir, args: ['-p', 'Confirm', '--resume', sessionId, ...flags, '--max-budget-usd', remainingUsd.toFixed(2)] })
+  }
+  meta.confirmed = true
   meta.finishedAt = new Date().toISOString()
-  meta.exitCode = result.status
-  writeFileSync(join(taskDir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`)
+  writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`)
 }
 
 console.log(dryRun ? `Dry run done: ${runDir}` : `Done. Score it with: pnpm eval:cops:score ${relative(repoRoot, runDir)}`)
