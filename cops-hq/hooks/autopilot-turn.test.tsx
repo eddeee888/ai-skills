@@ -30,7 +30,7 @@ const typedSkills = ({ $, on }: { $: Engine; on: On }): void => {
 const mount = async ({ $ }: { $: Engine }): Promise<Ui> => {
   await $.session.start({ cwd: '/repo', surface: null, isInteractive: false })
   return $.ui.mount({
-    plugin: 'cops', surface: 'terminal', component: 'Pane', requestId: 'cops-hq',
+    plugin: 'cops-hq', surface: 'terminal', component: 'Pane', requestId: 'cops-hq',
     props: { title: 'COPS HQ', isFocused: true, bodyColumns: 200, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
   })
 }

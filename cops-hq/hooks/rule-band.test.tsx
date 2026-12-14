@@ -37,7 +37,7 @@ const submit = async ({ $, text, origin = { kind: 'composer' } }: { $: Engine; t
 
 const mount = ({ $, surface }: { $: Engine; surface: 'terminal' | 'desktop' }): Promise<Ui> =>
   $.ui.mount({
-    plugin: 'cops', surface, component: 'AbovePrompt',
+    plugin: 'cops-hq', surface, component: 'AbovePrompt',
     props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
   })
 
@@ -85,7 +85,7 @@ describe('rule band', () => {
     world({ on })
     await submit({ $, text: 'never do Y' })
     const ui = await $.ui.mount({
-      plugin: 'cops', surface: 'terminal', component: 'AbovePrompt',
+      plugin: 'cops-hq', surface: 'terminal', component: 'AbovePrompt',
       props: { hasSurvey: true, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
     })
     expect(await band({ ui })).toBeUndefined()

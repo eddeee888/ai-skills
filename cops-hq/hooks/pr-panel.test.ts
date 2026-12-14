@@ -69,7 +69,7 @@ const start = ($: Engine) => $.session.start({ cwd: '/repo', surface: null, isIn
 
 const mount = ($: Engine, surface: 'terminal' | 'desktop') =>
   $.ui.mount({
-    plugin: 'cops', surface, component: 'Pane', requestId: 'cops-hq',
+    plugin: 'cops-hq', surface, component: 'Pane', requestId: 'cops-hq',
     props: { title: 'COPS HQ', isFocused: true, bodyColumns: 100, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
   })
 
@@ -491,7 +491,7 @@ describe('skill history', () => {
 
   test('toasts, once, a skill run it could not record', async ($, on) => {
     world(on, { pr: failed('no pull requests found for branch "feat"') })
-    on('state.set', { plugin: 'cops', key: 'skills' }, () => ({ deny: 'store down' }))
+    on('state.set', { plugin: 'cops-hq', key: 'skills' }, () => ({ deny: 'store down' }))
     const toasts: string[] = []
     on('ui.toast', ($, e) => {
       toasts.push(e.text)
@@ -508,7 +508,7 @@ describe('skill history', () => {
 
   test('runs a cops agent call it could not add a row for, and toasts once', async ($, on) => {
     world(on, { pr: failed('no pull requests found for branch "feat"') })
-    on('state.set', { plugin: 'cops', key: 'agents' }, () => ({ deny: 'store down' }))
+    on('state.set', { plugin: 'cops-hq', key: 'agents' }, () => ({ deny: 'store down' }))
     const toasts: string[] = []
     on('ui.toast', ($, e) => {
       toasts.push(e.text)

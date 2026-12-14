@@ -82,14 +82,29 @@ validate_convention_copies() {
   done
 }
 
+# Keep cops-hq's copies of the cops hook files it shares byte-identical to cops's own: the
+# plugins install apart, so cops-hq can't import across to cops.
+validate_cops_hq_copies() {
+  local name
+  for name in memory-context.sh memory-git.ts status-line.ts; do
+    if [ ! -e "$ROOT/cops-hq/hooks/$name" ]; then
+      fail "$ROOT/cops-hq/hooks/$name" "missing copy of cops/hooks/$name"
+    elif ! cmp -s "$ROOT/cops/hooks/$name" "$ROOT/cops-hq/hooks/$name"; then
+      fail "$ROOT/cops-hq/hooks/$name" "must be byte-identical to cops/hooks/$name; run bash scripts/sync-conventions.sh"
+    fi
+  done
+  [ ! -e "$ROOT/cops/hooks/cops.tsx" ] && ! grep -q '"modules"' "$ROOT/cops/hooks/hooks.json" ||
+    fail "$ROOT/cops/hooks/hooks.json" "cops must not ship a hooks module; it lives in cops-hq (#172)"
+}
+
 # Keep the HQ pane's handoff checklist in step with the orchestration convention:
 # each cops skill's `Call points:` and `Required handoffs:` entries must be the
-# labels of its EXPECTED_HANDOFFS in cops/hooks/orchestration.ts.
+# labels of its EXPECTED_HANDOFFS in cops-hq/hooks/orchestration.ts.
 #   `cops:pr-start` (`scout-repo` + `brief-task`, `sweep-diff`) → scout-repo + brief-task, sweep-diff
 #   `cops:pr-start` (fix loop)                                  → fix loop
 validate_orchestration_handoffs() {
   local convention="$ROOT/cops/CONVENTIONS-orchestration.md"
-  local hooks="$ROOT/cops/hooks/orchestration.ts" expected actual skill
+  local hooks="$ROOT/cops-hq/hooks/orchestration.ts" expected actual skill
   expected="$(perl -ne '
     next unless /^(Call points|Required handoffs): /;
     while (/`(cops:[\w-]+)` \(([^)]*)\)/g) {
@@ -122,7 +137,7 @@ validate_orchestration_handoffs() {
 # Keep the HQ pane's autopilot strip in step with autopilot.md → "The chain": AUTOPILOT_STAGES must
 # list its numbered `cops:` skills in order, and stage args must carry the `cops:stage:<name>` marker.
 validate_autopilot_chain() {
-  local doc="$ROOT/cops/skills/pr-start/autopilot.md" hooks="$ROOT/cops/hooks/autopilot-chain.ts" expected actual
+  local doc="$ROOT/cops/skills/pr-start/autopilot.md" hooks="$ROOT/cops-hq/hooks/autopilot-chain.ts" expected actual
   expected="$(perl -ne '
     $in = 1 if /^## The chain/;
     next unless $in;
@@ -1064,6 +1079,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
 validate_json
 validate_shell
 validate_convention_copies
+validate_cops_hq_copies
 validate_orchestration_handoffs
 validate_autopilot_chain
 validate_memory_context_models
@@ -1092,4 +1108,4 @@ if [ "${#errors[@]}" -ne 0 ]; then
   exit 1
 fi
 
-echo "Validation passed: JSON, shell syntax, convention copies, orchestration handoffs, session-start model tiers and writing style, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."
+echo "Validation passed: JSON, shell syntax, convention copies, cops-hq hook copies, orchestration handoffs, session-start model tiers and writing style, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."
