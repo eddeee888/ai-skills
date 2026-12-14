@@ -40,7 +40,7 @@ Return one line per finding: fixed (sha, one-line summary) | skipped
 Also return the `applied:` line for the rules above.
 ```
 
-The user's Step 3 choice is the approval (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). A question → ask the user, then spawn again with `Resuming:` filled in. No subagent capability → run the same steps here and mark `fix loop` as `inline (no subagent capability)`.
+The user's Step 3 choice is the approval (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). A question → ask the user, then spawn again with `Resuming:` filled in. No subagent capability, or work small enough to run inline (`CONVENTIONS-orchestration.md` → "Hand long loops to a subagent") → run the same steps here and mark `fix loop` as that section says (`inline (small)` for the small case).
 
 ## Sweep and push
 
