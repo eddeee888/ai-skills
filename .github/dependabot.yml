@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The auto-merge workflow approves patch and minor bumps itself, so wait a week after a
+    # release before proposing it, giving time for a compromised version to be pulled.
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
