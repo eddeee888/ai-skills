@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -81,6 +81,8 @@ for (const task of tasks) {
     console.log(`${task.id}: already in ${taskDir}, skipped`)
     continue
   }
+  // A task stopped mid-run has no meta.json; start it again from a clean folder.
+  rmSync(taskDir, { recursive: true, force: true })
   mkdirSync(taskDir, { recursive: true })
 
   // A checkout whose main is the task's base commit, pushing to a local bare origin.

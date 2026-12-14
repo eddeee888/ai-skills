@@ -51,6 +51,6 @@ node evals/cops/run.ts --model haiku --memory ~/agent-memory/memory --tasks pr-1
 node evals/cops/score.ts evals/cops/runs/<run folder>
 ```
 
-`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips tasks that already have a `meta.json`, so a stopped run can pick up where it left off.
+`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips tasks that already have a `meta.json` and starts the rest from a clean folder, so a stopped run can pick up where it left off.
 
 Run folders under `runs/` hold full transcripts and clones and stay out of git. Commit the `results/` files.
