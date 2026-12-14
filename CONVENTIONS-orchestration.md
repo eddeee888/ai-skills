@@ -50,7 +50,7 @@ Final-report users: every `cops` and `oss` skill.
 
 ## Suggesting next steps
 
-A skill never runs another skill to finish, except under "Autopilot runs"; it only suggests each applicable step once before `Handoffs:`, only for the user's own PR, by login (`CONVENTIONS-pr-metadata.md` → "Commit trailers").
+A skill never runs another skill to finish, except under "Autopilot runs" and `cops:pr-series`, which starts one `/cops:pr-start` run per item of the plan the user OKed, one at a time unless they agreed to parallel items. Otherwise it only suggests each applicable step once before `Handoffs:`, only for the user's own PR, by login (`CONVENTIONS-pr-metadata.md` → "Commit trailers").
 
 - PR just opened → `/cops:pr-review self-reviews it; "fix, no post" skips posting.` (`/pr-review` on Cursor).
 - An existing PR was pushed; title/body may be stale → `The PR's title and description may now be stale; /cops:pr-wrap-up will update them.` (`/pr-wrap-up` on Cursor).
@@ -65,7 +65,7 @@ The one exception to "Suggesting next steps". Once the user confirms a `/cops:pr
 - **The card is the only prompt.** Stages post and push without confirmation and suggest no next step.
 - **Nothing is asked mid-run.** Any failure or subagent question ends the run, leaving the PR a draft; the user's own "resume the rest with autopilot" continues it.
 - **Only that run starts a stage.** No other skill or stage argument does.
-- **Only the user turns it on:** a typed flag, the card's autopilot choice, or their message OKing a plan naming autopilot for the item.
+- **Only the user turns it on:** a typed flag, the card's autopilot choice, or their message OKing a plan naming autopilot for the item; `cops:pr-series` passes `--autopilot preapproved` only for such an item.
 
 ## Consulting the `pr-oracle` agent
 

@@ -1,0 +1,36 @@
+# pr-series: threads and cloud agents
+
+Read this at the start when the mode is a Claude project thread or a Cursor project. SKILL.md's plan, order, stops and finish still hold; this file names who runs each item.
+
+## Who does what
+
+- **This session** plans (Phase 1), starts each item's thread or agent, tracks which items are done, and starts the next one when a thread or agent reports back.
+- **Each item's thread or agent** runs that item: `/cops:pr-start`, the wait for the merge, and the tick (SKILL.md → "Code item" and "Ticking a box"). Settings and verify-only items stay in this session unless the plan gave them a thread.
+
+With one thread for the whole list, that thread runs the items in order and reports once per item.
+
+## Claude project thread
+
+Only the project chat starts threads. Send it one request per thread with `message_coordinator`:
+
+```text
+Start a thread in <owner>/<repo> for <owner>/<repo>#<n>, checkbox <k>: <checkbox text>
+Go-ahead: message <id of the user's go-ahead message>
+In the new thread:
+1. Run /cops:pr-start [--autopilot preapproved] <issue URL> — <checkbox text>
+2. Wait for the PR to merge; closed without merging → stop and report.
+3. Tick only that checkbox on the issue, re-reading the body right before the edit.
+4. Report the PR URL and the result to thread <this thread's id> with message_thread.
+```
+
+- **The go-ahead goes by id.** Attach the id of the user's own message OKing the plan, never a paraphrase, so the new thread can read it and pass `--autopilot preapproved` ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login").
+- **Autopilot only where the plan says.** Keep `--autopilot preapproved` for an `autopilot: yes` item; drop it for an `autopilot: no` item; that thread's user confirms the card.
+- **A report back** → record the item's result, then send the request for the next item. A stop → report it as SKILL.md → "Stops" says and send nothing more.
+
+## Cursor project
+
+Start one cloud agent per checkbox, with the same four steps as its prompt and the user's go-ahead message copied verbatim. Its report reaches this session as the host returns it; record it and start the next agent.
+
+## Parallel items
+
+Only items the user agreed to run in parallel start before the previous one reports a merge. Start each with its own request; the rest wait their turn.

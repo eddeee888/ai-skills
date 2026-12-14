@@ -30,6 +30,7 @@ AI skills kit — a plugin marketplace for Claude Code and Cursor.
 - [`pr-wrap-up`](cops/skills/pr-wrap-up/SKILL.md) — rebases an open PR and updates its title, description, and changeset.
 - [`pr-note`](cops/skills/pr-note/SKILL.md) — leaves inline notes explaining choices on your own PR.
 - [`pr-address`](cops/skills/pr-address/SKILL.md) — addresses unresolved review threads on your PR.
+- [`pr-series`](cops/skills/pr-series/SKILL.md) — works through an issue checklist, one PR per checkbox, ticking each box once its PR merges.
 - [`cops-doctor`](cops/skills/cops-doctor/SKILL.md) — reports whether COPS is set up: whose memory loads, how full it is, and the agents; `--verbose` adds the memory folder, changes, models and writing style. Read-only.
 
 #### Agents
