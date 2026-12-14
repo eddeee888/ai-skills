@@ -595,6 +595,13 @@ validate_autopilot() {
   require_markers "$offer" "autopilot consent line" \
     "Autopilot authorises: push, open PR, post review, push fixes, edit title and body, post notes, assign <login>" \
     "Confirm on autopilot" "The card is the only prompt."
+  require_markers "$offer" "autopilot offered on question cards and autopilot: no items" \
+    '`<recommended answer> on autopilot`' "only means the item isn't preapproved" \
+    "A typed answer that names autopilot"
+  require_markers "cops/skills/pr-series/SKILL.md" "autopilot: no still offers autopilot" \
+    "\`autopilot: no\` means not preapproved: that card still offers \`Confirm on autopilot\`"
+  require_markers "cops/skills/pr-series/threads.md" "autopilot: no still offers autopilot" \
+    "which still offers \`Confirm on autopilot\`"
   require_markers "$auto" "autopilot.md links the card" 'The card is the only prompt ([autopilot-offer.md](autopilot-offer.md)'
 
   require_markers "$auto" "autopilot PR marking" "-f 'labels[]=autopilot'" \

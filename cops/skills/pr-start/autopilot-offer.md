@@ -39,5 +39,9 @@ A note informs the choice and blocks nothing. Once offered:
   ```
 
 - **Without the flag**, the confirm screen offers two choices, `Confirm` and `Confirm on autopilot`; the second one's description is that same line. Without a question tool, print the line under the card as the offer.
+- **A card that asks a question or shows options** keeps the offer. The choices are each answer, then `<recommended answer> on autopilot` with that same line as its description, then `Edit` if it still fits the question tool's option limit; the user can always edit in words.
+- **A plan's `autopilot: no`** only means the item isn't preapproved (`cops:pr-series`). The card offers autopilot as it would anywhere else.
+
+A typed answer that names autopilot, such as `A, autopilot`, counts as picking it.
 
 The card is the only prompt. After an edit, show the card again with its notes updated.

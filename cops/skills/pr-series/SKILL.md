@@ -48,7 +48,7 @@ Order: <run order; each item waits for what's on its left, stacked branches run 
 Go ahead, or edit any line.
 ```
 
-The go-ahead must be the user's own message. It lets an item run as `/cops:pr-start --autopilot preapproved <task>` only when the plan's `autopilot:` sub-bullet says `yes` for it; every other code item runs as plain `/cops:pr-start <task>`, whose card the user confirms. An edit → show the plan again.
+The go-ahead must be the user's own message. It lets an item run as `/cops:pr-start --autopilot preapproved <task>` only when the plan's `autopilot:` sub-bullet says `yes` for it; every other code item runs as plain `/cops:pr-start <task>`, whose card the user confirms. `autopilot: no` means not preapproved: that card still offers `Confirm on autopilot` ([pr-start/autopilot-offer.md](../pr-start/autopilot-offer.md) → "At the card"). An edit → show the plan again.
 
 ## Phase 2: Work through the items
 
