@@ -13,7 +13,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate repository instructions
         run: bash scripts/validate.sh
       - name: Check the memory-flow version stamp
@@ -27,13 +27,13 @@ jobs:
     name: Hook tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The hooks import `claude-code` and `claude-code/testing`, which only Claude Code provides, so
       # `claude plugin test` is the runner. It needs no login, API key or bun. Claude Code is a
       # devDependency pinned in package.json. pnpm/setup takes pnpm from the `packageManager` field
       # and Node from .nvmrc, then installs the dependencies from the lockfile.
       - name: Set up Node, pnpm and the dependencies
-        uses: pnpm/setup@v3
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: .nvmrc
           require-lockfile: true
