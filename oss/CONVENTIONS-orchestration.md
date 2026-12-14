@@ -65,6 +65,7 @@ The one exception to "Suggesting next steps". Once the user confirms a `/cops:pr
 - **The card is the only prompt.** Stages post and push without confirmation and suggest no next step.
 - **Nothing is asked mid-run.** Any failure or subagent question ends the run, leaving the PR a draft; the user's own "resume the rest with autopilot" continues it.
 - **Only that run starts a stage.** No other skill or stage argument does.
+- **Only the user turns it on:** a typed flag, or their message OKing a plan naming autopilot for the item.
 
 ## Consulting the `pr-oracle` agent
 

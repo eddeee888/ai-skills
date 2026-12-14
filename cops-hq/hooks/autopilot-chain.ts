@@ -47,9 +47,23 @@ export type Chain = {
 //   new session: `--autopilot resume`, then address → `… → review ✓ → address ⠋ …`, no `⚑ skipped review`
 // A `--autopilot resume` picks up a stopped chain rather than starting one.
 const isResume = ({ run }: { run: SkillRun }): boolean => /^\s*--autopilot\s+resume\b/.test(run.args || '')
-// Only the person's own `/cops:pr-start --autopilot` starts a chain: pr-start ignores an `--autopilot` the model passes.
-const isAutopilotStart = (one: SkillRun): boolean =>
-  one.by === 'you' && isSameSkill({ a: one.skill, b: 'cops:pr-start' }) && /^\s*--autopilot\b/.test(one.args || '') && !isResume({ run: one })
+// A pr-start run starts a chain when the person typed `--autopilot`, or when its args carry `--autopilot preapproved`,
+// which the model passes only after the person's own go-ahead:
+//   by you,   `--autopilot fix the thing`              → true
+//   by model, `--autopilot fix the thing`              → false
+//   by model, `--autopilot preapproved fix the thing`  → true
+//   by other, `--autopilot preapproved fix the thing`  → false
+//   by you,   `--autopilot resume <URL>`               → false
+const isAutopilotStart = (one: SkillRun): boolean => {
+  const args = one.args || ''
+  if (!isSameSkill({ a: one.skill, b: 'cops:pr-start' }) || !/^\s*--autopilot\b/.test(args) || isResume({ run: one })) {
+    return false
+  }
+  if (/^\s*--autopilot\s+preapproved\b/.test(args)) {
+    return one.by === 'you' || one.by === 'model'
+  }
+  return one.by === 'you'
+}
 
 export const describeChain = ({ runs, calls = [], view, turnEndedAt, now }: {
   runs: SkillRun[]
