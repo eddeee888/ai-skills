@@ -29,7 +29,7 @@ In the new thread:
 
 ## Cursor project
 
-Start one cloud agent per item, with the same four steps as its prompt and the user's go-ahead message copied verbatim. Its report reaches this session as the host returns it; record it and start the next agent.
+Start the cloud agents the plan's `Threads:` line names, with the same steps as its prompt and the user's go-ahead message copied verbatim. Its report reaches this session as the host returns it; record it and start the next agent.
 
 ## Parallel items
 

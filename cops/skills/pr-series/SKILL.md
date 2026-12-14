@@ -1,6 +1,6 @@
 ---
 name: pr-series
-description: 'Work through a ticket’s task list (GitHub checklist, Jira subtasks, plain list), one PR per item: plan, wait for the go-ahead, run `/cops:pr-start` for each, wait for each merge and mark it done. One thread or cloud agent per item in a Claude or Cursor project, else this session. Use for “work through issue #12’s checklist”.'
+description: 'Work through a ticket’s task list (GitHub checklist, Jira subtasks, plain list), one PR per item: plan, wait for the go-ahead, run `/cops:pr-start` for each, wait for each merge and mark it done. In a Claude or Cursor project, code items run in threads or cloud agents per the plan; else this session. Use for “work through issue #12’s checklist”.'
 ---
 
 # Work through a ticket's task list
@@ -11,8 +11,8 @@ The ticket is a GitHub issue, a Jira ticket, or any task source the user names, 
 
 Decide the mode once, at the start, from the session; it is never a stop.
 
-- **Claude project thread** → the session has the `message_coordinator` and `message_thread` tools. Only the project chat starts threads, and it doesn't load cops skills, so this thread plans and tracks, and asks the project chat to start one thread per item. Read [threads.md](threads.md) now.
-- **Cursor project** → `/cursor/stores/self` exists. Start one cloud agent per item with the same instructions. Read [threads.md](threads.md) now.
+- **Claude project thread** → the session has the `message_coordinator` and `message_thread` tools. Only the project chat starts threads, and it doesn't load cops skills, so this thread plans and tracks, and asks the project chat to start the threads the plan's `Threads:` line names. Read [threads.md](threads.md) now.
+- **Cursor project** → `/cursor/stores/self` exists. Start the cloud agents the plan's `Threads:` line names, with the same instructions. Read [threads.md](threads.md) now.
 - **Anywhere else** → this session runs every item, one after another.
 
 ## Phase 1: Plan
