@@ -105,6 +105,8 @@ gh api repos/<owner>/<repo>/issues/<n> --jq .body
 gh api -X PATCH repos/<owner>/<repo>/issues/<n> -F body=@<file>
 ```
 
+After the PATCH, read the body again. If this box isn't ticked, or a box that was ticked in the earlier read is now unticked, redo the edit from the new read.
+
 Write the body to a file as `CONVENTIONS-github.md` → "Passing drafted text to `gh`" requires. The checkbox text changed or is gone → stop and ask; don't tick another box.
 
 ## Stops
