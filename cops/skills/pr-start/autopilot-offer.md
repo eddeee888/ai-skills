@@ -40,4 +40,6 @@ A note informs the choice and blocks nothing. Once offered:
 
 - **Without the flag**, the confirm screen offers two choices, `Confirm` and `Confirm on autopilot`; the second one's description is that same line. Without a question tool, print the line under the card as the offer.
 
+With the flag, every confirming choice runs on autopilot, whether `Confirm` or a card's own answers, such as one per option. An answer that turns it down, such as `A, no autopilot`, confirms the normal run instead.
+
 The card is the only prompt. After an edit, show the card again with its notes updated.

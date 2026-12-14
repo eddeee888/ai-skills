@@ -595,6 +595,13 @@ validate_autopilot() {
   require_markers "$offer" "autopilot consent line" \
     "Autopilot authorises: push, open PR, post review, push fixes, edit title and body, post notes, assign <login>" \
     "Confirm on autopilot" "The card is the only prompt."
+  require_markers "$offer" "flag run confirms any answer on autopilot" \
+    "every confirming choice runs on autopilot" "confirms the normal run instead"
+  require_markers "cops/skills/pr-series/SKILL.md" "series runs every code item on autopilot" \
+    "Every code item runs on autopilot" "Autopilot: <every code item | off — <why>>"
+  forbid_markers "cops/skills/pr-series/SKILL.md" "series runs every code item on autopilot" "autopilot: yes | no"
+  require_markers "cops/skills/pr-series/threads.md" "series runs every code item on autopilot" \
+    "while the plan's \`Autopilot:\` line reads \`every code item\`"
   require_markers "$auto" "autopilot.md links the card" 'The card is the only prompt ([autopilot-offer.md](autopilot-offer.md)'
 
   require_markers "$auto" "autopilot PR marking" "-f 'labels[]=autopilot'" \
