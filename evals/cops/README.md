@@ -42,10 +42,10 @@ Needs Node 24 and a signed-in `claude`. Run these from the repo root; relative p
 pnpm eval:cops --dry-run
 
 # Baseline on one tier; --budget caps each task in USD (default 5)
-pnpm eval:cops --model opus --memory ~/agent-memory/memory --budget 5
+pnpm eval:cops --model opus --memory ~/agent-memory/memory --username eddeee888 --budget 5
 
 # A few tasks only
-pnpm eval:cops --model haiku --memory ~/agent-memory/memory --tasks pr-157,pr-86
+pnpm eval:cops --model haiku --memory ~/agent-memory/memory --username eddeee888 --tasks pr-157,pr-86
 
 # Score a run folder: writes results/<run folder>.json and .md
 pnpm eval:cops:score evals/cops/runs/<run folder>
@@ -59,6 +59,6 @@ pnpm eval:cops:compare evals/cops/results/<baseline>.json evals/cops/results/<ne
 
 It warns when the two runs used different models, memory commits or task sets, since then the plugin isn't the only difference.
 
-`--username` sets `COPS_USERNAME` for the run (default `cops-eval`). A rerun into the same `--out` folder skips confirmed tasks, confirms again tasks that stopped at the card or whose last call ended in an API error (a usage limit, for one), and starts the rest from a clean folder, so a stopped run can pick up where it left off.
+`--username` sets `COPS_USERNAME` for the run and defaults to your own `COPS_USERNAME`. The runner stops when the memory folder has no `users/<username>/`, since the oracle would then load none of that user's rules. A rerun into the same `--out` folder skips confirmed tasks, confirms again tasks that stopped at the card or whose last call ended in an API error (a usage limit, for one), and starts the rest from a clean folder, so a stopped run can pick up where it left off.
 
 Run folders under `runs/` hold full transcripts and clones and stay out of git. Commit the `results/` files.

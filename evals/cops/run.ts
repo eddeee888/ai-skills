@@ -20,7 +20,7 @@ const { values } = parseArgs({
   options: {
     model: { type: 'string' },
     memory: { type: 'string' },
-    username: { type: 'string', default: 'cops-eval' },
+    username: { type: 'string', default: process.env.COPS_USERNAME },
     budget: { type: 'string', default: '5' },
     tasks: { type: 'string' },
     out: { type: 'string' },
@@ -28,8 +28,8 @@ const { values } = parseArgs({
   },
 })
 const dryRun = values['dry-run']
-if (!dryRun && (!values.model || !values.memory)) {
-  console.error('Usage: pnpm eval:cops --model <opus|sonnet|haiku|id> --memory <COPS memory folder> [--budget 5] [--tasks pr-157,pr-86] [--out <dir>] [--dry-run]')
+if (!dryRun && (!values.model || !values.memory || !values.username)) {
+  console.error('Usage: pnpm eval:cops --model <opus|sonnet|haiku|id> --memory <COPS memory folder> --username <COPS username, default $COPS_USERNAME> [--budget 5] [--tasks pr-157,pr-86] [--out <dir>] [--dry-run]')
   process.exit(2)
 }
 
@@ -65,6 +65,11 @@ const memoryCopy = ((): { path: string; head: string } => {
     return { path: '', head: 'none (dry run)' }
   }
   const memoryPath = resolve(values.memory)
+  // The oracle reads personal rules from users/<username>/, so a username with no folder there runs without them.
+  if (!existsSync(join(memoryPath, 'users', values.username || ''))) {
+    console.error(`No users/${values.username}/ in ${memoryPath}: the run would load none of that user's rules.`)
+    process.exit(2)
+  }
   const memoryRepo = git({ cwd: memoryPath, args: ['rev-parse', '--show-toplevel'] })
   const copy = join(runDir, 'memory-repo')
   if (!existsSync(copy)) {
