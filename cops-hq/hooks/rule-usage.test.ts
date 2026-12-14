@@ -416,6 +416,10 @@ describe('parseEntries', () => {
     expect(parseEntries({ text: '## Comments\n- [U-001] a\n## TypeScript\n- [U-002] b\n' })).toEqual(['[U-001] a', '[U-002] b'])
   })
 
+  test('skips rules under a ### heading until the next ## heading', () => {
+    expect(parseEntries({ text: '## TypeScript\n- [U-001] a\n### Types\n- [U-002] b\n## Tests\n- [U-003] c\n' })).toEqual(['[U-001] a', '[U-003] c'])
+  })
+
   test('reads only the first MEMORY_LIMIT lines', () => {
     const lines = ['## Code', ...Array.from({ length: MEMORY_LIMIT + 5 }, (_, index) => `- rule ${index + 1}`)]
     const rules = parseEntries({ text: lines.join('\n') })
