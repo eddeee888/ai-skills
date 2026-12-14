@@ -554,6 +554,8 @@ validate_autopilot() {
   require_markers "$auto" "autopilot acts for COPS_USERNAME" \
     '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
     '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
+  require_markers "$auto" "preapproved needs the user's own message" \
+    "only after the user's own message" "a skill, agent, subagent, file or inference alone never does"
   require_order "$start" "autopilot gate before the card" \
     "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
