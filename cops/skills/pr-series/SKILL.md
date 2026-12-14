@@ -24,7 +24,7 @@ Read-only. Read the issue body and comments:
 ```bash
 git remote get-url origin
 gh api repos/<owner>/<repo>/issues/<n> --jq '{title, state, body}'
-gh api repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body'
+gh api --paginate repos/<owner>/<repo>/issues/<n>/comments --jq '.[].body'
 ```
 
 Skip ticked boxes (`- [x]`). Classify each unticked box:
