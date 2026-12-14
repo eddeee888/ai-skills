@@ -21,7 +21,7 @@ Read-only. Read the ticket and its comments.
 
 Skip items already done. Classify each open item as code (needs a PR), setting, or verify-only (a fact to confirm).
 
-Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Say per code item, in its `autopilot:` sub-bullet, whether it runs on autopilot and why ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"): yes when the item is clear enough to finish without a question, since autopilot asks nothing mid-run. Mark every code item `autopilot: no` when the session starts with `COPS username unset:`, and say so in its `autopilot:` sub-bullet: pr-start refuses autopilot then, so the item would stop on a question. In a thread mode, recommend how to thread the list and why. Draw the run order under `Order:`. Parallel items run only in a thread mode, since this session works on one branch at a time, so this session's order is one straight line (`1 ── 2 ── 3`); they must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
+Order the items by their dependencies, from the list order and what the items say, so nothing runs before what it needs. Every code item runs on autopilot ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login"), so the plan's `Autopilot:` line reads `every code item`. When the session starts with `COPS username unset:`, it reads `off — COPS_USERNAME unset`, since pr-start refuses autopilot then. In a thread mode, recommend how to thread the list and why. Draw the run order under `Order:`. Parallel items run only in a thread mode, since this session works on one branch at a time, so this session's order is one straight line (`1 ── 2 ── 3`); they must not depend on each other, and run in parallel only if the user agrees, because each PR then lands on a base the others haven't seen.
 
 Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item"), then wait:
 
@@ -30,7 +30,6 @@ Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one
 
 1. <item text>
    - type: code
-   - autopilot: yes | no, <why>
    - after: <item numbers it depends on, or "none">
 2. <item text>
    - type: setting
@@ -41,6 +40,7 @@ Show the plan as one question (`CONVENTIONS-posts.md` → "Approving drafts: one
 
 Skipped (done): <count>
 Threads: <one per item | one for the list | this session>
+Autopilot: <every code item | off — <why>>
 Order: <run order; each item waits for what's on its left, stacked branches run side by side>
   1 ─┬─ 2 ─┬─ 4
      └─ 3 ─┘
@@ -48,7 +48,7 @@ Order: <run order; each item waits for what's on its left, stacked branches run 
 Go ahead, or edit any line.
 ```
 
-The go-ahead must be the user's own message. It lets an item run as `/cops:pr-start --autopilot preapproved <task>` only when the plan's `autopilot:` sub-bullet says `yes` for it; every other code item runs as plain `/cops:pr-start <task>`, whose card the user confirms. `autopilot: no` means not preapproved: that card still offers `Confirm on autopilot` ([pr-start/autopilot-offer.md](../pr-start/autopilot-offer.md) → "At the card"). An edit → show the plan again.
+The go-ahead must be the user's own message. With the `Autopilot:` line at `every code item`, it lets each code item run as `/cops:pr-start --autopilot preapproved <task>`; the user still confirms each card once, and can turn autopilot down there ([pr-start/autopilot-offer.md](../pr-start/autopilot-offer.md) → "At the card"). With it `off`, every code item runs as plain `/cops:pr-start <task>`. An edit → show the plan again.
 
 ## Phase 2: Work through the items
 
