@@ -429,7 +429,7 @@ validate_budgets() {
   done
   for plugin in cops oss; do
     while IFS= read -r -d '' path; do
-      [ "${path##*/}" = SKILL.md ] || [ "${path#"$ROOT"/}" = cops/skills/pr-start/autopilot.md ] ||
+      [ "${path##*/}" = SKILL.md ] ||
         check_budget "${path#"$ROOT"/}" 1200 "lazy instruction"
     done < <(find "$ROOT/$plugin/skills" -type f -name '*.md' -print0)
     if [ -d "$ROOT/$plugin/references" ]; then
@@ -439,11 +439,9 @@ validate_budgets() {
     fi
   done
 
-  if [ -f "$ROOT/cops/skills/pr-start/autopilot.md" ]; then
-    check_budget "cops/skills/pr-start/autopilot.md" 1355 "lazy instruction"
-  else
-    fail "cops/skills/pr-start/autopilot.md" "missing autopilot instruction file"
-  fi
+  for path in cops/skills/pr-start/autopilot.md cops/skills/pr-start/autopilot-offer.md; do
+    [ -f "$ROOT/$path" ] || fail "$path" "missing autopilot instruction file"
+  done
 
   review_files=(
     "cops/skills/pr-review/SKILL.md:410"
@@ -547,49 +545,58 @@ validate_card_emoji() {
 # Guard the pr-start autopilot run: its gate, consent line, chain order and stops, and the
 # exception each stage skill writes beside the rule that autopilot replaces.
 validate_autopilot() {
-  local start="cops/skills/pr-start/SKILL.md" auto="cops/skills/pr-start/autopilot.md" path
-  [ -f "$ROOT/$auto" ] || return
+  local start="cops/skills/pr-start/SKILL.md" auto="cops/skills/pr-start/autopilot.md" offer="cops/skills/pr-start/autopilot-offer.md" path
+  [ -f "$ROOT/$auto" ] && [ -f "$ROOT/$offer" ] || return
 
   require_markers "$start" "autopilot flag" 'A leading `--autopilot` is a flag'
   require_markers "$auto" "autopilot acts for COPS_USERNAME" \
-    '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`' \
+    '`--autopilot` leads the command argument, takes no argument' '`COPS username: <login>`'
+  require_markers "$offer" "autopilot refused without COPS_USERNAME" \
     '`🤖 Autopilot: not offered — COPS_USERNAME unset`'
   require_markers "$auto" "preapproved needs the user's own message" \
     "only after the user's own message" "a skill, agent, subagent, file or inference alone never does"
   require_order "$start" "autopilot gate before the card" \
-    "## 1. Gate" 'read [autopilot.md](autopilot.md) now' "## 2. Profile and brief"
+    "## 1. Gate" 'read [autopilot.md](autopilot.md) and [autopilot-offer.md](autopilot-offer.md) now' "## 2. Profile and brief"
   require_order "$start" "autopilot offer and consent on the card" \
     "## 3. Task card" "Read [size.md](size.md) now" \
-    'read [autopilot.md](autopilot.md) before showing the card' "## 4. Fix loop"
+    'read [autopilot-offer.md](autopilot-offer.md) before showing the card' \
+    'Picked `Confirm on autopilot` → read [autopilot.md](autopilot.md) before Step 4' "## 4. Fix loop"
   forbid_markers "$start" "size is advisory" "It gates only autopilot." "refuses autopilot"
   require_markers "$start" "autopilot line filled on every card" \
-    'read [autopilot.md](autopilot.md) before showing the card, flag or not'
+    'read [autopilot-offer.md](autopilot-offer.md) before showing the card, flag or not'
+  forbid_markers "$start" "autopilot.md is not read at every card" \
+    'read [autopilot.md](autopilot.md) before showing the card'
   forbid_markers "$start" "autopilot line filled on every card" \
     "Size Small or Medium, or the flag was typed"
-  require_markers "$auto" "autopilot read before every card" "before showing any card"
-  require_markers "$auto" "failed gate shows not offered" "Autopilot: not offered — <failed gate>\`"
-  require_markers "$auto" "card edit keeps the Autopilot line" \
+  require_markers "$offer" "autopilot offer read before every card" "before showing any card, flag or not"
+  require_markers "$auto" "autopilot.md read only with the flag or after Confirm on autopilot" \
+    "or at Step 3 once the user picks \`Confirm on autopilot\`, never otherwise"
+  forbid_markers "$auto" "autopilot.md read only with the flag or after Confirm on autopilot" "before showing any card"
+  require_markers "$offer" "failed gate shows not offered" "Autopilot: not offered — <failed gate>\`"
+  require_markers "$offer" "card edit keeps the Autopilot line" \
     "After an edit, show the card again with its notes updated."
-  forbid_markers "$auto" "card edit keeps the Autopilot line" "show the card again without it"
+  forbid_markers "$offer" "card edit keeps the Autopilot line" "show the card again without it"
   require_order "$start" "autopilot chain at wrap-up" \
     "## 7. Wrap up" "run autopilot.md's chain, finish and stops" "## Stop instead of proceeding"
 
-  require_markers "$auto" "autopilot gate" \
-    ".permissions.push" '`permissions.push` is `true`' 'The `autopilot` label is optional and never a gate' \
-    "never create the label"
+  require_markers "$offer" "autopilot gate" \
+    ".permissions.push" '`permissions.push` is `true`' 'The `autopilot` label is optional and never a gate'
+  require_markers "$auto" "autopilot label only if present" "never create the label"
   # Autopilot is offered on every card past the gate check; Size, high-risk scope and an
   # observable-behavior Done when only add an advisory note.
-  require_order "$auto" "autopilot always offered, with advisory notes" \
+  require_order "$offer" "autopilot always offered, with advisory notes" \
     "## At the card" "the user's call" "the card shows no \`Autopilot:\` line unless a note applies" \
     "under \`🤖 Autopilot: advisory\`" "\`Large\` when the Size is Large" \
     "\`high-risk scope (<area>)\`" "\`Done when is an observable behavior\`" \
-    "blocks nothing" "## Fix loop and sweep"
-  forbid_markers "$auto" "no autopilot refusal at the card" \
+    "blocks nothing"
+  forbid_markers "$offer" "no autopilot refusal at the card" \
     "Refuse autopilot" "Autopilot: refused" "refused — <reason>" "drops autopilot" \
     "Autopilot needs one that is a test or a command"
-  require_markers "$auto" "autopilot consent line" \
+  require_markers "$offer" "autopilot consent line" \
     "Autopilot authorises: push, open PR, post review, push fixes, edit title and body, post notes, assign <login>" \
     "Confirm on autopilot" "The card is the only prompt."
+  require_markers "$auto" "autopilot.md links the card" 'The card is the only prompt ([autopilot-offer.md](autopilot-offer.md)'
+
   require_markers "$auto" "autopilot PR marking" "-f 'labels[]=autopilot'" \
     "Opened on autopilot by [Code Ops](https://github.com/eddeee888/ai-skills/tree/main/cops) plugin;" "- [ ] Approved by [<login>](https://github.com/<login>)"
   forbid_markers "$auto" "autopilot leaves the PR a draft" "assign <login>, mark ready" "draft: false"
@@ -780,7 +787,7 @@ validate_behavioral_contracts() {
     'blast radius: <what>' 'Size: <card size> → <new size>'
   require_order "cops/skills/pr-start/SKILL.md" "task card Autopilot line" \
     "Size: <Small|Medium|Large>" \
-    "Autopilot: <not offered — <failed gate> | advisory>" "- <advisory note, per autopilot.md>" \
+    "Autopilot: <not offered — <failed gate> | advisory>" "- <advisory note, per autopilot-offer.md>" \
     "Confirm, or edit any line."
   validate_card_emoji
   require_order "cops/skills/pr-start/SKILL.md" "ordered autopilot checklist before the card" \
@@ -950,7 +957,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   forbid_markers "cops/skills/pr-address/SKILL.md" "pr-wrap-up owns stale evidence" "evidence stale"
   require_markers "cops/skills/pr-start/autopilot.md" "autopilot evidence report" \
     '`pending: drop`' '`stale`' '`manual`' '`not-captured`' "evidence never holds the finish step"
-  require_markers "cops/skills/pr-start/autopilot.md" "autopilot username gate" \
+  require_markers "cops/skills/pr-start/autopilot-offer.md" "autopilot username gate" \
     '- **Username:**' 'Only an unset username refuses autopilot' \
     'When the username is set and the gate check passes or is unverified'
 

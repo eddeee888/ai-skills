@@ -6,7 +6,7 @@ Read this at Step 3, while drafting the task card and before showing it.
 
 The card carries `Size: <Small|Medium|Large>` with the reason as a bullet under it, sized by `CONVENTIONS-pr-metadata.md` → "Task size". Write the name in full and give one or two concrete reasons taken from the card, such as `Size: Medium` with `- touches the shared retry helper and two packages` as the bullet under it.
 
-The size is advisory, shown for the user to see. It gates nothing: the steps, the handoff, the model choice and what the run may do are the same at every size, and autopilot is still offered at Large, with an advisory note ([autopilot.md](autopilot.md)).
+The size is advisory, shown for the user to see. It gates nothing: the steps, the handoff, the model choice and what the run may do are the same at every size, and autopilot is still offered at Large, with an advisory note ([autopilot-offer.md](autopilot-offer.md)).
 
 ## Derive it from what the card already holds
 
