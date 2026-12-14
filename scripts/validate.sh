@@ -1026,6 +1026,8 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   done
   require_markers "cops/agents/pr-oracle.md" "loaded files report" \
     '`loaded: <files actually read'
+  require_markers "cops/agents/pr-oracle.md" "denied tool call report" \
+    '`denied: <tool call>' 'report denied tool calls with `denied:`'
   for path in cops/references/pr-oracle/modes/review-pr.md \
     cops/references/pr-oracle/modes/draft-author-notes.md; do
     require_markers "$path" "loaded files report" "loaded:"
