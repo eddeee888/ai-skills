@@ -22,7 +22,7 @@ Approach: <card Approach bullets joined with "; ", or the chosen option's Change
 In scope: <card In scope bullets, joined with "; ">
 Out of scope: <card Out of scope bullets, joined with "; ">
 Done when: <card Done when>
-Findings: <code locations main chat read for the card, as "path:line — what's there", at most 6, or "none">
+Findings: <code locations main chat read for the card, as "path:line — what's there", or "none">
 Bug: <"yes — <reported behavior>" | "no">
 Rules that apply: <the brief's lines, IDs kept, without "caller only:" lines, or "none">
 Tests: <the profile's test command, or "find out">
@@ -52,7 +52,7 @@ Commit once Done when holds, in the repo's commit style:
   Approved-by: <login>
 
 Do not push, open a PR, or edit any PR or issue.
-Return at most 5 lines: committed (sha, one-line summary) | uncommitted,
+Return only these lines: committed (sha, one-line summary) | uncommitted,
 Done when result (test name: fail before → pass after, or the behavior
 observed), other tests run → pass | fail (names) — or the question.
 Add a `blast radius: <what>` line when the committed change stayed inside In

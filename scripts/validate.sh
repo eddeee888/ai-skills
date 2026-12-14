@@ -764,7 +764,7 @@ validate_behavioral_contracts() {
     "## 5. Sweep" 'Nothing is pushed before a clean `sweep-diff`' "git push"
 
   require_order "cops/skills/pr-start/SKILL.md" "task card Size line" \
-    "- <one change per bullet, at most 3>" "Size: <Small|Medium|Large>" "- <reason>" \
+    "- <one change per bullet>" "Size: <Small|Medium|Large>" "- <reason>" \
     "Confirm, or edit any line."
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/size.md \
     oss/skills/issue-analyze/size-bug.md oss/skills/issue-analyze/size-feature.md; do
@@ -1026,6 +1026,8 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   done
   require_markers "cops/agents/pr-oracle.md" "loaded files report" \
     '`loaded: <files actually read'
+  require_markers "cops/agents/pr-oracle.md" "denied tool call report" \
+    '`denied: <tool call>' 'report denied tool calls with `denied:`'
   for path in cops/references/pr-oracle/modes/review-pr.md \
     cops/references/pr-oracle/modes/draft-author-notes.md; do
     require_markers "$path" "loaded files report" "loaded:"
