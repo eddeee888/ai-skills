@@ -47,11 +47,11 @@ The user's Step 3 choice is the approval (`CONVENTIONS-pr-metadata.md` → "Comm
 Call `pr-oracle` in `sweep-diff` mode once over the round (`CONVENTIONS-orchestration.md` → "Round"), from the commit before the loop through `HEAD`, with the `GitHub route:` in effect and `memory-root:` / `cops-username:`, on its tier's model (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent").
 
 - `clean` → `git push`.
-- In-scope flags → one follow-up sidekick handoff with only those flags and the commit SHAs; it commits and does not push. Its commit stays in the round; re-sweep only that commit: `clean` → push; any flag → stop and bring it to the user.
+- In-scope flags → one follow-up sidekick handoff with only those flags and the commit SHAs; it commits and does not push. Its commit stays in the round and is not swept again: every flag `fixed` and tests passing → push; a `skipped` flag or failing test → stop and bring it to the user.
 - A flag outside the findings → bring it to the user; don't widen the PR.
 
 No commits → push nothing.
 
 ## Report
 
-Report each finding as fixed (sha) or skipped (why), the push, the test result, and each sidekick handoff's `applied:` line. Skipped findings stay with the user; never post them. Then suggest per `CONVENTIONS-orchestration.md` → "Suggesting next steps". Handoffs: `review-pr`, `fix loop` (a second for a sweep follow-up), `sweep-diff` (a second for the follow-up), and `learn-feedback` when run.
+Report each finding as fixed (sha) or skipped (why), the push, the test result, and each sidekick handoff's `applied:` line. Skipped findings stay with the user; never post them. Then suggest per `CONVENTIONS-orchestration.md` → "Suggesting next steps". Handoffs: `review-pr`, `fix loop` (a second for a sweep follow-up), `sweep-diff`, and `learn-feedback` when run.
