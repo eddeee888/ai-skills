@@ -24,7 +24,7 @@ In the new thread:
 ```
 
 - **The go-ahead goes by id.** Attach the id of the user's own message OKing the plan, never a paraphrase, so the new thread can read it and pass `--autopilot preapproved` ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login").
-- **Autopilot only where the plan says.** Keep `--autopilot preapproved` for an `autopilot: yes` item; drop it for an `autopilot: no` item; that thread's user confirms the card.
+- **Autopilot as the plan says.** Keep `--autopilot preapproved` while the plan's `Autopilot:` line reads `every code item`; drop it when the line is `off`. Either way, that thread's user confirms the card.
 - **A report back** → record the item's result, then send the request for the next item. A stop → report it as SKILL.md → "Stops" says and send nothing more.
 
 ## Cursor project
