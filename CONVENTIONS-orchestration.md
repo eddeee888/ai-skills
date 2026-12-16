@@ -45,7 +45,7 @@ Final-report users: every `cops` and `oss` skill.
 
 `oss` works alone; when installed, `cops` supplies `pr-oracle`, `pr-sidekick`, and `pr-wrap-up`.
 
-- **How to tell.** Call the named agent each handoff: `cops:pr-oracle`/`cops:pr-sidekick` (Cursor: `pr-oracle`/`pr-sidekick`). A failed call is missing for that handoff only. `/cops:pr-wrap-up` (`/pr-wrap-up` on Cursor) is missing when it fails.
+- **How to tell.** Call the named agent or command each handoff: `cops:pr-oracle`/`cops:pr-sidekick`/`/cops:pr-wrap-up` (Cursor: drop `cops:`). One failing before any work is missing for that handoff only.
 - **Missing → fall back, never stop or ask for installation.** `pr-oracle` → `general-purpose` per `CONVENTIONS-subagent-fallback.md` when the mode's reference files are readable, else perform its specified step inline and mark `inline (cops plugin isn't installed)`; `pr-sidekick` → fallback above; `pr-wrap-up` → say title and description need manual updating, without naming `/cops:pr-wrap-up`.
 - **Defaults without the oracle.** With no profile/`overrides:`, inspect repo `CLAUDE.md` and `CONTRIBUTING.md` before applying a *Default*.
 
