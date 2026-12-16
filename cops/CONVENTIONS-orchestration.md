@@ -31,7 +31,7 @@ Handoffs:
 - `✓`: ran as specified.
 - `✓ (incomplete load: <files>)`: oracle ran but its `loaded:` lacked required files.
 - `✓ (general-purpose in place of pr-sidekick)`: `general-purpose` ran the sidekick handoff per `CONVENTIONS-subagent-fallback.md`.
-- `fallback (pr-oracle unavailable; general read-only subagent)`: valid for any oracle handoff whose named call failed and a `general-purpose` subagent ran the mode with the oracle mode contract (`CONVENTIONS-subagent-fallback.md`).
+- `fallback (pr-oracle unavailable; general-purpose subagent)`: valid for any oracle handoff whose named call failed and a `general-purpose` subagent ran the mode with the oracle mode contract (`CONVENTIONS-subagent-fallback.md`).
 - `inline (no subagent capability)`: valid for a named subagent handoff only when no subagent tool exists.
 - `inline (small)`: valid for a named subagent handoff that is a few tool calls on code main chat already read.
 - `inline (cops plugin isn't installed)`: valid for an oracle handoff only when `cops` is absent.
