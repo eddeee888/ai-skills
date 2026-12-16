@@ -412,8 +412,8 @@ validate_descriptions() {
 validate_budgets() {
   local path filename count limit
   check_budget "CONVENTIONS.md" 500 "convention file"
-  # Caps are limits, not targets. The orchestration file and pr-oracle.md keep about 10%
-  # headroom so each kept rule can say when and why it applies.
+  # Caps are limits, not targets. The orchestration file and pr-oracle.md caps leave
+  # room for each rule to say when and why it applies.
   check_budget "CONVENTIONS-orchestration.md" 1760 "convention file"
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
