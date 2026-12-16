@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 errors=()
 budget_rows=()
 review_workflow_words=0
-review_workflow_limit=1800
+review_workflow_limit=1850
 
 # Accumulate an error while keeping all checks running.
 fail() {
@@ -412,7 +412,9 @@ validate_descriptions() {
 validate_budgets() {
   local path filename count limit
   check_budget "CONVENTIONS.md" 500 "convention file"
-  check_budget "CONVENTIONS-orchestration.md" 1600 "convention file"
+  # Caps are limits, not targets. The orchestration file and pr-oracle.md caps leave
+  # room for each rule to say when and why it applies.
+  check_budget "CONVENTIONS-orchestration.md" 1760 "convention file"
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
@@ -446,7 +448,7 @@ validate_budgets() {
   review_files=(
     "cops/skills/pr-review/SKILL.md:410"
     "cops/skills/pr-review/post-review.md:220"
-    "cops/agents/pr-oracle.md:425"
+    "cops/agents/pr-oracle.md:470"
     "cops/references/pr-oracle/memory.md:233"
     "cops/references/pr-oracle/review-evidence.md:260"
     "cops/references/pr-oracle/modes/review-pr.md:420"
