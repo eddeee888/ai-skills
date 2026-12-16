@@ -6,7 +6,7 @@ This extends `CONVENTIONS-orchestration.md` → "Hand long loops to a subagent".
 
 ## When it applies
 
-Use it when the host has a subagent tool but the named agent is unavailable. Typical causes:
+Use it when a subagent tool exists and the named call fails at a handoff. Typical causes:
 
 - The skill runs without `cops` (an `oss` skill, or the skills copied on their own), so `cops:pr-oracle` and `cops:pr-sidekick` do not exist.
 - The host (for example a cloud agent) does not load `cops/agents/`.
