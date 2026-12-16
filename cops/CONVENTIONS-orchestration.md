@@ -4,7 +4,7 @@
 
 Named handoffs (implement/test/commit, write/run-test, survey, research, rebase/draft loops) go to a subagent, which spares main context and can run a cheaper tier. Subagents start cold, so a few tool calls on already-read code run inline.
 
-- **Which agent.** Editing, running, or pushing → `pr-sidekick` (`cops:pr-sidekick`; Cursor: `pr-sidekick`). Complete PR review or author-note drafting → `pr-oracle` under "Consulting the `pr-oracle` agent". If unavailable → `general-purpose` (Cursor: a subagent), per `CONVENTIONS-subagent-fallback.md`. Other read-only survey/research → `Explore` (Cursor: a subagent).
+- **Which agent.** Editing, running, or pushing → `pr-sidekick` (`cops:pr-sidekick`; Cursor: `pr-sidekick`). Complete PR review or author-note drafting → `pr-oracle` under "Consulting the `pr-oracle` agent". If that call fails → `general-purpose` (Cursor: a subagent), per `CONVENTIONS-subagent-fallback.md`. Other read-only survey/research → `Explore` (Cursor: a subagent).
 - **The caller picks the model by tier.** Every subagent call has one: `light` for mechanical work (also say "mechanical"), `standard` for a scoped change/survey, `deep` for cross-file judgment; oracle modes are tiered below. Pass the tier's value from the `COPS models:` line as the model. Omit it only for `inherit`, no such line, or a host without per-call models (Cursor). Mostly-design work stays in main chat.
 - **The prompt is only the filled template**: no transcript, diff, skill copy, or extras.
 - **An editing subagent can't consult the oracle or read memory.** Main chat calls `pr-oracle` first and includes output, with `for: pr-sidekick` on `brief-task`.
@@ -45,7 +45,7 @@ Final-report users: every `cops` and `oss` skill.
 
 `oss` works alone; when installed, `cops` supplies `pr-oracle`, `pr-sidekick`, and `pr-wrap-up`.
 
-- **How to tell.** Installed when this session has `cops:pr-oracle`, `cops:pr-sidekick`, `/cops:pr-wrap-up` on Claude Code; or `pr-oracle`, `pr-sidekick`, `/pr-wrap-up` on Cursor. Cache it. Cursor is never missing.
+- **How to tell.** Call the named agent each handoff: `cops:pr-oracle`/`cops:pr-sidekick` (Cursor: `pr-oracle`/`pr-sidekick`). A failed call is missing for that handoff only. `/cops:pr-wrap-up` (`/pr-wrap-up` on Cursor) is missing when it fails.
 - **Missing → fall back, never stop or ask for installation.** `pr-oracle` → `general-purpose` per `CONVENTIONS-subagent-fallback.md` when the mode's reference files are readable, else perform its specified step inline and mark `inline (cops plugin isn't installed)`; `pr-sidekick` → fallback above; `pr-wrap-up` → say title and description need manual updating, without naming `/cops:pr-wrap-up`.
 - **Defaults without the oracle.** With no profile/`overrides:`, inspect repo `CLAUDE.md` and `CONTRIBUTING.md` before applying a *Default*.
 
@@ -80,7 +80,7 @@ Skills call it at their named points in modes `scout-repo`, `triage-threads`, `b
   | `light` | sorting, extracting, formatting | `brief-task` |
   | `standard` | reading, summarising, drafting | `scout-repo`, `triage-threads`, `sweep-diff`, `grill-description`, `learn-feedback` |
   | `deep` | finding bugs, judging trade-offs | `review-pr`, `draft-author-notes` |
-- **Optional only when missing.** If `cops` is absent, fall back per "Companion plugin: `cops`", marking the handoff as "Handoffs in the final report" says. Size exempts no call: one-line changes can break remembered rules. When present, call every named point; nothing inline replaces `sweep-diff` or `brief-task` as checks of remembered rules.
+- **Fallback on failure.** A failed call falls back per "Companion plugin: `cops`", marked per "Handoffs in the final report". Size exempts no call: one-line changes can break remembered rules. Otherwise call every named point; nothing inline replaces `sweep-diff` or `brief-task` as checks of remembered rules.
 - **Advice, not authority.** Current ask and skill rules win, except remembered rules override *Defaults*. Surface memory/current-ask conflicts to the user.
 - **The skill acts, the agent doesn't.** Caller pushes, replies, and edits. Report `promote:` once (repo-only rule belongs in `CLAUDE.md`). Show both rules for `conflict:` from an unrecorded contradictory `record-team:`.
 - **Pass what you have.** Always include the `GitHub route:` in effect, and the memory context under "Pass memory context". Later same-repository, same-checkout `scout-repo` calls get the session's first profile as `profile:`; `overrides:` is rebuilt from current memory. Review modes get owner/repo, PR number/URL, saved full head SHA, checkout status/path, and mode-specific inputs.
