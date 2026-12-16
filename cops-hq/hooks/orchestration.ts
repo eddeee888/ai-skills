@@ -55,20 +55,30 @@ export const tickedBy = ({ skill, agent, modes }: { skill: string; agent: string
     .filter(handoff => handoff.agents.includes(agent) && (agent !== 'cops:pr-oracle' || handoff.label.split(' + ').every(mode => modes.includes(mode))))
     .map(handoff => handoff.label)
 
-// The files an oracle reply's `loaded:` lacks: memory.md, and modes/<mode>.md for each mode it ran.
-// Entries match by their end, so a path through ../references/pr-oracle/ counts:
-//   'loaded: memory.md, modes/sweep-diff.md', modes ['sweep-diff']      → []
-//   'loaded: ../references/pr-oracle/memory.md, …/modes/sweep-diff.md'   → []
-//   'loaded:\n  - memory.md\n  - modes/review-pr.md', modes ['review-pr'] → [] (review-mode YAML)
-//   'loaded: memory.md', modes ['sweep-diff']                            → ['modes/sweep-diff.md']
-//   no `loaded:` line, modes ['scout-repo']                             → ['memory.md', 'modes/scout-repo.md']
+// The files an oracle reply's `loaded:` lacks: memory.md, modes/<mode>.md for each mode it ran, and
+// picking.md when a mode is brief-task, sweep-diff, triage-threads or review-pr. Entries match by
+// their end, so a path through ../references/pr-oracle/ counts, and a mode file may be named bare:
+//   'loaded: memory.md, modes/sweep-diff.md, picking.md', modes ['sweep-diff'] → []
+//   'loaded: memory.md, sweep-diff.md, picking.md', modes ['sweep-diff']       → []
+//   'loaded: ../references/pr-oracle/memory.md, …/modes/sweep-diff.md, …/picking.md' → []
+//   'loaded:\n  - memory.md\n  - modes/review-pr.md\n  - picking.md', modes ['review-pr'] → [] (review-mode YAML)
+//   'loaded: memory.md, foo-sweep-diff.md, picking.md', modes ['sweep-diff']  → ['modes/sweep-diff.md']
+//   'loaded: memory.md, modes/sweep-diff.md', modes ['sweep-diff']            → ['picking.md']
+//   'loaded: memory.md, modes/scout-repo.md', modes ['scout-repo']            → []
+//   no `loaded:` line, modes ['scout-repo']                                  → ['memory.md', 'modes/scout-repo.md']
 export const checkLoaded = ({ text, modes }: { text: string; modes: string[] }): string[] => {
   const found = /^\s*loaded:[ \t]*(.*)((?:\r?\n\s+- .*)*)/m.exec(text)
   const loaded = [...(found?.[1]?.split(',') || []), ...(found?.[2]?.split(/\r?\n\s+- /) || [])]
     .map(one => one.trim().replace(/^[`'"]|[`'"]$/g, ''))
     .filter(Boolean)
-  return ['memory.md', ...modes.map(mode => `modes/${mode}.md`)]
-    .filter(file => !loaded.some(one => one === file || one.endsWith(`/${file}`)))
+  const needsPicking = modes.some(mode => ['brief-task', 'sweep-diff', 'triage-threads', 'review-pr'].includes(mode))
+  return [
+    { file: 'memory.md', name: 'memory.md' },
+    ...modes.map(mode => ({ file: `modes/${mode}.md`, name: `${mode}.md` })),
+    ...(needsPicking ? [{ file: 'picking.md', name: 'picking.md' }] : []),
+  ]
+    .filter(({ name }) => !loaded.some(one => one === name || one.endsWith(`/${name}`)))
+    .map(({ file }) => file)
 }
 
 // The rules a cops agent's tool call breaks, from its agent file. `tries` counts this run's Bash
