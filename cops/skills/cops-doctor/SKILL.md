@@ -17,7 +17,7 @@ Decide how each agent starts on this host, from the agents and tools available t
 
 ## 2. Run the report
 
-Copy every session-start line that begins with `COPS ` from your context, verbatim, one per line. Pass `--verbose` only when the user typed it. Run, with `<base>` as this skill's base directory:
+Copy every session-start line that begins with `COPS ` (from your context, or from the fallback below), verbatim, one per line. Pass `--verbose` only when the user typed it. Run, with `<base>` as this skill's base directory:
 
 ```bash
 printf '%s\n' '<COPS line>' '<COPS line>' | node --no-warnings <base>/doctor.ts --pr-oracle=<state> --pr-sidekick=<state> [--verbose]
@@ -41,7 +41,7 @@ agents: pr-oracle ✅ · pr-sidekick ✅
 
 `--verbose` adds a `details:` section: the status line text, the memory folder, the `MEMORY.md` files, uncommitted or unpushed memory changes, the model tiers, and the writing-style file.
 
-- No `COPS ` lines in your context → no session-start hook ran; skip the script and report only `memory: ❌ no COPS session-start hook — restart the session so the COPS hook runs`, followed by the agents line.
+- No `COPS ` lines in your context → run `bash <cops plugin root>/hooks/memory-context.sh cursor` once, with `<cops plugin root>` two levels above this skill's base directory (see `CONVENTIONS-orchestration.md` → "Pass memory context"), and take the lines of its JSON `additional_context` value that begin with `COPS ` as the session-start lines. No `hooks/` folder there, the command fails, or it prints no `COPS ` lines → skip the script and report only `memory: ❌ no session-start hook ran and the fallback found no settings — set COPS_MEMORY_PATH and COPS_USERNAME (in Cursor cloud agents, as Cloud Agents secrets) or restart so the hook runs`, followed by the agents line.
 - No Node, or the script fails → build the same report inline by the rules in [report.ts](report.ts) (`buildReport`), reading the MEMORY.md files and running the two read-only git commands in [doctor.ts](doctor.ts) yourself, and say on the first line that it ran inline.
 
 ## 3. Report
