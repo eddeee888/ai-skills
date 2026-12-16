@@ -202,18 +202,27 @@ describe('background row', () => {
 
 describe('oracle loaded check', () => {
   test('names the files loaded: lacks', () => {
-    expect(checkLoaded({ text: 'fix: t1\nloaded: memory.md, modes/sweep-diff.md', modes: ['sweep-diff'] })).toEqual([])
-    expect(checkLoaded({ text: 'loaded: ../references/pr-oracle/memory.md, ../references/pr-oracle/modes/sweep-diff.md', modes: ['sweep-diff'] })).toEqual([])
-    expect(checkLoaded({ text: 'loaded:\n  - memory.md\n  - modes/review-pr.md\nunverified: []', modes: ['review-pr'] })).toEqual([])
-    expect(checkLoaded({ text: 'loaded: memory.md', modes: ['triage-threads', 'scout-repo'] })).toEqual(['modes/triage-threads.md', 'modes/scout-repo.md'])
+    expect(checkLoaded({ text: 'fix: t1\nloaded: memory.md, modes/sweep-diff.md, picking.md', modes: ['sweep-diff'] })).toEqual([])
+    expect(checkLoaded({ text: 'loaded: memory.md, sweep-diff.md, picking.md', modes: ['sweep-diff'] })).toEqual([])
+    expect(checkLoaded({ text: 'loaded: ../references/pr-oracle/memory.md, ../references/pr-oracle/modes/sweep-diff.md, ../references/pr-oracle/picking.md', modes: ['sweep-diff'] })).toEqual([])
+    expect(checkLoaded({ text: 'loaded:\n  - memory.md\n  - modes/review-pr.md\n  - picking.md\nunverified: []', modes: ['review-pr'] })).toEqual([])
+    expect(checkLoaded({ text: 'loaded: memory.md, foo-sweep-diff.md, picking.md', modes: ['sweep-diff'] })).toEqual(['modes/sweep-diff.md'])
+    expect(checkLoaded({ text: 'loaded: memory.md, modes/triage-threads.md', modes: ['triage-threads', 'scout-repo'] })).toEqual(['modes/scout-repo.md', 'picking.md'])
     expect(checkLoaded({ text: 'profile: …', modes: ['scout-repo'] })).toEqual(['memory.md', 'modes/scout-repo.md'])
+  })
+
+  test('requires picking.md for brief-task, sweep-diff, triage-threads and review-pr, not scout-repo alone', () => {
+    for (const mode of ['brief-task', 'sweep-diff', 'triage-threads', 'review-pr']) {
+      expect(checkLoaded({ text: `loaded: memory.md, modes/${mode}.md`, modes: [mode] })).toEqual(['picking.md'])
+    }
+    expect(checkLoaded({ text: 'loaded: memory.md, modes/scout-repo.md', modes: ['scout-repo'] })).toEqual([])
   })
 
   test('marks an oracle row whose loaded: lacks its mode file ⚠, and a full one ✓', async ($, on) => {
     world({
       $, on, runs: {
         'mode: sweep-diff': { answer: 'clean\nloaded: memory.md' },
-        'mode: brief-task': { answer: 'brief\nloaded: memory.md, modes/brief-task.md' },
+        'mode: brief-task': { answer: 'brief\nloaded: memory.md, modes/brief-task.md, picking.md' },
       },
     })
     await $.tool.call({ tool: 'Agent', description: 'mode: sweep-diff', subagent_type: 'cops:pr-oracle', prompt: 'mode: sweep-diff' })
