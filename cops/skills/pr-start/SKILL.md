@@ -112,7 +112,7 @@ Nothing is pushed before a clean `sweep-diff`, or a follow-up with every flag `f
 
 ## 5b. Write the evidence manifest
 
-Write the `<details>` manifest block (`CONVENTIONS-evidence.md`) for the body, with the before only.
+Write the `<details>` manifest block (`CONVENTIONS-evidence.md`) for the body, with the before only; take each scenario's `how`, `serve`, `input` and `expect` from the capture handoff lines.
 
 ## 6. Push and open the PR
 
