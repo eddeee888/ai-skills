@@ -10,7 +10,7 @@
     "test:hooks": "node --test cops/hooks/memory-git.test.ts cops/skills/cops-doctor/report.test.ts && claude plugin test cops-hq"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.341",
+    "@anthropic-ai/claude-code": "2.1.346",
     "playwright": "1.65.2"
   }
 }
