@@ -12,11 +12,11 @@ For checks run equivalently in CI, name the type: `- [x] Unit tests`, not `- [x]
 
 For intentionally failing checkpoint tests, write `- [ ] Unit tests — intentionally failing, reproduces the bug`, never `- [x]`.
 
-## Before and After: `### <scenario>` under `## Verification`
+## Before and After: `### <name>` under `## Verification`
 
 - **Verification is proof** on every PR. **Before/After is demonstration**, only for an observable surface. It never replaces Verification and never satisfies a card's Done when.
 
-The body shows one `### <scenario name>` subsection per scenario under `## Verification`, in card order, each Before then After: never top-level sections, side by side, or every Before grouped apart from every After. Each is `**Before** — <status> @ <sha>` or `**After** — <status> @ <sha>` then a fenced text block (`api` or `cli` input then output, `architecture` Mermaid labelled `drawn`, or a `mock` labelled `mock`), the `manual` block, or `pending: drop <name>.png here`. A flow lists its files in step order, pending as `pending: drop <name>-<step>.png here` per step. No After yet: `**After** — pending: run /cops:pr-wrap-up`. The collapsed `<details>` evidence manifest sits there too; a rewritten body keeps all of it verbatim. A stale entry is labelled `stale since <sha>`, a stale screenshot goes back to `pending: drop <name>.png here`.
+Show one `### <name>` subsection per scenario, `<name>` from the manifest's `name`, under `## Verification`, in card order, each Before then After: never top-level, side by side, or every Before grouped apart from every After. Each is `**Before** — <status> @ <sha>` or `**After** — <status> @ <sha>` then a fenced text block (`api` or `cli` input then output, `architecture` Mermaid labelled `drawn`, or a `mock` labelled `mock`), the `manual` block, or `pending: drop <name>.png here`. A flow lists its files in step order, pending as `pending: drop <name>-<step>.png here` per step. No After yet: `**After** — pending: run /cops:pr-wrap-up`. The collapsed `<details>` evidence manifest sits there; a rewritten body keeps all of it verbatim. A stale entry is labelled `stale since <sha>`, a stale screenshot goes back to `pending: drop <name>.png here`.
 
 ```text
 manual: <scenario>

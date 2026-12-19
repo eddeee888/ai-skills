@@ -822,8 +822,8 @@ validate_behavioral_contracts() {
     "**Verification is proof**" "**Before/After is demonstration**" \
     "## Verification checklist: name the test type, not the command" \
     "## Don't checklist an intentionally-failing check as done" \
-    '## Before and After: `### <scenario>` under `## Verification`' \
-    'one `### <scenario name>` subsection per scenario under `## Verification`' 'every Before grouped apart from every After' \
+    '## Before and After: `### <name>` under `## Verification`' \
+    'one `### <name>` subsection per scenario, `<name>` from the manifest'"'"'s `name`' 'every Before grouped apart from every After' \
     '`**Before** — <status> @ <sha>`' '`**After** — <status> @ <sha>`' "pending: drop <name>.png here" \
     "collapsed \`<details>\` evidence manifest" "keeps all of it verbatim"
   forbid_markers "cops/skills/pr-start/SKILL.md" "Before/After rules live in the convention" \
@@ -836,7 +836,7 @@ validate_behavioral_contracts() {
     "Keep existing per-scenario Before/After subsections" "regroup an older \`### Before\` / \`### After\` layout per scenario" "relabelling each \`**<name>** —\` entry as \`**Before** —\` or \`**After** —\`" "evidence manifest verbatim" \
     '`CONVENTIONS-verification.md` → "Before and After"'
   require_order "CONVENTIONS-verification.md" "Done when clause under Before and After" \
-    '## Before and After: `### <scenario>` under `## Verification`' \
+    '## Before and After: `### <name>` under `## Verification`' \
     "never satisfies a card's Done when"
   for path in CONVENTIONS-pr-metadata.md CONVENTIONS-evidence.md; do
     forbid_markers "$path" "verification rules live in CONVENTIONS-verification.md" \
@@ -889,7 +889,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "cops/skills/pr-start/SKILL.md" "manifest step" \
     "## 5b. Write the evidence manifest" "Write the \`<details>\` manifest block"
   require_markers "cops/skills/pr-start/open-pr.md" "manifest step" \
-    "one \`### <scenario>\` each under it, Before then After" "evidence never holds the PR"
+    "one \`### <name>\` each under it, Before then After" "evidence never holds the PR"
   require_markers "cops/skills/pr-start/SKILL.md" "open-pr.md is read at Step 6" \
     "Read [open-pr.md](open-pr.md) now"
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/open-pr.md; do
@@ -899,7 +899,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_order "cops/skills/pr-start/SKILL.md" "manifest after sweep, before the push" \
     "## 5. Sweep" "## 5b. Write the evidence manifest" "## 6. Push and open the PR"
   require_order "cops/skills/pr-start/open-pr.md" "before and after under the body" \
-    "## 6. Push and open the PR" "one \`### <scenario>\` each under it"
+    "## 6. Push and open the PR" "one \`### <name>\` each under it"
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/open-pr.md \
     cops/skills/pr-start/fix-loop.md CONVENTIONS-evidence.md; do
     forbid_markers "$path" "no evidence branch" "cops-evidence"
