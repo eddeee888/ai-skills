@@ -65,6 +65,7 @@ Blank line between groups, one fact per line, short enough not to wrap, `- ` bul
 ✅ Done when: <a test that should pass | an observable behavior>
 🧐 Evidence: <kind> | none — <why>
 - <scenario> (before/after)
+- <ui scenario> (before/after; you drop screenshots)
 
 📦 In scope:
 - <what the change may touch>
@@ -86,7 +87,7 @@ Confirm, or edit any line.
 - **Branch** → always shown: the current branch, or on the default branch the new one.
 - **Autopilot** → only when it is not offered or has advisory notes (autopilot-offer.md → "At the card"); otherwise omit the line.
 - **Bug** → Done when is "this failing test passes: <test name or behavior>". The fix loop writes it first and confirms it fails for the reported reason.
-- **Evidence** (required) → the brief's `Evidence:` line (`CONVENTIONS-evidence.md` → "Evidence scenarios"), a bullet per scenario, or `none — <why>`. An edit stands; it doesn't re-run `brief-task`.
+- **Evidence** (required) → the brief's `Evidence:` line (`CONVENTIONS-evidence.md` → "Evidence scenarios"), a bullet per scenario, each `ui` one ending `; you drop screenshots`, or `none — <why>`. An edit stands; it doesn't re-run `brief-task`.
 - **Guide** → each brief `Guide:` line: its checks join Done when, its files join In scope, and one Approach bullet says to follow `<path>`. The sidekick sees only the card, so a guide step left off it is skipped.
 - **Scope bullets** stop sidekick drift: make them concrete.
 - **Options instead of one approach** → "Options on the card" in [size.md](size.md).

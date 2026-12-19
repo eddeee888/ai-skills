@@ -418,8 +418,8 @@ validate_budgets() {
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
-  check_budget "CONVENTIONS-evidence.md" 714 "convention file"
-  check_budget "CONVENTIONS-verification.md" 322 "convention file"
+  check_budget "CONVENTIONS-evidence.md" 895 "convention file"
+  check_budget "CONVENTIONS-verification.md" 338 "convention file"
   check_budget "CONVENTIONS-writing.md" 617 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
@@ -937,6 +937,29 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     require_markers "$path" "evidence line always present" "always carries the line (it is required)"
     forbid_markers "$path" "evidence line always present" "→ no line"
   done
+  for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do
+    require_markers "$path" "flow evidence is an ordered list of files" \
+      '"files": [...]` in place of `"file"`' "one file per step, in order" 'pending: drop <name>-<step>.png here'
+    require_markers "$path" "flag state is part of the scenario" \
+      "states the flag's value in its \`input\`" "one scenario per flag state that matters" \
+      "remote flag service with real keys → \`manual\`"
+    require_markers "$path" "ui screenshots are flagged on the card" \
+      "never pushed and always comes back \`pending: drop\`" "the card marks each \`ui\` scenario"
+    require_markers "$path" "login and seed data are named" \
+      "names the local test user or seed script in its \`input\`" "none exists → \`manual\`"
+    require_markers "$path" "component changes get an architecture diagram" \
+      "component, module or endpoint something else depends on" "direct parents and children" \
+      "same layout both sides" "showing no inbound edges"
+  done
+  for path in CONVENTIONS-verification.md cops/CONVENTIONS-verification.md oss/CONVENTIONS-verification.md; do
+    require_markers "$path" "flow evidence is an ordered list of files" \
+      "A flow lists its files in step order" 'pending: drop <name>-<step>.png here'
+  done
+  require_markers "cops/references/pr-oracle/modes/brief-task.md" "component changes get an architecture diagram" \
+    "Component, Flag and Login and data rules" "adds an \`architecture\` scenario beside the user-facing one" \
+    "dead code with no visible change gets that scenario instead of \`none\`"
+  require_markers "cops/skills/pr-start/SKILL.md" "ui screenshots are flagged on the card" \
+    "- <ui scenario> (before/after; you drop screenshots)" "each \`ui\` one ending \`; you drop screenshots\`"
 
   recapture="cops/skills/pr-wrap-up/recapture.md"
   for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do

@@ -18,7 +18,7 @@ With `for: pr-sidekick`, the caller pastes the brief into an editing subagent's 
 Evidence: <kind> — <scenario>, <scenario> (before/after)
 ```
 
-Take kinds from the surface the ask changes, never from the profile's `evidence:` line, and scenarios from the ask, at most 5 (`CONVENTIONS-evidence.md` → "Evidence scenarios"). A UI change is `ui` even in a repo with no Storybook or Playwright; an endpoint change is `api`. No UI, API, CLI or architecture surface in the ask, or no `scout-repo` in the same call: return `Evidence: none — <why>`. Missing tooling is never a reason. `no relevant memory` covers only the rules. Never capture anything.
+Take kinds from the surface the ask changes, never from the profile's `evidence:` line, and scenarios from the ask, at most 5 (`CONVENTIONS-evidence.md` → "Evidence scenarios"). A UI change is `ui` even in a repo with no Storybook or Playwright; an endpoint change is `api`. No UI, API, CLI or architecture surface in the ask, or no `scout-repo` in the same call: return `Evidence: none — <why>`. Missing tooling is never a reason. Apply the Component, Flag and Login and data rules there: an ask adding or removing a component, module or endpoint something else depends on adds an `architecture` scenario beside the user-facing one, and dead code with no visible change gets that scenario instead of `none`. `no relevant memory` covers only the rules. Never capture anything.
 
 **Guide.** Only with `for: task-card` and `scout-repo` in the same call: for each profile `guides:` entry whose task matches the ask, read that guide and add one line for the caller's task card:
 
