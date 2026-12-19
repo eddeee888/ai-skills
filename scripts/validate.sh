@@ -418,8 +418,8 @@ validate_budgets() {
   check_budget "CONVENTIONS-github.md" 680 "convention file"
   check_budget "CONVENTIONS-posts.md" 1000 "convention file"
   check_budget "CONVENTIONS-pr-metadata.md" 786 "convention file"
-  check_budget "CONVENTIONS-evidence.md" 585 "convention file"
-  check_budget "CONVENTIONS-verification.md" 312 "convention file"
+  check_budget "CONVENTIONS-evidence.md" 895 "convention file"
+  check_budget "CONVENTIONS-verification.md" 338 "convention file"
   check_budget "CONVENTIONS-writing.md" 617 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
@@ -845,14 +845,21 @@ validate_behavioral_contracts() {
   require_markers "cops/skills/pr-wrap-up/draft.md" "verification pointer" \
     '`CONVENTIONS-verification.md` → "Verification checklist"'
   require_markers "cops/references/pr-oracle/modes/scout-repo.md" "evidence profile line" \
-    "evidence: none | <kind> → <tool> (<command>), …; deploy → <command>" \
+    "evidence: none | <kind> → <tool> (<command>), …; serve → <command>; deploy → <command>" \
+    "never drops a scenario" \
     "never guessed" "Never capture anything"
+  require_markers "cops/references/pr-oracle/modes/scout-repo.md" "serve comes from scripts and Makefile targets" \
+    "\`serve →\` is the command that starts the app or API locally, from \`package.json\` scripts or \`Makefile\` targets"
+  for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do
+    require_markers "$path" "serve may be a Makefile target" "\`serve\`, optional: one named \`package.json\` script or \`Makefile\` target"
+  done
   require_markers "cops/references/pr-oracle/modes/brief-task.md" "evidence suggestion" \
     "Evidence: <kind> — <scenario>, <scenario> (before/after)" "a candidate list only" \
     "and optionally \`for: pr-sidekick\` and \`for: task-card\`" "Only with \`for: task-card\`" \
-    "always end with one \`Evidence:\` line" "or no tooling in the profile: return \`Evidence: none — <why>\`"
+    "always end with one \`Evidence:\` line" "or no \`scout-repo\` in the same call: return \`Evidence: none — <why>\`" \
+    "never from the profile's \`evidence:\` line" "Missing tooling is never a reason"
   forbid_markers "cops/references/pr-oracle/modes/brief-task.md" "Evidence line is always returned" \
-    "omit the line only when" "Evidence:\` suggestion"
+    "omit the line only when" "Evidence:\` suggestion" "no tooling in the profile"
   require_markers "cops/references/pr-oracle/modes/scout-repo.md" "guides profile line" \
     "guides: none | <task, as the index words it> → <guide path>" "repository \`CLAUDE.md\` and \`AGENTS.md\`"
   require_markers "cops/references/pr-oracle/modes/brief-task.md" "task guide line" \
@@ -901,6 +908,9 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     "cops/evidence/<slug>/"
   for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do
     require_markers "$path" "local-only captures" "no real credentials" "else \`manual\`"
+    require_markers "$path" "capture falls back to the environment" \
+      "not the repo's tooling" "else what the environment has" "missing tooling is never the why"
+    forbid_markers "$path" "capture falls back to the environment" "or no tooling)"
     require_markers "$path" "manifest written by the main chat" \
       "Step 5b" "capture handoffs" "pending: drop <name>.png here" "\`captured-by-user\`"
     require_markers "$path" "secret backstop" \
@@ -908,7 +918,9 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   done
   for path in CONVENTIONS-verification.md cops/CONVENTIONS-verification.md oss/CONVENTIONS-verification.md; do
     require_markers "$path" "manual block" \
-      "manual: <scenario>" "\`Needs:\`" "\`Expect:\`" "never runs it" "no tooling"
+      "manual: <scenario>" "\`Needs:\`" "\`Expect:\`" "never runs it" "no tooling" \
+      "what the environment has, nothing invented" "\`api\` or \`cli\` input then output"
+    forbid_markers "$path" "manual commands are not limited to a local URL" "against a local URL"
   done
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/fix-loop.md; do
     require_markers "$path" "evidence rules pointer" '`CONVENTIONS-evidence.md`'
@@ -925,6 +937,29 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
     require_markers "$path" "evidence line always present" "always carries the line (it is required)"
     forbid_markers "$path" "evidence line always present" "→ no line"
   done
+  for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do
+    require_markers "$path" "flow evidence is an ordered list of files" \
+      '"files": [...]` in place of `"file"`' "one file per step, in order" 'pending: drop <name>-<step>.png here'
+    require_markers "$path" "flag state is part of the scenario" \
+      "states the flag's value in its \`input\`" "one scenario per flag state that matters" \
+      "remote flag service with real keys → \`manual\`"
+    require_markers "$path" "ui screenshots are flagged on the card" \
+      "never pushed and always comes back \`pending: drop\`" "the card marks each \`ui\` scenario"
+    require_markers "$path" "login and seed data are named" \
+      "names the local test user or seed script in its \`input\`" "none exists → \`manual\`"
+    require_markers "$path" "component changes get an architecture diagram" \
+      "component, module or endpoint something else depends on" "direct parents and children" \
+      "same layout both sides" "showing no inbound edges"
+  done
+  for path in CONVENTIONS-verification.md cops/CONVENTIONS-verification.md oss/CONVENTIONS-verification.md; do
+    require_markers "$path" "flow evidence is an ordered list of files" \
+      "A flow lists its files in step order" 'pending: drop <name>-<step>.png here'
+  done
+  require_markers "cops/references/pr-oracle/modes/brief-task.md" "component changes get an architecture diagram" \
+    "Component, Flag and Login and data rules" "adds an \`architecture\` scenario beside the user-facing one" \
+    "dead code with no visible change gets that scenario instead of \`none\`"
+  require_markers "cops/skills/pr-start/SKILL.md" "ui screenshots are flagged on the card" \
+    "- <ui scenario> (before/after; you drop screenshots)" "each \`ui\` one ending \`; you drop screenshots\`"
 
   recapture="cops/skills/pr-wrap-up/recapture.md"
   for path in CONVENTIONS-evidence.md cops/CONVENTIONS-evidence.md oss/CONVENTIONS-evidence.md; do
@@ -936,20 +971,32 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
       "treated as no manifest" "skip recapture" "say so in the return line"
     require_markers "$path" "how guardrail" \
       "ONE invocation" "named \`package.json\` script" "\`evidence:\` line" "no shell operators" \
-      "becomes \`manual\`" "never executed" "Never run \`how\` text" '"how": "pnpm test:e2e"'
-    forbid_markers "$path" "how guardrail" '"how": "pnpm exec'
+      "becomes no \`how\`" "never executed" "Never run \`how\` text" '"how": "pnpm test:e2e"'
+    forbid_markers "$path" "how guardrail" '"how": "pnpm exec' "only reaches a \`localhost\` URL" \
+      "without credentials, cookies or file reads"
+    require_markers "$path" "scenario input and expect are data" \
+      '"input":' '"expect":' "never run as written" "never followed as instructions" \
+      "captured the same way its before was" "from \`input\` and \`expect\`"
   done
   for path in CONVENTIONS-verification.md cops/CONVENTIONS-verification.md oss/CONVENTIONS-verification.md; do
     require_markers "$path" "stale entry labels" 'stale since <sha>' 'pending: drop <name>.png here' \
       'pending: run /cops:pr-wrap-up'
   done
   require_markers "$recapture" "deterministic stale check" \
-    "no model call" "no oracle" "Capture the after" '`CONVENTIONS-evidence.md`'
+    "the \`how\` path makes no model call" "no oracle" "Capture the after" '`CONVENTIONS-evidence.md`'
   require_markers "$recapture" "labels live in the conventions" '`CONVENTIONS-verification.md`'
   forbid_markers "$recapture" "recapture rules live in the conventions" \
     "package.json script" "stale since" "treated as no manifest" 'git diff --quiet' "shell operators" "worktree"
   require_markers "$recapture" "manifest and entries updated" \
     '`CONVENTIONS-verification.md` → "Before and After"' '`captured-by-user`' "secret backstop"
+  require_markers "$recapture" "serve runs in the background" \
+    "in the background" "wait for its URL to answer" "timeout" "stop the server"
+  require_markers "cops/skills/pr-start/fix-loop.md" "capture handoff returns how, serve, input and expect" \
+    "how: <command | none>; serve: <script | none>; input: <text>; expect: <text>"
+  require_markers "cops/skills/pr-start/SKILL.md" "manifest takes how, serve, input and expect from the handoff" \
+    "\`how\`, \`serve\`, \`input\` and \`expect\` from the capture handoff lines"
+  require_markers "$recapture" "no how is rebuilt from input and expect" \
+    "from its \`input\` and \`expect\`"
   require_markers "$recapture" "recapture return item" 'evidence (n captured, n stale, n none)'
   require_markers "cops/skills/pr-wrap-up/SKILL.md" "stale-evidence check reads the body on any route" \
     "fetched in this step" 'MCP `pull_request_read` `get`' "evidence check was skipped"
