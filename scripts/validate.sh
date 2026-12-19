@@ -833,7 +833,7 @@ validate_behavioral_contracts() {
   require_markers "cops/skills/pr-start/open-pr.md" "Before/After pointer" \
     '`CONVENTIONS-verification.md` → "Before and After"'
   require_markers "cops/skills/pr-wrap-up/draft.md" "keep Before/After and manifest" \
-    "Keep existing per-scenario Before/After subsections" "regroup an older \`### Before\` / \`### After\` layout per scenario" "evidence manifest verbatim" \
+    "Keep existing per-scenario Before/After subsections" "regroup an older \`### Before\` / \`### After\` layout per scenario" "relabelling each \`**<name>** —\` entry as \`**Before** —\` or \`**After** —\`" "evidence manifest verbatim" \
     '`CONVENTIONS-verification.md` → "Before and After"'
   require_order "CONVENTIONS-verification.md" "Done when clause under Before and After" \
     '## Before and After: `### <scenario>` under `## Verification`' \
