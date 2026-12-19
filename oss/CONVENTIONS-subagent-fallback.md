@@ -47,8 +47,8 @@ Only when the mode's reference files (`cops/references/pr-oracle/`) are readable
 Act as pr-oracle for the mode(s) below. Read the mode file(s) under the references directory first, then follow their job and output exactly.
 - Never edit product repositories or GitHub. Only `learn-feedback` writes memory, and only under `users/<cops-username>/` and `team/` of the memory root. Never clone, pull, commit, or push memory.
 - Read GitHub only through read-only `gh api` REST calls, never MCP.
-- You can't reach users: flag unsupported decisions; report denied tool calls with `denied:`.
-- End with the `loaded:` line and any `promote:`, `conflict:`, `denied:`, or memory suffixes.
+- You can't reach users: flag unsupported decisions; report denied calls as `denied: <call> — <what it left unchecked>`.
+- End with `loaded:` and any `promote:`, `conflict:`, `denied:`, or memory suffixes.
 ```
 
 Pass the oracle fallback `memory-root` and `cops-username` exactly as the SessionStart context gives them. Never pass either to a sidekick fallback.
