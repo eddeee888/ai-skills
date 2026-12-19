@@ -80,7 +80,7 @@ Tooling: <the profile's `evidence:` line>
 Scratch: <$(git rev-parse --git-dir)/cops/evidence/<slug>/>
 Use that tooling, else what the environment has; install nothing. Show each
 scenario's input and expected output. Write to Scratch only. Commit and push nothing. At most 3 attempts per scenario.
-One line per scenario: <name> — <file> — <status> — how: <command | none>; serve: <script | none>; input: <text>; expect: <text>. Can't capture →
+One line per scenario: <name> — <files> — <status> — how: <command | none>; serve: <script | none>; input: <text>; expect: <text>. Can't capture →
 `not-captured — <reason>`, never a fake.
 ```
 
