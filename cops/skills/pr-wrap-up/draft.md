@@ -79,6 +79,6 @@ Check the PR's current body (from Step 3) and the profile's template headers; re
 
 A body that opens with a `> [!NOTE]` block starting `Opened on autopilot by` keeps that block verbatim as its first lines, a ticked `- [x]` box included; never regenerate, move or reword it.
 
-Keep existing `### Before` / `### After` subsections and the `<details>` evidence manifest verbatim as part of `## Verification`; never regenerate, move or reword them (`CONVENTIONS-verification.md` → "Before and After").
+Keep existing per-scenario Before/After subsections and the `<details>` evidence manifest verbatim as part of `## Verification`; never regenerate, move or reword them, except to regroup an older `### Before` / `### After` layout per scenario, relabelling each `**<name>** —` entry as `**Before** —` or `**After** —` and keeping the rest of each entry verbatim (`CONVENTIONS-verification.md` → "Before and After").
 
 The goal: a description that reads as written by the person who made the change, not bulldozed by a script.

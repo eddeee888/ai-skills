@@ -48,7 +48,7 @@ One manifest per PR records each capture's source: a collapsed `<details>` block
 | `manual` | needs the user to run something; the PR carries the commands |
 | `not-captured` | tried and failed, or the environment can't run it; the reason is stated |
 
-Status shows under `### Before` and `### After`.
+Status shows on each scenario's `**Before**` and `**After**` lines.
 
 ## Where evidence lives: scratch and the PR body
 

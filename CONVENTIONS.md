@@ -63,4 +63,4 @@ Each indexed section is:
 - `CONVENTIONS-verification.md`
   - Verification checklist: name the test type, not the command
   - Don't checklist an intentionally-failing check as done
-  - Before and After: `### Before` / `### After` under `## Verification`
+  - Before and After: `### <name>` under `## Verification`

@@ -816,15 +816,15 @@ validate_behavioral_contracts() {
     '## Evidence manifest: `<slug>/manifest.json`' 'the branch name with `/` replaced by `-`' \
     "Never the working tree or the PR branch" \
     '## Staleness is not a `sweep-diff` check' \
-    "under \`### Before\` and \`### After\`"
+    "on each scenario's \`**Before**\` and \`**After**\` lines"
   forbid_markers "CONVENTIONS-evidence.md" "evidence is rendered" "until then the task card is the record"
   require_markers "CONVENTIONS-verification.md" "verification contract" \
     "**Verification is proof**" "**Before/After is demonstration**" \
     "## Verification checklist: name the test type, not the command" \
     "## Don't checklist an intentionally-failing check as done" \
-    '## Before and After: `### Before` / `### After` under `## Verification`' \
-    '`### Before` then `### After` as two separate subsections under `## Verification`' \
-    '**<name>** — <status> @ <sha>' "pending: drop <name>.png here" \
+    '## Before and After: `### <name>` under `## Verification`' \
+    'one `### <name>` subsection per scenario, `<name>` from the manifest'"'"'s `name`' 'every Before grouped apart from every After' \
+    '`**Before** — <status> @ <sha>`' '`**After** — <status> @ <sha>`' "pending: drop <name>.png here" \
     "collapsed \`<details>\` evidence manifest" "keeps all of it verbatim"
   forbid_markers "cops/skills/pr-start/SKILL.md" "Before/After rules live in the convention" \
     "same names and order"
@@ -833,10 +833,10 @@ validate_behavioral_contracts() {
   require_markers "cops/skills/pr-start/open-pr.md" "Before/After pointer" \
     '`CONVENTIONS-verification.md` → "Before and After"'
   require_markers "cops/skills/pr-wrap-up/draft.md" "keep Before/After and manifest" \
-    "Keep existing \`### Before\` / \`### After\`" "evidence manifest verbatim" \
+    "Keep existing per-scenario Before/After subsections" "regroup an older \`### Before\` / \`### After\` layout per scenario" "relabelling each \`**<name>** —\` entry as \`**Before** —\` or \`**After** —\`" "evidence manifest verbatim" \
     '`CONVENTIONS-verification.md` → "Before and After"'
   require_order "CONVENTIONS-verification.md" "Done when clause under Before and After" \
-    '## Before and After: `### Before` / `### After` under `## Verification`' \
+    '## Before and After: `### <name>` under `## Verification`' \
     "never satisfies a card's Done when"
   for path in CONVENTIONS-pr-metadata.md CONVENTIONS-evidence.md; do
     forbid_markers "$path" "verification rules live in CONVENTIONS-verification.md" \
@@ -889,7 +889,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_markers "cops/skills/pr-start/SKILL.md" "manifest step" \
     "## 5b. Write the evidence manifest" "Write the \`<details>\` manifest block"
   require_markers "cops/skills/pr-start/open-pr.md" "manifest step" \
-    "\`### Before\` then \`### After\` under it" "evidence never holds the PR"
+    "one \`### <name>\` each under it, Before then After" "evidence never holds the PR"
   require_markers "cops/skills/pr-start/SKILL.md" "open-pr.md is read at Step 6" \
     "Read [open-pr.md](open-pr.md) now"
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/open-pr.md; do
@@ -899,7 +899,7 @@ Scratch only" "At most 3 attempts per scenario" "\`not-captured — <reason>\`"
   require_order "cops/skills/pr-start/SKILL.md" "manifest after sweep, before the push" \
     "## 5. Sweep" "## 5b. Write the evidence manifest" "## 6. Push and open the PR"
   require_order "cops/skills/pr-start/open-pr.md" "before and after under the body" \
-    "## 6. Push and open the PR" "\`### Before\` then \`### After\`"
+    "## 6. Push and open the PR" "one \`### <name>\` each under it"
   for path in cops/skills/pr-start/SKILL.md cops/skills/pr-start/open-pr.md \
     cops/skills/pr-start/fix-loop.md CONVENTIONS-evidence.md; do
     forbid_markers "$path" "no evidence branch" "cops-evidence"
