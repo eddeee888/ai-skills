@@ -1,6 +1,6 @@
 # Fallback to a general-purpose subagent
 
-How a skill proceeds when `pr-oracle` or `pr-sidekick` cannot be spawned by name. The skill still hands the work to a subagent: a `general-purpose` one carrying the named agent's contract. Inline is the last resort, not the default.
+How a skill proceeds when `pr-oracle` or `pr-sidekick` cannot be spawned by name. The skill still hands the work to a subagent: a `general-purpose` one carrying the named agent's contract. When a named call fails, inline is the last resort.
 
 This extends `CONVENTIONS-orchestration.md` → "Hand long loops to a subagent". It adds no new decisions to a skill: ordering, gates, retry bounds, and who commits or pushes stay as the skill says.
 
@@ -41,14 +41,14 @@ Act as pr-sidekick for the one scoped job below. Do exactly what it says, in its
 
 ### Oracle preamble
 
-Only when the mode's reference files (`cops/references/pr-oracle/`) are readable on the host. Otherwise there is nothing to carry, so perform the step inline. Mark it `inline (cops plugin isn't installed)`; mark a run under this preamble `fallback` in any mode.
+Only when the mode's reference files (`cops/references/pr-oracle/`) are readable on the host. Otherwise perform the step inline. Mark it `inline (cops plugin isn't installed)`; mark a run under this preamble `fallback` in any mode.
 
 ```
 Act as pr-oracle for the mode(s) below. Read the mode file(s) under the references directory first, then follow their job and output exactly.
 - Never edit product repositories or GitHub. Only `learn-feedback` writes memory, and only under `users/<cops-username>/` and `team/` of the memory root. Never clone, pull, commit, or push memory.
 - Read GitHub only through read-only `gh api` REST calls, never MCP.
-- Never ask the user; flag decisions you cannot support.
-- End with the `loaded:` line and any `promote:`, `conflict:`, or memory suffixes.
+- You can't reach users: flag unsupported decisions; report denied tool calls with `denied:`.
+- End with the `loaded:` line and any `promote:`, `conflict:`, `denied:`, or memory suffixes.
 ```
 
 Pass the oracle fallback `memory-root` and `cops-username` exactly as the SessionStart context gives them. Never pass either to a sidekick fallback.
