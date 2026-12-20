@@ -707,6 +707,8 @@ validate_autopilot() {
   forbid_markers "cops/skills/pr-series/SKILL.md" "series runs every code item on autopilot" "autopilot: yes | no"
   require_markers "cops/skills/pr-series/threads.md" "series runs every code item on autopilot" \
     "while the plan's \`Autopilot:\` line reads \`every code item\`"
+  require_markers "cops/skills/pr-series/threads.md" "thread report-back builds its own problems line" \
+    "any environment or task problem met in steps 2–3, or \`none\`"
   require_markers "$auto" "autopilot.md links the card" 'The card is the only prompt ([autopilot-offer.md](autopilot-offer.md)'
 
   require_markers "$auto" "autopilot PR marking" "-f 'labels[]=autopilot'" \
