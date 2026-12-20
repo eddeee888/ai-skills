@@ -96,4 +96,6 @@ Leave the ticket open. Report one line per item:
 ⏸️ <item text> — stopped: <why>; continue with <what>
 ```
 
+Add `problems: <the item's problems: line>` under any item whose report carried problems other than `none`.
+
 Suggest nothing else.

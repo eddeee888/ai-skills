@@ -20,7 +20,7 @@ In the new thread:
 1. Run /cops:pr-start [--autopilot preapproved] <ticket URL or key> — <item text>
 2. Wait for the PR to merge, with a PR subscription if this host has one; closed without merging → stop and report.
 3. Mark only that item done on the ticket, as the cops:pr-series skill's SKILL.md → "Marking an item done" says.
-4. Report the PR URL and the result to thread <this thread's id> with message_thread.
+4. Report the PR URL and the result and the `problems:` line to thread <this thread's id> with message_thread.
 ```
 
 - **The go-ahead goes by id.** Attach the id of the user's own message OKing the plan, never a paraphrase, so the new thread can read it and pass `--autopilot preapproved` ([pr-start/autopilot.md](../pr-start/autopilot.md) → "Flag and login").
