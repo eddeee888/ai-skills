@@ -79,9 +79,9 @@ gh api -X POST repos/<owner>/<repo>/issues/<number>/assignees -f 'assignees[]=<l
 
 MCP: `issue_write` `update` with `assignees` (`CONVENTIONS-github.md` → "GitHub access").
 
-Report as open-pr.md Step 7 says, adding each stage's result in one line, the open threads (label, `path:line`), held `memory-candidate:` lines, and each `pending: drop`, `stale`, `manual` and `not-captured` scenario, and a `problems:` line; evidence never holds the finish step.
+Report as open-pr.md Step 7 says, adding each stage's result in one line, the open threads (label, `path:line`), held `memory-candidate:` lines, and each `pending: drop`, `stale`, `manual` and `not-captured` scenario, and a `problems:` line; evidence never holds the finish step. End with `gh pr ready <number>`.
 
-`problems:` lists each `denied:` suffix and each other environment or task problem met in the run (a missing file, a failing credential, a tool that failed without an error), or `none`. End with `gh pr ready <number>`.
+`problems:` lists each `denied:` suffix and each other environment or task problem met in the run (a missing file, a failing credential, a tool that failed without an error), or `none`.
 
 ## Stops
 
