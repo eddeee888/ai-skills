@@ -113,6 +113,46 @@ context="$context
 ${writing_notice}COPS writing style: $writing_file
 Read this file before writing text, and pass \`writing-style: $writing_file\` to every pr-oracle call and every pr-sidekick call, or their fallback subagents (a style file, not memory)."
 
+# Where cops:arch-map writes the architecture map, from COPS_ARCHITECTURE_PATH:
+#   unset                      → local:<git top>/ARCHITECTURE.md
+#   local:docs/arch.md         → local:<git top>/docs/arch.md
+#   global:~/arch-maps/        → global:$HOME/arch-maps
+#   anything else              → a notice, then the unset default
+arch_value="${COPS_ARCHITECTURE_PATH:-local:./ARCHITECTURE.md}"
+arch_notice=""
+arch_store=""
+arch_top="$(GIT_TERMINAL_PROMPT=0 git rev-parse --show-toplevel 2>/dev/null || true)"
+case "$arch_value" in *$'\n'* | *$'\r'*) arch_value="invalid" ;; esac
+for attempt in configured default; do
+  case "$arch_value" in
+    local:?*)
+      arch_path="${arch_value#local:}"
+      arch_path="${arch_path#./}"
+      case "$arch_path" in
+        /*) arch_store="local:$arch_path" ;;
+        *) [ -n "$arch_top" ] && arch_store="local:$arch_top/$arch_path" ;;
+      esac
+      if [ -z "$arch_store" ]; then
+        arch_store="local:./$arch_path"
+        arch_notice="${arch_notice}COPS architecture map path is relative: this session isn't in a Git checkout, so resolve it against the checkout root.
+"
+      fi
+      ;;
+    global:?*)
+      arch_path="$(expand_path "${arch_value#global:}")"
+      while [ "${arch_path%/}" != "$arch_path" ] && [ "$arch_path" != / ]; do arch_path="${arch_path%/}"; done
+      case "$arch_path" in /*) arch_store="global:$arch_path" ;; esac
+      ;;
+  esac
+  [ -n "$arch_store" ] && break
+  arch_notice="COPS architecture map setting invalid: COPS_ARCHITECTURE_PATH must be local:<file in the repo> or global:<absolute folder>, so the default applies. At the first COPS skill or agent call this session, tell the user once.
+"
+  arch_value="local:./ARCHITECTURE.md"
+done
+context="$context
+${arch_notice}COPS architecture map: $arch_store
+Pass it unchanged as \`arch-store:\` to every scout-repo call and to cops:arch-map. That is the root map: each package's map is the same file name under its package path. For \`global:<folder>\`, the root map is \`<folder>/<owner>/<repo>/ARCHITECTURE.md\`, with owner and repo from the checkout's origin remote; scout-repo and cops:arch-map add that, never the caller."
+
 if [ "$mode" = cursor ]; then
   if [ -n "$context" ]; then
     printf '{"additional_context":"%s"}\n' "$(json_escape "$context")"

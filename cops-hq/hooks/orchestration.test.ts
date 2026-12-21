@@ -238,6 +238,7 @@ describe('oracle loaded check', () => {
 describe('rule checks', () => {
   const ORACLE = { agent: 'cops:pr-oracle', modes: ['review-pr'], memoryRoot: '/mem' }
   const LEARNING = { agent: 'cops:pr-oracle', modes: ['learn-feedback'], memoryRoot: '/mem' }
+  const MAPPING = { agent: 'cops:pr-oracle', modes: ['arch-map'], memoryRoot: '/mem' }
   const SIDEKICK = { agent: 'cops:pr-sidekick' }
 
   test('flags an oracle writing outside learn-feedback or its memory tree, or running a non-read command', () => {
@@ -254,6 +255,14 @@ describe('rule checks', () => {
     }
     for (const command of ['git push', 'git -C /mem commit -m x', 'rm -rf memory', 'echo x > notes.md', 'gh api -X POST repos/o/r/issues', 'gh pr comment 1 -b hi', 'gh api repos/o/r/issues/1/comments -f body=hi', 'gh api repos/o/r/issues --input body.json', 'git stash', 'git branch -D x', 'git config user.name x', 'gh pr checkout 1']) {
       expect(checkTool({ call: ORACLE, tool: 'Bash', command, tries: 1 })).toEqual([`ran a non-read command: ${command}`])
+    }
+  })
+
+  test('flags an arch-map oracle writing a map, and lets it read the tree at a ref', () => {
+    expect(checkTool({ call: MAPPING, tool: 'Write', path: '/repo/ARCHITECTURE.md', tries: 0 })).toEqual(['wrote /repo/ARCHITECTURE.md outside a learn-feedback call'])
+    expect(checkTool({ call: MAPPING, tool: 'Write', path: '/mem/maps/o/r.md', tries: 0 })).toEqual(['wrote /mem/maps/o/r.md outside a learn-feedback call'])
+    for (const command of ['git ls-tree -r --name-only origin/main', 'git show origin/main:package.json', 'git grep -n listen origin/main', 'git cat-file -e abc123']) {
+      expect(checkTool({ call: MAPPING, tool: 'Bash', command, tries: 1 })).toEqual([])
     }
   })
 

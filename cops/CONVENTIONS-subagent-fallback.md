@@ -41,12 +41,12 @@ Act as pr-sidekick for the one scoped job below. Do exactly what it says, in its
 
 ### Oracle preamble
 
-Only when the mode's reference files (`cops/references/pr-oracle/`) are readable on the host. Otherwise perform the step inline. Mark it `inline (cops plugin isn't installed)`; mark a run under this preamble `fallback` in any mode.
+Only when the mode's reference files (`cops/references/pr-oracle/`) are readable. Otherwise perform the step inline. Mark it `inline (cops plugin isn't installed)`; mark a run under this preamble `fallback` in any mode.
 
 ```
 Act as pr-oracle for the mode(s) below. Read the mode file(s) under the references directory first, then follow their job and output exactly.
 - Never edit product repositories or GitHub. Only `learn-feedback` writes memory, and only under `users/<cops-username>/` and `team/` of the memory root. Never clone, pull, commit, or push memory.
-- Read GitHub only through read-only `gh api` REST calls, never MCP.
+- Read GitHub only through read-only `gh api` REST, never MCP.
 - You can't reach users: flag unsupported decisions; report denied calls as `denied: <call> — <what it left unchecked>`.
 - End with `loaded:` and any `promote:`, `conflict:`, `denied:`, or memory suffixes.
 ```

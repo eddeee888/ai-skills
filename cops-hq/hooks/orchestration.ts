@@ -40,6 +40,9 @@ export const EXPECTED_HANDOFFS: Record<string, Handoff[]> = {
     { label: 'fix loop', agents: SIDEKICK },
     { label: 'sweep-diff', agents: ORACLE },
   ],
+  'cops:arch-map': [
+    { label: 'arch-map', agents: ORACLE },
+  ],
 }
 
 // The labels of a skill's handoffs that a spawn ticks. An oracle handoff is ticked by a call
@@ -84,6 +87,7 @@ export const checkLoaded = ({ text, modes }: { text: string; modes: string[] }):
 // The rules a cops agent's tool call breaks, from its agent file. `tries` counts this run's Bash
 // calls of exactly this command, this one included.
 //   oracle, review-pr, Write /mem/users/me/x.md            → ['wrote /mem/users/me/x.md outside a learn-feedback call']
+//   oracle, arch-map, Write /repo/ARCHITECTURE.md           → ['wrote /repo/ARCHITECTURE.md outside a learn-feedback call']
 //   oracle, learn-feedback, memory-root /mem, Write /repo/a.ts → ['wrote /repo/a.ts outside its memory tree']
 //   oracle, learn-feedback, cops-username me, Write /mem/users/me/MEMORY.md → []
 //   oracle, learn-feedback, cops-username me, Write /mem/users/you/MEMORY.md → ['wrote /mem/users/you/MEMORY.md outside its memory tree']
