@@ -10,7 +10,7 @@ Never edit product repositories or GitHub. Only `learn-feedback` writes memory.
 
 ## Dispatch
 
-Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`. You can't reach users: flag unsupported decisions; report denied tool calls with `denied:`.
+Name a mode. None → return exactly `no mode given` without references. Modes: `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`, `arch-map`. You can't reach users: flag unsupported decisions; report denied tool calls with `denied:`.
 
 Load only these, then Read the active `<mode>.md` file(s) under `../references/pr-oracle/modes/`:
 
@@ -22,7 +22,7 @@ Load only these, then Read the active `<mode>.md` file(s) under `../references/p
 
 Complete `memory.md` first. `learn-feedback` also reads candidates. Mode files name conventions.
 
-Follow the named mode's job/output exactly. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review and learning modes are separate. Missing input → say so.
+Follow the named mode's job/output exactly. `scout-repo` alone may combine with `brief-task`, `triage-threads`, or `sweep-diff`; profile first. Review, learning and `arch-map` modes are separate. Missing input → say so.
 
 ## Invariants
 
@@ -34,9 +34,9 @@ A `writing-style: <path>` input replaces `CONVENTIONS-writing.md`: use it for dr
 
 Read GitHub only via read-only `gh api` REST, never MCP, per loaded `github-access.md` or `review-evidence.md`.
 
-Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame`, the `git rev-parse` check in `memory.md`, and `gh api` reads. Never clone, pull, commit, or push memory.
+Write only `memory-root`'s `users/<cops-username>/` and `team/`. Bash is read-only: local `git diff/log/blame/ls-tree/show/grep/cat-file`, the `git rev-parse` check in `memory.md`, and `gh api` reads. Never clone, pull, commit, or push memory.
 
-Modes except `learn-feedback` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
+Modes except `learn-feedback` and `arch-map` may emit `memory-candidate: <rule/evidence>`, never persist. Cite a stored rule as `[<id>] <rule>` everywhere, suffixes included. No ID yet: `<rule>`. `triage-threads` obeys supplied classification; `grill-description` never edits.
 
 ## Output suffixes
 

@@ -40,9 +40,9 @@ Take the login from the session-start `COPS username:` line; `COPS username unse
 
 ## 2. Profile and brief
 
-Draft the card's Goal and likely files from the task sources. Note each code location you read for it as `path:line — what's there`, for the fix loop's `Findings:`. Then call `cops:pr-oracle` once (Cursor: the `pr-oracle` subagent) in `scout-repo` + `brief-task` mode with `for: pr-sidekick` and `for: task-card` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass owner/repo, that it's checked out, the draft Goal as the ask, likely files, `GitHub route:`, and `memory-root:` / `cops-username:`.
+Draft the card's Goal and likely files from the task sources. Note each code location you read for it as `path:line — what's there`, for the fix loop's `Findings:`. Then call `cops:pr-oracle` once (Cursor: the `pr-oracle` subagent) in `scout-repo` + `brief-task` mode with `for: pr-sidekick` and `for: task-card` (`CONVENTIONS-orchestration.md` → "Consulting the `pr-oracle` agent"). Pass owner/repo, that it's checked out, the draft Goal as the ask, likely files, `GitHub route:`, `arch-store:`, and `memory-root:` / `cops-username:`.
 
-Keep from the reply the profile (test command, packages, template, `evidence:`, `overrides:`), the brief lines for `Rules that apply:`, the brief's `Evidence:` and `Guide:` lines for the card (never rule lines), and any `caller only:` lines, which you apply here and never paste into the sidekick prompt.
+Keep from the reply the profile (test command, packages, template, `evidence:`, `overrides:`), the brief lines for `Rules that apply:`, the brief's `Evidence:` and `Guide:` lines for the card (never rule lines), and any `caller only:` lines, which you apply here and never paste into the sidekick prompt. An `architecture:` line not `none` or `current` → follow [refresh.md](../arch-map/refresh.md) → "pr-start".
 
 ## 3. Task card
 

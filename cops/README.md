@@ -16,6 +16,7 @@ Which skill fits depends on whose PR it is and where it is in review. In lifecyc
 | Your PR, before anyone comments | [`pr-note`](skills/pr-note/SKILL.md) | Leaves `Note:` / `Drive-by:` reasoning on your own PR. Run it last, on the final diff. |
 | Your PR, reviewers have commented | [`pr-address`](skills/pr-address/SKILL.md) | Addresses unresolved review threads on your PR. |
 | A ticket with a task list, one PR per item | [`pr-series`](skills/pr-series/SKILL.md) | Plans the open items of a GitHub issue checklist, Jira subtasks or a plain list as code, setting or verify-only, then, once you OK the plan, runs `pr-start` per code item, waits for each PR to merge and marks it done. Every code item runs as `--autopilot preapproved` unless you turn the plan's `Autopilot:` line off; you still confirm each card, and can turn autopilot down there. Inside a Claude or Cursor project, code items run in threads or cloud agents as the plan chooses (one per item or one for the list), while settings and checks stay in the session; anywhere else everything runs one after another in the same session. The ticket stays open. |
+| Any time, to see how the repo fits together | [`arch-map`](skills/arch-map/SKILL.md) | Draws Mermaid architecture maps, one mode a run: `components` for services such as an API or a Lambda (each one's inputs, handlers and the external services it calls, plus a system view of how they connect), `code` for libraries and tools such as a code generator (entry → stages → generated files). Asks which mode when you don't name one. Each package gets its own map file, and the root one holds the system view and an index; by default `ARCHITECTURE.md`, or where [`COPS_ARCHITECTURE_PATH`](#architecture-map) says. `pr-start` refreshes a stale `global:` map by itself; `pr-wrap-up` updates a stale `local:` map in the PR that made it stale, asking first unless on autopilot. |
 | Any time, to check the setup | [`cops-doctor`](skills/cops-doctor/SKILL.md) | Reports whose memory loads, how full each `MEMORY.md` is, and whether `pr-oracle` and `pr-sidekick` start by name; `--verbose` adds the status line text, the memory folder and files, uncommitted or unpushed memory changes, model tiers, and the writing-style file. Each item shows ✅ or which setting fixes it. Read-only. |
 
 ### Autopilot
@@ -57,7 +58,7 @@ The status line, the rule band and the COPS HQ pane live in a separate plugin, [
 
 ## Agents
 
-- [`agents/pr-oracle.md`](agents/pr-oracle.md) — briefs, checks, reviews, and drafts author notes without editing code or GitHub. Its eight modes lazy-load only their dependencies: active-memory modes load `memory.md`, operational GitHub modes load `github-access.md`, review modes load `review-evidence.md`, and only `learn-feedback` loads `learning.md` or writes memory.
+- [`agents/pr-oracle.md`](agents/pr-oracle.md) — briefs, checks, reviews, and drafts author notes without editing code or GitHub. Its nine modes lazy-load only their dependencies: active-memory modes load `memory.md`, operational GitHub modes load `github-access.md`, review modes load `review-evidence.md`, and only `learn-feedback` loads `learning.md` or writes memory.
   - **Memory:** a session-start hook resolves the configured path, verifies it is a folder inside a Git repository, and passes it and the configured `COPS_USERNAME` into oracle calls. The oracle is the only agent that reads memory. Under the memory folder, personal active rules are in `users/<COPS_USERNAME>/MEMORY.md`, reviewer-derived inactive candidates in `candidates.md`, and explicitly shared rules in `team/MEMORY.md`. Each rule starts with a permanent ID (`[U-014]` personal, `[C-…]` candidate, `[T-…]` team) that is never reused; a promoted candidate keeps its number (`[C-007]` → `[U-007]`), and oracle replies and the **Rules** tab show it.
   - **Consent:** operational modes may suggest `memory-candidate:` but never persist it. Skills call `learn-feedback` separately only after explicit user intent. Direct user rules may become active immediately; reviewer candidates require explicit promotion; team writes require `record-team:`.
   - **One-repo rules aren't remembered.** The oracle suggests that repo's
@@ -161,6 +162,25 @@ Everything COPS writes — PR comments, replies, descriptions, commit messages, 
 - **Precedence is unchanged.** Your ask in the conversation, the repo's `CLAUDE.md`, and remembered rules still win over the style file.
 - **Unset → the default.** The hook still prints the default file's path, so the default and your file reach the same places. Set but unreadable → the hook prints `COPS writing style unavailable` plus the default path, and the skill tells you once.
 - **Cloud sessions** need the file inside the container, e.g. in an added repository such as `/home/user/agent-memory/writing-style.md`.
+
+### Architecture map
+
+`/cops:arch-map` writes one map file per package, plus a root map with the system view and an index of the package maps (a single-package repo has only the root map). `COPS_ARCHITECTURE_PATH` says where:
+
+- **`local:<file>`**, a path relative to the repo root, e.g. `local:./docs/architecture.md`. The root map is that file and each package's is the same path under the package, e.g. `packages/api/docs/architecture.md`. Each map is a marked section of its file, committed with the code it describes. Unset → `local:./ARCHITECTURE.md`.
+- **`global:<folder>`**, absolute, `~/…`, or `$HOME/…`, e.g. `global:~/arch-maps/`. The root map is `<folder>/<owner>/<repo>/ARCHITECTURE.md` and each package's is `<folder>/<owner>/<repo>/<package path>/ARCHITECTURE.md`, drawn from the default branch, and COPS never commits them.
+
+```json
+{
+  "env": {
+    "COPS_ARCHITECTURE_PATH": "global:~/arch-maps/"
+  }
+}
+```
+
+Each map file starts with the command that regenerates it: `/cops:arch-map components packages/api` for one package, `/cops:arch-map components .` for the root's system view and index alone, or `/cops:arch-map components` (or `code`) for every map.
+
+The session-start hook prints `COPS architecture map: local:<absolute root map> | global:<absolute folder>`. An invalid value prints `COPS architecture map setting invalid` and uses the default.
 
 ### Workspace memory
 

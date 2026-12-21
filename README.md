@@ -31,6 +31,7 @@ AI skills kit — a plugin marketplace for Claude Code and Cursor.
 - [`pr-note`](cops/skills/pr-note/SKILL.md) — leaves inline notes explaining choices on your own PR.
 - [`pr-address`](cops/skills/pr-address/SKILL.md) — addresses unresolved review threads on your PR.
 - [`pr-series`](cops/skills/pr-series/SKILL.md) — works through a ticket's task list (GitHub issue checklist, Jira subtasks or a plain list), one PR per item, marking each done once its PR merges.
+- [`arch-map`](cops/skills/arch-map/SKILL.md) — draws Mermaid architecture maps of the repo, one per package, in `components` or `code` mode, kept current by `pr-start` and `pr-wrap-up`.
 - [`cops-doctor`](cops/skills/cops-doctor/SKILL.md) — reports whether COPS is set up: whose memory loads, how full it is, and the agents; `--verbose` adds the memory folder, changes, models and writing style. Read-only.
 
 #### Agents
@@ -152,6 +153,10 @@ Any model name the host accepts for a subagent works; `inherit` runs on the sess
 ### Writing style
 
 COPS writes PR comments, descriptions, commits, and reports in the style of [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md). To use your own, set `COPS_WRITING_STYLE` to a Markdown file: absolute, `~/…`, or `$HOME/…` ([Writing style](cops/README.md#writing-style)). Your file replaces the default rules; labels, signatures, and PR body sections still apply. The session-start hook always prints `COPS writing style: <path>` (your file, or the default when unset), and adds `COPS writing style unavailable` when your file can't be read.
+
+### Architecture map
+
+`/cops:arch-map` writes one map per package plus a root map with the system view, where `COPS_ARCHITECTURE_PATH` names: `local:<file in the repo>` (default `local:./ARCHITECTURE.md`, and the same path under each package) or `global:<folder>`, where each repo's root map is `<folder>/<owner>/<repo>/ARCHITECTURE.md` ([Architecture map](cops/README.md#architecture-map)). The session-start hook prints `COPS architecture map: <value>`, and `COPS architecture map setting invalid` when the value can't be used.
 
 ### Putting it together
 

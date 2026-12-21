@@ -159,27 +159,27 @@ validate_autopilot_chain() {
 # Run the session-start hook and check its `COPS models:` line for each tier setting.
 validate_memory_context_models() {
   local script="$ROOT/cops/hooks/memory-context.sh" out expected
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u COPS_MEMORY_PATH \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MODEL_DEEP -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   expected="COPS models: light=haiku standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "unset COPS_MODEL_* on Claude Code must print '$expected'; got: $out"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_LIGHT=inherit \
     COPS_MODEL_STANDARD='' COPS_MODEL_DEEP='b c' bash "$script" claude 2>&1)"
   expected="COPS models: light=inherit standard=sonnet deep=opus"
   printf '%s\n' "$out" | grep -Fxq "$expected" ||
     fail "$script" "set, empty, and invalid COPS_MODEL_* must print '$expected'; got: $out"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME=octocat bash "$script" claude 2>&1)"
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME=octocat bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -Fxq "COPS username: octocat" ||
     fail "$script" "COPS_USERNAME=octocat with memory off must print 'COPS username: octocat'; got: $out"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME='bad name' bash "$script" claude 2>&1)"
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_USERNAME='bad name' bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -q '^COPS username unset:' ||
     fail "$script" "an invalid COPS_USERNAME must print a line starting 'COPS username unset:'; got: $out"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH -u COPS_USERNAME \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH -u COPS_USERNAME \
     -u CLAUDE_PLUGIN_OPTION_USERNAME bash "$script" claude 2>&1)"
   ! printf '%s' "$out" | grep -Fq "only team memory" ||
     fail "$script" "memory off with no COPS_USERNAME must not claim team memory is used; got: $out"
-  out="$(env -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MODEL_LIGHT -u COPS_MODEL_STANDARD -u COPS_MEMORY_PATH \
     -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MODEL_DEEP=d bash "$script" cursor 2>&1)"
   expected='light=inherit standard=inherit deep=d'
   printf '%s' "$out" | grep -Fq "$expected" && printf '%s' "$out" | jq -e .additional_context >/dev/null 2>&1 ||
@@ -189,17 +189,17 @@ validate_memory_context_models() {
 # Run the session-start hook and check its writing-style lines: the default path when unset, the user's path when readable, a notice plus the default path otherwise.
 validate_memory_context_writing_style() {
   local script="$ROOT/cops/hooks/memory-context.sh" out dir default_style
-  out="$(env -u COPS_WRITING_STYLE -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_WRITING_STYLE -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
   default_style="$(cd "$ROOT/cops" && pwd -P)/CONVENTIONS-writing.md"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $default_style" ||
     fail "$script" "unset COPS_WRITING_STYLE must print the plugin's default style path $default_style; got: $out"
   dir="$(mktemp -d)"
   printf '# style\n' >"$dir/style.md"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/style.md" \
     bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -Fxq "COPS writing style: $(cd "$dir" && pwd -P)/style.md" ||
     fail "$script" "a readable COPS_WRITING_STYLE must print its absolute path; got: $out"
-  out="$(env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
+  out="$(env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_WRITING_STYLE="$dir/missing.md" \
     bash "$script" claude 2>&1)"
   printf '%s' "$out" | grep -Fq "COPS writing style unavailable:" ||
     fail "$script" "a missing COPS_WRITING_STYLE file must print the unavailable notice; got: $out"
@@ -214,12 +214,57 @@ validate_memory_context_root() {
   repo="$(cd "$(mktemp -d)" && pwd -P)"
   git -C "$repo" init -q
   mkdir -p "$repo/notes/users" "$repo/memory/team"
-  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo/notes" bash "$script" claude 2>&1)"
+  out="$(env -u COPS_ARCHITECTURE_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo/notes" bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -Fxq "COPS memory root: $repo/notes" ||
     fail "$script" "a memory folder below a Git repo's top must print 'COPS memory root: $repo/notes'; got: $out"
-  out="$(env -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo" bash "$script" claude 2>&1)"
+  out="$(env -u COPS_ARCHITECTURE_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_MEMORY_PATH="$repo" bash "$script" claude 2>&1)"
   printf '%s\n' "$out" | grep -q '^COPS memory looks one level down:' ||
     fail "$script" "a repo top holding only memory/team/ must print the 'COPS memory looks one level down' line; got: $out"
+  rm -rf "$repo"
+}
+
+# The wrap-up staleness check must look only at this PR's own files, not drift on the base branch.
+validate_arch_refresh() {
+  local refresh="cops/skills/arch-map/refresh.md"
+  require_markers "$refresh" "wrap-up staleness uses the PR's own files" 'git diff --name-only origin/<base>...HEAD'
+  forbid_markers "$refresh" "wrap-up staleness uses the PR's own files" '<built-from> HEAD'
+  require_markers "$refresh" "a refresh checks before it rebuilds and skips an unchanged map" \
+    'check: <range>' 'write nothing and commit nothing'
+  require_markers "cops/references/pr-oracle/modes/arch-map.md" "the same architecture gives the same Mermaid" \
+    '%% built-from: <full sha>' '%% sources: <glob>' 'nodes sorted by ID' 'sorted by source ID, then target ID' 'Quote every label' 'one nested subgraph per called package' 'a verb from this list, and no other word' 'pub/sub, always as a dotted edge' 'Never guessed; none named → no Callers subgraph'
+}
+
+validate_arch_layout() {
+  require_markers "cops/skills/arch-map/SKILL.md" "one mode a run, asked when not named, one map per package" \
+    'Never pick one yourself' '<map-base>/<package path>/<map-file>' '`Regenerate:` line'
+  require_markers "cops/references/pr-oracle/modes/arch-map.md" "one mode a run, asked when not named, one map per package" \
+    'Each call draws one kind of diagram, never both' 'A `code` call never returns it' 'Regenerate: `/cops:arch-map <components | code> <package path>`'
+}
+
+# Run the session-start hook in a scratch Git repo and check its architecture-map line for each COPS_ARCHITECTURE_PATH form.
+validate_memory_context_arch() {
+  local script="$ROOT/cops/hooks/memory-context.sh" out repo
+  repo="$(cd "$(mktemp -d)" && pwd -P)"
+  git -C "$repo" init -q
+  out="$(cd "$repo" && env -u COPS_ARCHITECTURE_PATH -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS architecture map: local:$repo/ARCHITECTURE.md" ||
+    fail "$script" "unset COPS_ARCHITECTURE_PATH must print 'COPS architecture map: local:$repo/ARCHITECTURE.md'; got: $out"
+  out="$(cd "$repo" && env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_ARCHITECTURE_PATH=local:./docs/arch.md \
+    bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS architecture map: local:$repo/docs/arch.md" ||
+    fail "$script" "COPS_ARCHITECTURE_PATH=local:./docs/arch.md must print 'COPS architecture map: local:$repo/docs/arch.md'; got: $out"
+  out="$(cd "$repo" && env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_ARCHITECTURE_PATH='global:~/arch-maps/' \
+    bash "$script" claude 2>&1)"
+  printf '%s\n' "$out" | grep -Fxq "COPS architecture map: global:$HOME/arch-maps" ||
+    fail "$script" "COPS_ARCHITECTURE_PATH=global:~/arch-maps/ must print 'COPS architecture map: global:$HOME/arch-maps'; got: $out"
+  printf '%s' "$out" | grep -Fq 'resolved to' &&
+    fail "$script" "a global: map must be passed as the folder; only cops:arch-map and scout-repo add <owner>/<repo>/ARCHITECTURE.md; got: $out"
+  out="$(cd "$repo" && env -u COPS_MEMORY_PATH -u CLAUDE_PLUGIN_OPTION_MEMORY_PATH COPS_ARCHITECTURE_PATH=maps \
+    bash "$script" claude 2>&1)"
+  printf '%s' "$out" | grep -q '^COPS architecture map setting invalid:' ||
+    fail "$script" "an invalid COPS_ARCHITECTURE_PATH must print the 'COPS architecture map setting invalid' notice; got: $out"
+  printf '%s\n' "$out" | grep -Fxq "COPS architecture map: local:$repo/ARCHITECTURE.md" ||
+    fail "$script" "an invalid COPS_ARCHITECTURE_PATH must still print the default local map path; got: $out"
   rm -rf "$repo"
 }
 
@@ -436,7 +481,11 @@ validate_budgets() {
     done < <(find "$ROOT/$plugin/skills" -type f -name '*.md' -print0)
     if [ -d "$ROOT/$plugin/references" ]; then
       while IFS= read -r -d '' path; do
-        check_budget "${path#"$ROOT"/}" 1200 "lazy instruction"
+        # arch-map carries the Mermaid layout and sort rules that keep maps diff-stable, so it gets more room.
+        case "$path" in
+          */modes/arch-map.md) check_budget "${path#"$ROOT"/}" 1600 "lazy instruction" ;;
+          *) check_budget "${path#"$ROOT"/}" 1200 "lazy instruction" ;;
+        esac
       done < <(find "$ROOT/$plugin/references" -type f -name '*.md' -print0)
     fi
   done
@@ -1152,6 +1201,9 @@ validate_autopilot_chain
 validate_memory_context_models
 validate_memory_context_writing_style
 validate_memory_context_root
+validate_memory_context_arch
+validate_arch_refresh
+validate_arch_layout
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions
@@ -1175,4 +1227,4 @@ if [ "${#errors[@]}" -ne 0 ]; then
   exit 1
 fi
 
-echo "Validation passed: JSON, shell syntax, convention copies, cops-hq hook copies, orchestration handoffs, session-start model tiers and writing style, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."
+echo "Validation passed: JSON, shell syntax, convention copies, cops-hq hook copies, orchestration handoffs, session-start model tiers, writing style and architecture map, Markdown links/pointers, frontmatter descriptions, word budgets (table above), behavioral contract markers, and the autopilot contract. Normal review workflow: $review_workflow_words/$review_workflow_limit words."

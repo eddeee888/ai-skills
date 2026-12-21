@@ -70,15 +70,15 @@ The autopilot exception to "Suggesting next steps". Once the user confirms a `/c
 
 ## Consulting the `pr-oracle` agent
 
-Skills call it at their named points in modes `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, and `learn-feedback`. At one point combine operational modes: `scout-repo` + `brief-task`, `triage-threads` + `scout-repo`, or `scout-repo` + `sweep-diff`. Review and learning modes are always separate calls.
+Skills call it at their named points in modes `scout-repo`, `triage-threads`, `brief-task`, `sweep-diff`, `grill-description`, `review-pr`, `draft-author-notes`, `learn-feedback`, and `arch-map`. At one point combine operational modes: `scout-repo` + `brief-task`, `triage-threads` + `scout-repo`, or `scout-repo` + `sweep-diff`. Review, learning and `arch-map` modes are always separate calls.
 
 - Claude Code calls `cops:pr-oracle`; Cursor delegates to `pr-oracle` with the mode and every listed input. Foreground or background follows "Hand long loops to a subagent".
 - **Model by tier.** A call takes its mode's tier, or a combined call's highest; a mode's fallback subagent takes the same. Pass the model as "Hand long loops to a subagent" says.
 
   | Tier | For | Modes |
   | --- | --- | --- |
-  | `light` | sorting, extracting, formatting | `brief-task` |
-  | `standard` | reading, summarising, drafting | `scout-repo`, `triage-threads`, `sweep-diff`, `grill-description`, `learn-feedback` |
+  | `light` | sorting, extracting, formatting | `brief-task`, `arch-map` with `check:` |
+  | `standard` | reading, summarising, drafting | `scout-repo`, `triage-threads`, `sweep-diff`, `grill-description`, `learn-feedback`, `arch-map` |
   | `deep` | finding bugs, judging trade-offs | `review-pr`, `draft-author-notes` |
 - **Fallback on failure.** A failed call falls back per "Companion plugin: `cops`", marked per "Handoffs in the final report". Size exempts no call: one-line changes can break remembered rules. Otherwise call every named point; nothing inline replaces `sweep-diff` or `brief-task` as checks of remembered rules.
 - **Advice, not authority.** Current ask and skill rules win, except remembered rules override *Defaults*. Surface memory/current-ask conflicts to the user.
@@ -91,4 +91,4 @@ Skills call it at their named points in modes `scout-repo`, `triage-threads`, `b
 
 Review modes scout repository context, read complete PR evidence, verify new-side changed-line anchors, return structured YAML, and never write GitHub or memory. If the oracle is unavailable but a subagent tool exists, run one general read-only subagent with the oracle mode contract. No subagent capability → run it inline. Never replace review with `sweep-diff`.
 
-Call points: `cops:pr-address` (`triage-threads` + `scout-repo`, `sweep-diff`); `cops:pr-wrap-up` (`scout-repo`, `brief-task`, `grill-description`); `cops:pr-review` (`review-pr`, `sweep-diff`); `cops:pr-note` (`draft-author-notes`); `cops:pr-start` (`scout-repo` + `brief-task`, `sweep-diff`); `oss:issue-analyze` and `oss:issue-create` (`scout-repo`); `oss:issue-verify` (`scout-repo`, `brief-task`); `oss:issue-fix` (`scout-repo`, `brief-task`, `sweep-diff`).
+Call points: `cops:pr-address` (`triage-threads` + `scout-repo`, `sweep-diff`); `cops:pr-wrap-up` (`scout-repo`, `brief-task`, `grill-description`); `cops:pr-review` (`review-pr`, `sweep-diff`); `cops:pr-note` (`draft-author-notes`); `cops:pr-start` (`scout-repo` + `brief-task`, `sweep-diff`); `cops:arch-map` (`arch-map`); `oss:issue-analyze` and `oss:issue-create` (`scout-repo`); `oss:issue-verify` (`scout-repo`, `brief-task`); `oss:issue-fix` (`scout-repo`, `brief-task`, `sweep-diff`).
