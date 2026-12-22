@@ -79,7 +79,9 @@ gh api -X POST repos/<owner>/<repo>/issues/<number>/assignees -f 'assignees[]=<l
 
 MCP: `issue_write` `update` with `assignees` (`CONVENTIONS-github.md` → "GitHub access").
 
-Report as open-pr.md Step 7 says, adding each stage's result in one line, the open threads (label, `path:line`), held `memory-candidate:` lines, and each `pending: drop`, `stale`, `manual` and `not-captured` scenario; evidence never holds the finish step. End with `gh pr ready <number>`.
+Report as open-pr.md Step 7 says, adding each stage's result in one line, the open threads (label, `path:line`), held `memory-candidate:` lines, and each `pending: drop`, `stale`, `manual` and `not-captured` scenario, and a `problems:` line; evidence never holds the finish step. End with `gh pr ready <number>`.
+
+`problems:` lists each `denied:` suffix and each other environment or task problem met in the run (a missing file, a failing credential, a tool that failed without an error), or `none`.
 
 ## Stops
 
@@ -88,7 +90,7 @@ Any failure or question ends the run:
 - Leave the PR a draft if one exists, and assign the user as "Finish" does. A stop before the PR exists has nothing to assign.
 - A failed push: push once, with no retry on another route, no remote or branch switch, and no force. Commits stay local. Report `committed locally on <branch>; push failed: <error>` and `git push -u origin <branch>`. No PR exists, so the report ends with that command and skips the resume line below.
 - Don't retry the stage, start a later one, or undo what was already pushed or posted.
-- Report the stage reached, what stopped it, what was pushed and posted so far, the held `memory-candidate:` lines, and the command that picks up from there (`/cops:pr-address`, `/cops:pr-wrap-up`, …).
+- Report the stage reached, what stopped it, what was pushed and posted so far, the held `memory-candidate:` lines, the `problems:` line ("Finish"), and the command that picks up from there (`/cops:pr-address`, `/cops:pr-wrap-up`, …).
 - End with: `Say "resume the rest with autopilot" to continue on autopilot` ([resume.md](resume.md)), except after a failed push.
 
 ## Handoffs
