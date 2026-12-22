@@ -232,6 +232,16 @@ validate_arch_refresh() {
     'check: <range>' 'write nothing and commit nothing'
   require_markers "cops/references/pr-oracle/modes/arch-map.md" "the same architecture gives the same Mermaid" \
     '%% built-from: <full sha>' '%% sources: <glob>' 'nodes sorted by ID' 'sorted by source ID, then target ID' 'Quote every label' 'one nested subgraph per called package' 'a verb from this list, and no other word' 'pub/sub, always as a dotted edge' 'Never guessed; none named → no Callers subgraph'
+  require_markers "cops/references/pr-oracle/modes/arch-map.md" "components mode draws one node per HTTP endpoint" \
+    'one node per HTTP endpoint' 'Never a wildcard, a method list or a group of handlers' 'one nested subgraph per full mount prefix' 'one `/api/pets` group, never groups inside groups' \
+    'sorted by path, then method' "called packages' endpoints included" "HTTP routes aren't inputs" 'are never callers' 'with two or more gets one edge to that group' 'drawn from every endpoint it guards' \
+    'is replaced, not kept' \
+    "that package's ID, and \`System\` draws it once" \
+    "a prefix named \`callers\`, \`inputs\`, \`external\` or \`root\`" \
+    "the verb of an endpoint's outside call" \
+    "or, with no source folder, its root-level source files singly"
+  forbid_markers "cops/references/pr-oracle/modes/arch-map.md" "components mode draws one node per HTTP endpoint" \
+    'post_pets_route' 'server_graphql_route' 'GET, POST /'
 }
 
 validate_arch_layout() {
@@ -483,7 +493,7 @@ validate_budgets() {
       while IFS= read -r -d '' path; do
         # arch-map carries the Mermaid layout and sort rules that keep maps diff-stable, so it gets more room.
         case "$path" in
-          */modes/arch-map.md) check_budget "${path#"$ROOT"/}" 1600 "lazy instruction" ;;
+          */modes/arch-map.md) check_budget "${path#"$ROOT"/}" 1910 "lazy instruction" ;;
           *) check_budget "${path#"$ROOT"/}" 1200 "lazy instruction" ;;
         esac
       done < <(find "$ROOT/$plugin/references" -type f -name '*.md' -print0)
