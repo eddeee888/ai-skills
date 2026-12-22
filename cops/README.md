@@ -16,7 +16,7 @@ Which skill fits depends on whose PR it is and where it is in review. In lifecyc
 | Your PR, before anyone comments | [`pr-note`](skills/pr-note/SKILL.md) | Leaves `Note:` / `Drive-by:` reasoning on your own PR. Run it last, on the final diff. |
 | Your PR, reviewers have commented | [`pr-address`](skills/pr-address/SKILL.md) | Addresses unresolved review threads on your PR. |
 | A ticket with a task list, one PR per item | [`pr-series`](skills/pr-series/SKILL.md) | Plans the open items of a GitHub issue checklist, Jira subtasks or a plain list as code, setting or verify-only, then, once you OK the plan, runs `pr-start` per code item, waits for each PR to merge and marks it done. Every code item runs as `--autopilot preapproved` unless you turn the plan's `Autopilot:` line off; you still confirm each card, and can turn autopilot down there. Inside a Claude or Cursor project, code items run in threads or cloud agents as the plan chooses (one per item or one for the list), while settings and checks stay in the session; anywhere else everything runs one after another in the same session. The ticket stays open. |
-| Any time, to see how the repo fits together | [`arch-map`](skills/arch-map/SKILL.md) | Draws Mermaid architecture maps, one mode a run: `components` for services such as an API or a Lambda (each one's HTTP endpoints, one node per method and full path, its other inputs and handlers, and the external services it calls, plus a system view of how they connect), `code` for libraries and tools such as a code generator (entry → stages → generated files). Asks which mode when you don't name one. Each package gets its own map file, and the root one holds the system view and an index; by default `ARCHITECTURE.md`, or where [`COPS_ARCHITECTURE_PATH`](#architecture-map) says. `pr-start` refreshes a stale `global:` map by itself; `pr-wrap-up` updates a stale `local:` map in the PR that made it stale, asking first unless on autopilot. |
+| Any time, to see how the repo fits together | [`arch-map`](skills/arch-map/SKILL.md) | Draws Mermaid architecture maps, one mode a run: `components` for services such as an API or a Lambda (each one's HTTP endpoints, one node per method and full path, its other inputs and handlers, and the external services it calls, plus a system view of how they connect), `code` for libraries and tools such as a code generator (entry → stages → generated files). `components --path` maps [one endpoint or a prefix](#one-endpoint-or-a-prefix) instead. Asks which mode when you don't name one. Each package gets its own map file, and the root one holds the system view and an index; by default `ARCHITECTURE.md`, or where [`COPS_ARCHITECTURE_PATH`](#architecture-map) says. `pr-start` refreshes a stale `global:` map by itself; `pr-wrap-up` updates a stale `local:` map in the PR that made it stale, asking first unless on autopilot, and offers a map for an endpoint or API the PR adds or edits that has none. |
 | Any time, to check the setup | [`cops-doctor`](skills/cops-doctor/SKILL.md) | Reports whose memory loads, how full each `MEMORY.md` is, and whether `pr-oracle` and `pr-sidekick` start by name; `--verbose` adds the status line text, the memory folder and files, uncommitted or unpushed memory changes, model tiers, and the writing-style file. Each item shows ✅ or which setting fixes it. Read-only. |
 
 ### Autopilot
@@ -179,6 +179,21 @@ Everything COPS writes — PR comments, replies, descriptions, commit messages, 
 ```
 
 Each map file starts with the command that regenerates it: `/cops:arch-map components packages/api` for one package, `/cops:arch-map components .` for the root's system view and index alone, or `/cops:arch-map components` (or `code`) for every map.
+
+#### One endpoint or a prefix
+
+`/cops:arch-map components --path <pattern>` maps one endpoint, or every endpoint under a prefix, with each module it passes through inside its deployed component: middleware, services, clients, repositories. The map stops at datastores, queues, external APIs and the repo's other deployables. It is written next to the code:
+
+| Pattern | Maps | Written to, for example |
+| --- | --- | --- |
+| `--path "POST /pets/:id/adopt"` | that one endpoint | `src/handlers/pets/adoptPet.ARCHITECTURE.md` |
+| `--path /pets/:id/adopt` | every method on that path | next to the handler, or next to the router when the methods have several handler files |
+| `--path /pets` | every endpoint under `/pets`, never `/petstore` | `src/routers/pets.ARCHITECTURE.md` |
+
+- An `index.*` handler or router gets `ARCHITECTURE.md` in its own folder. With a `global:` store, the map has the same relative path in the map folder.
+- A pattern that matches nothing, or a file that already holds a different map, stops the run and writes nothing. The root and package maps never change.
+- With a `local:` store, `pr-wrap-up` offers to generate the maps a PR is missing: one per endpoint it adds or edits, or the `components` map of an API it adds. On autopilot it creates none and lists the commands in its report.
+- `pr-start` and `pr-wrap-up` keep these maps current like the others. A map whose endpoint is gone is reported and kept, for you to delete or move.
 
 The session-start hook prints `COPS architecture map: local:<absolute root map> | global:<absolute folder>`. An invalid value prints `COPS architecture map setting invalid` and uses the default.
 
