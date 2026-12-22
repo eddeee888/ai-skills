@@ -265,6 +265,10 @@ validate_arch_path() {
     'whose methods live in several handler files** → the router file' '`adoptPet.ts` → `adoptPet.ARCHITECTURE.md`' \
     '`index.*` → `ARCHITECTURE.md`' 'never the root map, `System`, or a package map' \
     'Regenerate: `/cops:arch-map components --path "<pattern>"`'
+  require_markers "$mode" "a filtered map's Regenerate: line keeps the package paths passed" \
+    '`packages:` other than `all` → append those paths after the pattern'
+  require_markers "$refresh" "a filtered map's refresh reuses its Regenerate: line's package paths" \
+    '`packages:` the package paths after that pattern' 'keep the old `Regenerate:` line'
   require_markers "$mode" "a filtered map draws every module and stops at the component's edge" \
     'one node per source file' 'Draw a module several endpoints share once' 'stop where a call leaves the package' \
     'only services that call a matched endpoint directly' '`sources:` lists files singly' \

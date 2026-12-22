@@ -24,7 +24,7 @@ git grep --untracked -lE -e '^Regenerate: .* --path ' -- '*ARCHITECTURE.md'
 Refresh the stale ones with the steps above, in calls of their own:
 
 - **Check** → one call for all of them, with their files as `path:` and no `packages:` ([arch-map-path.md](../../references/pr-oracle/modes/arch-map-path.md) → "Check").
-- **Rebuild** → one call per changed map, with `mode: components`, `path:` the pattern from its own `Regenerate:` line, and `packages:` the package holding the file, or `all` in a single-package repository. Write it as SKILL.md → "Writing a filtered map" says.
+- **Rebuild** → one call per changed map, with `mode: components`, `path:` the pattern from its own `Regenerate:` line, and `packages:` the package paths after that pattern; none → the package holding the file, or `all` in a single-package repository. Write it as SKILL.md → "Writing a filtered map" says, but keep the old `Regenerate:` line in the new block, so a package the refresh picked is never added to it.
 - **`no match`** → the endpoint was removed or renamed. Keep the file and report it: `<file> maps --path "<pattern>", which matches no endpoint now; delete it or move it.` Never delete it yourself.
 - **The map comes back under another `file:`** → the handler or router moved. Write the new file, keep the old one, and report the old one the same way, naming the new file.
 

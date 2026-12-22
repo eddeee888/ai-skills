@@ -50,6 +50,8 @@ As in "The map files", with the heading `## Architecture map — components` and
 Regenerate: `/cops:arch-map components --path "<pattern>"`
 ```
 
+`packages:` other than `all` → append those paths after the pattern, as passed and space-separated, inside the backticks: `--path "/pets" packages/api-a`.
+
 ## Check
 
 With `check:`, `path:` names one or more filtered map files, relative to `map-base:`. For each, read the map and `git diff <range> -- <its sources>`, and build nothing. Return one line per map: `- <file> — changed | unchanged`. A map is `changed` when the hunks add, remove or rename something it shows or should: a matched endpoint, a module, a call between them, an outside call or its verb, or a caller. Can't tell → `changed`.
