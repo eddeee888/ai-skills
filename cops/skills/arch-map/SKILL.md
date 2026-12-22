@@ -13,7 +13,7 @@ Each package gets its own map file, and the root map holds the `System` view and
 
 `/cops:arch-map [components | code] [<package path> …]`
 
-- **A mode** → one kind of diagram this run, never both: `components` for what is deployed or serves requests (an API, a Lambda, a worker) and the `System` view; `code` for libraries and tools (a code generator, a CLI). Packages of the other kind are left out.
+- **A mode** → one kind of diagram this run, never both: `components` for what is deployed or serves requests (an API, a Lambda, a worker), with one node per HTTP endpoint (method and full path), and the `System` view; `code` for libraries and tools (a code generator, a CLI). Packages of the other kind are left out.
 - **No mode** → ask, as one question: `Map components (services and the system view) or code (libraries and tools)?` Never pick one yourself.
 - **Package paths** → map only those, as `packages:`. None → `packages: all`. Other packages' maps stay as they are.
 - **`.`** → the root map alone: `components` redraws `System` from the package maps already written and rebuilds the index, remapping no package; `code` only rebuilds the index, with no oracle call.

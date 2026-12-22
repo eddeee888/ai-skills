@@ -4,7 +4,7 @@ Build or refresh the architecture map: Mermaid diagrams of what each package tak
 
 Input: `owner/repo`, checkout path, `ref:` (the commit to map), `mode:` (`components` or `code`), `packages:` (paths, or `all`), `map-base:` and `map-file:`. Or, for a check only: `check: <git range>`, `packages:`, `map-base:` and `map-file:` ("Check before a rebuild").
 
-The root map is `<map-base>/<map-file>`; each package's map is `<map-base>/<package path>/<map-file>`. Read the ones that exist, and keep their IDs for everything that didn't change.
+The root map is `<map-base>/<map-file>`; each package's map is `<map-base>/<package path>/<map-file>`. Read the ones that exist, and keep their IDs for everything that didn't change. A node these rules don't draw, such as a wildcard route or a group of handlers, is replaced, not kept.
 
 ## Read only at `ref`
 
@@ -14,7 +14,7 @@ Read only what the map needs, found by the role a file plays, never by known fil
 
 Read in a few large calls: list the tree once, find each kind of registration, client or endpoint with one `git grep` across all packages, and pass many paths to one `git show`. Every call re-sends what was read, so the call count drives the cost. A batched search still covers each package's whole source and every form its framework offers (`all`, `route`, not only `get`), and follows helpers passed the server or router into their files.
 
-An address from config, such as an environment variable, is followed to its value in deploy, proxy or container config. When it reaches a package of this repo, the edge goes to that package's input node, under its ID there (`app_spa --> server_graphql_route`). Only an address that leaves the repo is external; one you can't resolve is labelled with the variable's name, e.g. `{{"PAYMENTS_URL"}}`.
+An address from config, such as an environment variable, is followed to its value in deploy, proxy or container config. When it reaches a package of this repo, the edge goes to that package's endpoint or other input node, under its ID there (`app_spa --> server_post_graphql`). Only an address that leaves the repo is external; one you can't resolve is labelled with the variable's name, e.g. `{{"PAYMENTS_URL"}}`.
 
 ## One mode per call
 
@@ -34,20 +34,20 @@ Both are `flowchart LR`. Node IDs are stable `snake_case` from the names (`pets_
 The same architecture always gives the same text, so a refresh diff shows only what moved:
 
 - One node or edge per line.
-- Inside each subgraph, nodes sorted by ID, before any nested subgraph. Subgraphs in the order below.
+- Inside each subgraph, nodes sorted by ID, before any nested subgraph; HTTP endpoints sorted by path, then method. Subgraphs in the order below.
 - Edges after the subgraphs, sorted by source ID, then target ID.
 - No blank lines and no other comments than the `%%` lines in "The map document".
 
 **`components`**: up to four subgraphs per package, left to right in the order of the data.
 
-- **Callers**: only when the repository names who calls an input from outside it, in deploy config, a webhook secret, an allowlist or docs: `third_party_ltd{{"3rdPartyLtd"}}`, with an edge to the input it calls. Never guessed; none named → no Callers subgraph.
-- **Inputs**: HTTP routes `post_pets_route["POST /pets"]`, queues and streams `pet_events_queue[("pet-events")]`, schedules `nightly_schedule[["nightly"]]`, other triggers by name.
-- **The package**: its handlers or modules, never single files.
-- **External**: datastores `pets_table[("pets table")]`, external APIs `stripe_api{{"Stripe API"}}`, buckets, queues it publishes to, what outside the repository listens to those queues (from their subscription config), and the input nodes of other packages of this repo that it calls. Those input nodes sit in one nested subgraph per called package, `<package id>_external_<called package id>`, labelled with the called package's name, after the other External nodes and sorted by that name; inside it, each node keeps its plain route label (`"GET, POST /graphql"`).
+- **Callers**: only a specific service the repository names as calling the package, such as an API, a Lambda, a worker or a pipeline, in deploy config, an auth allowlist, a webhook secret or docs: `third_party_ltd{{"3rdPartyLtd"}}`. Ingress and auth-source names (`gateway`, `public`, `unauthenticated`) are never callers. A caller allowed on every endpoint of a prefix group gets one edge to that group's subgraph; otherwise one edge per endpoint or input it reaches. Never guessed; none named → no Callers subgraph.
+- **Inputs**: queues and streams `pet_events_queue[("pet-events")]`, schedules `nightly_schedule[["nightly"]]`, other triggers by name. HTTP routes aren't inputs.
+- **The package**: one node per HTTP endpoint, route and handler together, for every method and full path (mount prefix plus route path) it registers: `pets_api_get_pets_id["GET /pets/:id"]`, ID `<package id>_<method>_<path>`. Never a wildcard, a method list or a group of handlers; a route registered for any method is `ANY <path>`, and a registered catch-all path is written as registered. Its `at:` line names the handler file. Middleware gets no node: its external calls are drawn from every endpoint it guards. Endpoints sit in one nested subgraph per mount prefix, `<package id>_<prefix id>`, labelled with the prefix and sorted by it; routes with no mount prefix sit in `<package id>_root["/"]`. Workers and other non-HTTP handlers are one node per handler or module, never single files.
+- **External**: datastores `pets_table[("pets table")]`, external APIs `stripe_api{{"Stripe API"}}` (ID: the label in `snake_case`, nothing added), buckets, queues it publishes to, what outside the repository listens to those queues (from their subscription config), and the endpoints or other input nodes of other packages of this repo that it calls, each edge landing on the specific endpoint. Those nodes sit in one nested subgraph per called package, `<package id>_external_<called package id>`, labelled with the called package's name, after the other External nodes and sorted by that name; inside it, each node keeps its own label (`"POST /graphql"`), with no prefix subgraphs.
 
-Anything more than one package uses has one ID in every diagram, named after the resource, not the caller: `postgres_db`, never `server_postgres`. A package of this repo reached as a call target keeps the ID its own diagram gives the input it reaches. These IDs join the diagrams into the `System` view.
+Anything more than one package uses has one ID in every diagram, named after the resource, not the caller: `postgres_db`, never `server_postgres`. A package of this repo reached as a call target keeps the ID its own diagram gives the endpoint or input it reaches. These IDs join the diagrams into the `System` view.
 
-Edges follow the data. An edge with no label calls or triggers its target and gets a response: a request, an RPC, an API read. Every other edge takes a verb from this list, and no other word: `reads`, `writes`, or `reads, writes` for a datastore or bucket; `publishes` for pub/sub, always as a dotted edge, both from a publisher to its queue or topic and from the queue or topic to each listener (`like_lambda_handler -.->|"publishes"| like_events_topic`, `like_events_topic -.->|"publishes"| analytics_system`); `serves` for shipping code or assets. When many calls of one kind share an edge, the label counts them by kind, from one `git grep`, after the verb if there is one: `app_spa -->|"GraphQL: 122 queries, 98 mutations"| server_graphql_route`, `usage_ingest -.->|"publishes: 3 events"| kafka_usage_topic`.
+Edges follow the data, and an endpoint's start at its node. An edge with no label calls or triggers its target and gets a response: a request, an RPC, an API read. Every other edge takes a verb from this list, and no other word: `reads`, `writes`, or `reads, writes` for a datastore or bucket; `publishes` for pub/sub, always as a dotted edge, both from a publisher to its queue or topic and from the queue or topic to each listener (`like_lambda_handler -.->|"publishes"| like_events_topic`, `like_events_topic -.->|"publishes"| analytics_system`); `serves` for shipping code or assets. When many calls of one kind share an edge, the label counts them by kind, from one `git grep`, after the verb if there is one: `app_spa -->|"GraphQL: 122 queries, 98 mutations"| server_post_graphql`, `usage_ingest -.->|"publishes: 3 events"| kafka_usage_topic`.
 
 **`code`**: entry → stages → artifacts. Entries are the `bin`, CLI command, `main` or config loader. Stages are exported functions in call order. Artifacts are what it writes, as `generated_ts[/"generated/*.ts"/]`. Plugin or extension points join with a dotted edge (`-.->`).
 
@@ -78,8 +78,8 @@ The root map of a workspace holds `### System` with its diagram, then `### Packa
 Each diagram carries its own `%%` lines, first in its block:
 
 - `built-from:` the commit it was last drawn at.
-- `sources:` every file the package's diagram was drawn from, as globs: manifests, deploy and proxy config, entry points, handler folders, client modules, and the folders of libraries folded into it. `scout-repo` calls it stale when a later commit touches a match, so prefer `dir/**` to single files.
-- `at:` one line per node that maps to one file or folder, sorted by ID. Leave out nodes that don't.
+- `sources:` every file the package's diagram was drawn from, as globs: manifests, deploy and proxy config, entry points, handler folders, client modules, and the folders of libraries folded into it. `scout-repo` calls it stale when a later commit touches a match, so name the package's manifest and its source folder as `<source folder>/**`, never `<package path>/**`, which holds the map itself; name each file outside the package singly. Leave out the workspace's root manifest and the files of packages it only calls. Sorted by path.
+- `at:` one line per node that maps to one file or folder, sorted by ID. Leave out nodes that don't, and every Callers, Inputs and External node.
 
 A call returns only the files of the packages it was given, plus `System`.
 
