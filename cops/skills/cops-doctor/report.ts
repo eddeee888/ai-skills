@@ -39,13 +39,16 @@ export const parseSession = ({ text }: { text: string }): CopsSession => {
 /** How a COPS agent starts on this host: by name, as a general-purpose subagent, or not at all (inline). */
 export type AgentState = 'ok' | 'fallback' | 'inline'
 
-// The report as text. Default: the memory and agents sections. `verbose` adds a details section.
+// The report as text. Default: the version, memory and agents sections. `verbose` adds a details section.
+// `version` is undefined when the plugin manifest can't be read or names none.
 // `git` is undefined when git can't say; `isWritingStyleFound` says whether the writing-style file exists.
-// configured, { personal: 17 }, both agents ok →
-//   'memory: octocat · self 17/200 ✅ · team 0/200 ✅\nagents: pr-oracle ✅ · pr-sidekick ✅'
-// memory off → 'memory: ❌ off — set COPS_MEMORY_PATH · self skipped · team skipped\nagents: …'
+// version 1.2.3, configured, { personal: 17 }, both agents ok →
+//   'version: cops 1.2.3 ✅\nmemory: octocat · self 17/200 ✅ · team 0/200 ✅\nagents: pr-oracle ✅ · pr-sidekick ✅'
+// no version → 'version: ❌ unknown — reinstall cops\nmemory: …'
+// memory off → 'version: …\nmemory: ❌ off — set COPS_MEMORY_PATH · self skipped · team skipped\nagents: …'
 // verbose → …, '\n\ndetails:\n* status line: memory: octocat · self 17/200 · team 0/200\n* folder: /m ✅\n…'
 export const buildReport = ({
+  version,
   session,
   verbose,
   usage,
@@ -53,6 +56,7 @@ export const buildReport = ({
   isWritingStyleFound,
   agents,
 }: {
+  version?: string
   session: CopsSession
   verbose: boolean
   usage: MemoryUsage
@@ -93,6 +97,7 @@ export const buildReport = ({
     return `${name} unknown`
   }
   const sections = [
+    version ? `version: cops ${version} ✅` : 'version: ❌ unknown — reinstall cops',
     [memoryHeader, ...memoryItems].join(' · '),
     `agents: ${[describeAgent({ name: 'pr-oracle', state: agents.oracle }), describeAgent({ name: 'pr-sidekick', state: agents.sidekick })].join(' · ')}`,
   ].join('\n')

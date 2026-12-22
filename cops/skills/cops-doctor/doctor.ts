@@ -1,5 +1,5 @@
 // Reports whether COPS is set up correctly, from the session-start hook's `COPS …` lines on stdin.
-// Read-only: it reads the MEMORY.md files and runs read-only git commands, and never writes, commits or pushes memory.
+// Read-only: it reads the plugin manifest and the MEMORY.md files and runs read-only git commands, and never writes, commits or pushes memory.
 // Usage: printf '%s\n' '<COPS lines>' | node doctor.ts --pr-oracle=<ok|fallback|inline> --pr-sidekick=<ok|fallback|inline> [--verbose]
 
 import { execFileSync } from 'node:child_process'
@@ -8,6 +8,15 @@ import { countLines } from '../../hooks/status-line.ts'
 import { parseMemoryGit } from '../../hooks/memory-git.ts'
 import { buildReport, parseSession, type AgentState } from './report.ts'
 
+// Both hosts' manifests carry the same version, and an install has both.
+const version = ((): string | undefined => {
+  try {
+    const manifest: { version?: unknown } = JSON.parse(readFileSync(new URL('../../.claude-plugin/plugin.json', import.meta.url), 'utf8'))
+    return typeof manifest.version === 'string' ? manifest.version : undefined
+  } catch {
+    return undefined
+  }
+})()
 const session = parseSession({ text: readFileSync(0, 'utf8') })
 const root = session.memory.state === 'on' ? session.memory.root : undefined
 const lineCount = ({ file }: { file: string }): number | undefined => {
@@ -39,6 +48,7 @@ const agentState = ({ name }: { name: string }): AgentState | undefined => {
   return value === 'ok' || value === 'fallback' || value === 'inline' ? value : undefined
 }
 const report = buildReport({
+  version,
   session,
   verbose: process.argv.includes('--verbose'),
   usage: {
