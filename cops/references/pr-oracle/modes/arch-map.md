@@ -78,7 +78,7 @@ The root map of a workspace holds `### System` with its diagram, then `### Packa
 Each diagram carries its own `%%` lines, first in its block:
 
 - `built-from:` the commit it was last drawn at.
-- `sources:` every file the package's diagram was drawn from, as globs: manifests, deploy and proxy config, entry points, handler folders, client modules, and the folders of libraries folded into it. `scout-repo` calls it stale when a later commit touches a match, so name the package's manifest and its source folder as `<source folder>/**`, never `<package path>/**`, which holds the map itself; name each file outside the package singly. Leave out the workspace's root manifest and the files of packages it only calls. Sorted by path.
+- `sources:` every file the package's diagram was drawn from, as globs: manifests, deploy and proxy config, entry points, handler folders, client modules, and the folders of libraries folded into it. `scout-repo` calls it stale when a later commit touches a match, so name the package's manifest and its source folder as `<source folder>/**`, or, with no source folder, its root-level source files singly, never `<package path>/**`, which holds the map itself; name a folded library's manifest and source the same way, and every other file outside the package singly. Leave out the workspace's root manifest and the files of packages it only calls. Sorted by path.
 - `at:` one line per node that maps to one file or folder, sorted by ID. Leave out nodes that don't, and every Callers, Inputs and External node. In `System`, one line per package node, naming its folder.
 
 A call returns only the files of the packages it was given, plus `System`.
