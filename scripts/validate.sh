@@ -236,7 +236,8 @@ validate_arch_refresh() {
     'one node per HTTP endpoint' 'Never a wildcard, a method list or a group of handlers' 'one nested subgraph per mount prefix' \
     'sorted by path, then method' "HTTP routes aren't inputs" 'are never callers' 'with two or more gets one edge to that group' 'drawn from every endpoint it guards' \
     'is replaced, not kept' \
-    "that package's ID, and \`System\` draws it once"
+    "that package's ID, and \`System\` draws it once" \
+    "a prefix named \`callers\`, \`inputs\`, \`external\` or \`root\`"
   forbid_markers "cops/references/pr-oracle/modes/arch-map.md" "components mode draws one node per HTTP endpoint" \
     'post_pets_route' 'server_graphql_route' 'GET, POST /'
 }
@@ -490,7 +491,7 @@ validate_budgets() {
       while IFS= read -r -d '' path; do
         # arch-map carries the Mermaid layout and sort rules that keep maps diff-stable, so it gets more room.
         case "$path" in
-          */modes/arch-map.md) check_budget "${path#"$ROOT"/}" 1800 "lazy instruction" ;;
+          */modes/arch-map.md) check_budget "${path#"$ROOT"/}" 1840 "lazy instruction" ;;
           *) check_budget "${path#"$ROOT"/}" 1200 "lazy instruction" ;;
         esac
       done < <(find "$ROOT/$plugin/references" -type f -name '*.md' -print0)
