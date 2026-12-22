@@ -267,7 +267,8 @@ validate_arch_path() {
     'Regenerate: `/cops:arch-map components --path "<pattern>"`'
   require_markers "$mode" "a filtered map draws every module and stops at the component's edge" \
     'one node per source file' 'Draw a module several endpoints share once' 'stop where a call leaves the package' \
-    'only services that call a matched endpoint directly' '`sources:` lists files singly'
+    'only services that call a matched endpoint directly' '`sources:` lists files singly' \
+    'each file that mounts a router or registers middleware on the way to one (the server file included)'
   require_markers "$skill" "--path is components only and never replaces another map" \
     'It works with `components` only' 'say no endpoint matches' 'Check every target before writing any' \
     'already holds a different map → stop' 'Leave the root map, its index and every package map alone'

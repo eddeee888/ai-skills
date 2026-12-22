@@ -40,7 +40,7 @@ At most three subgraphs: Callers, the package, External. No Inputs, and no subgr
 
 Edges start at the file that makes the call: the endpoint to each middleware that runs for it and each module its handler calls, a module to the modules it calls, and the module holding the client to the External node. Edges between endpoints and modules are solid with no label. Edges to External take their verb from what the matched endpoints use, not everything the module can do, and never a count.
 
-`sources:` lists files singly, never globs: each matched endpoint's handler file, each file registering a matched route, the router file the map sits beside, and every module drawn.
+`sources:` lists files singly, never globs: each matched endpoint's handler file, each file registering a matched route, each file that mounts a router or registers middleware on the way to one (the server file included), the router file the map sits beside, and every module drawn.
 
 ## Block
 
