@@ -85,7 +85,7 @@ A call returns only the files of the packages it was given, plus `System`.
 
 ## Check before a rebuild
 
-With `check:`, read only `git diff <range> -- <the package's sources>` for each package in `packages:`, plus the package's map. Build nothing. A package is `changed` when its hunks add, remove or rename something the diagram shows or should: an entry point, a registration, an outside client, a package dependency, or a call between nodes. Anything else, such as a change inside a handler's body or one that only moves a call count, is `unchanged`; counts catch up when the package is next rebuilt. Can't tell → `changed`.
+With `check:`, read only `git diff <range> -- <the package's sources>` for each package in `packages:`, plus the package's map. Build nothing. A package is `changed` when its hunks add, remove or rename something the diagram shows or should: an entry point, a registration, an outside client, a package dependency, a call between nodes, the verb of an endpoint's outside call, the middleware guarding an endpoint, or a caller's allowed endpoints. Anything else, such as a change inside a handler's body that touches none of these, or one that only moves a call count, is `unchanged`; counts catch up when the package is next rebuilt. Can't tell → `changed`.
 
 ## Output
 
