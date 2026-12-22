@@ -70,4 +70,4 @@ The files written, or `architecture map current`, then the oracle's summary line
 
 ## Kept current by the PR flow
 
-`cops:pr-start` refreshes a stale `global:` map on its own, and `cops:pr-wrap-up` updates a stale `local:` map in the PR that made it stale. The rules are in [refresh.md](refresh.md).
+`cops:pr-start` refreshes a stale `global:` map on its own, and `cops:pr-wrap-up` updates a stale `local:` map in the PR that made it stale, and offers a map for an endpoint or API the PR adds or edits that has none. The rules are in [refresh.md](refresh.md).

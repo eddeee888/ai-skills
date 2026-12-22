@@ -284,6 +284,17 @@ validate_arch_path() {
     'other than an `*ARCHITECTURE.md` map'
 }
 
+# Wrap-up offers a map for an endpoint or API the PR adds, and never creates one unasked.
+validate_arch_missing() {
+  local refresh="cops/skills/arch-map/refresh.md"
+  require_markers "cops/skills/pr-wrap-up/SKILL.md" "wrap-up reaches the map step without a map" \
+    'reads `local …` or `none`, and the store is `local:`'
+  require_markers "$refresh" "wrap-up offers the maps a PR's endpoints and new APIs lack" \
+    '## Missing maps' '`/cops:arch-map components --path "<METHOD> <path>"`' '`/cops:arch-map components <package path>`' \
+    'A package map does not cover an endpoint here' 'Autopilot → create nothing' \
+    'go on to "Missing maps"'
+}
+
 # Run the session-start hook in a scratch Git repo and check its architecture-map line for each COPS_ARCHITECTURE_PATH form.
 validate_memory_context_arch() {
   local script="$ROOT/cops/hooks/memory-context.sh" out repo
@@ -1247,6 +1258,7 @@ validate_memory_context_root
 validate_memory_context_arch
 validate_arch_refresh
 validate_arch_layout
+validate_arch_missing
 validate_arch_path
 validate_markdown_links
 validate_convention_pointers
