@@ -235,7 +235,8 @@ validate_arch_refresh() {
   require_markers "cops/references/pr-oracle/modes/arch-map.md" "components mode draws one node per HTTP endpoint" \
     'one node per HTTP endpoint' 'Never a wildcard, a method list or a group of handlers' 'one nested subgraph per mount prefix' \
     'sorted by path, then method' "HTTP routes aren't inputs" 'are never callers' 'with two or more gets one edge to that group' 'drawn from every endpoint it guards' \
-    'is replaced, not kept'
+    'is replaced, not kept' \
+    "that package's ID, and \`System\` draws it once"
   forbid_markers "cops/references/pr-oracle/modes/arch-map.md" "components mode draws one node per HTTP endpoint" \
     'post_pets_route' 'server_graphql_route' 'GET, POST /'
 }
