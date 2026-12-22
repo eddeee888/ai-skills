@@ -34,7 +34,7 @@ Both are `flowchart LR`. Node IDs are stable `snake_case` from the names (`pets_
 The same architecture always gives the same text, so a refresh diff shows only what moved:
 
 - One node or edge per line.
-- Inside each subgraph, nodes sorted by ID, before any nested subgraph; HTTP endpoints sorted by path, then method. Subgraphs in the order below.
+- Inside each subgraph, nodes sorted by ID, before any nested subgraph; HTTP endpoints sorted by path, then method, called packages' endpoints included. Subgraphs in the order below.
 - Edges after the subgraphs, sorted by source ID, then target ID.
 - No blank lines and no other comments than the `%%` lines in "The map document".
 
