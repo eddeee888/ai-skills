@@ -1,6 +1,6 @@
 # arch-map: keeping the map current
 
-`cops:pr-start` and `cops:pr-wrap-up` read this when their `scout-repo` profile's `architecture:` line reads anything but `none` or `current`. The line names the map and its stale packages (`scout-repo.md`).
+`cops:pr-start` and `cops:pr-wrap-up` read this when their `scout-repo` profile's `architecture:` line reads anything but `none` or `current`. The line names the map, its stale packages and its stale filtered maps (`scout-repo.md`).
 
 A `global:` map is refreshed without asking: it lives outside the product repository and describes the default branch. A `local:` map is updated only in the PR that made it stale, since updating it is a change to that PR.
 
@@ -13,19 +13,36 @@ Given the stale packages, a git range and a `ref:`:
 3. **Changed packages** → rebuild only those, as [SKILL.md](SKILL.md) Steps 2–3 say, with them as `packages:` and `mode:` read from each one's map heading: one call per mode, never asking. Never pass the root map (`.`) as a package: its `System` view draws from the packages' sources and is redrawn by every `components` call. Mark each handoff `arch-map`.
 4. **Nothing to write** → every file's text is the same as before: write nothing and commit nothing.
 
+## Filtered maps
+
+A filtered map covers one endpoint or prefix (`/cops:arch-map components --path`) and sits next to that code. Find them all, with or without a root map: the `*ARCHITECTURE.md` files under the map base that hold `<!-- cops:arch-map:start -->` and whose `Regenerate:` line has `--path`. In a checkout:
+
+```bash
+git grep --untracked -lE -e '^Regenerate: .* --path ' -- '*ARCHITECTURE.md'
+```
+
+Refresh the stale ones with the steps above, in calls of their own:
+
+- **Check** → one call for all of them, with their files as `path:` and no `packages:` ([arch-map-path.md](../../references/pr-oracle/modes/arch-map-path.md) → "Check").
+- **Rebuild** → one call per changed map, with `mode: components`, `path:` the pattern from its own `Regenerate:` line, and `packages:` the package holding the file, or `all` in a single-package repository. Write it as SKILL.md → "Writing a filtered map" says.
+- **`no match`** → the endpoint was removed or renamed. Keep the file and report it: `<file> maps --path "<pattern>", which matches no endpoint now; delete it or move it.` Never delete it yourself.
+- **The map comes back under another `file:`** → the handler or router moved. Write the new file, keep the old one, and report the old one the same way, naming the new file.
+
+A report from the last two goes in the final report, or the autopilot stage report, even when nothing was written.
+
 ## pr-start
 
 At Step 2, after the oracle reply and before the card:
 
 - **`global … stale`** → refresh it now with range `<oldest stale built-from>..origin/<default branch>` and `ref: origin/<default branch>`, on autopilot too. The card's evidence and size then read the current map. A failed rebuild → say so in one line and go on with the stale map.
-- **`local … stale`** → do nothing on this PR: the default branch's map is behind. Say once in the final report, before `Handoffs:`: `<file>'s architecture map is behind <default branch>; /cops:arch-map refreshes it.`
+- **`local … stale`** → do nothing on this PR: the default branch's map is behind. Say once in the final report, before `Handoffs:`: `<file>'s architecture map is behind <default branch>; /cops:arch-map refreshes it.` For a filtered map, name its file and the command on its `Regenerate:` line.
 - **`unchecked`** → do nothing.
 
 ## pr-wrap-up
 
-At Step 7, after the PR is updated. The profile's `architecture:` line can be stale from base-branch drift, and on autopilot it is pr-start's, read before this PR's commits. So whatever triggered this, check a `local` map yourself against this PR's own files: run `git diff --name-only origin/<base>...HEAD` and match the result against the `%% sources:` globs in each map file. No match leaves the map current, and nothing below applies.
+At Step 7, after the PR is updated. The profile's `architecture:` line can be stale from base-branch drift, and on autopilot it is pr-start's, read before this PR's commits. So whatever triggered this, check a `local` map yourself against this PR's own files: run `git diff --name-only origin/<base>...HEAD` and match the result against the `%% sources:` globs in each map file, filtered maps included. Skip changed files named `*ARCHITECTURE.md`: they are maps, not code. No match leaves the map current, and nothing below applies.
 
-- **`local`, packages matched** → run "Refreshing" steps 1–2 with range `origin/<base>...HEAD`. Every package `unchanged` → stop here, without asking. Otherwise ask, as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item"): `This PR changes how <the changed packages> fit together, and the <file> architecture map shows them. Update the map in this PR?`
+- **`local`, packages or filtered maps matched** → run "Refreshing" steps 1–2 with range `origin/<base>...HEAD`. Every one `unchanged` → stop here, without asking. Otherwise ask, as one question (`CONVENTIONS-posts.md` → "Approving drafts: one question per item"): `This PR changes how <the changed packages, or filtered maps' patterns> fit together, and the <file> architecture map shows them. Update the map in this PR?`
   - Yes → run steps 3–4 with `ref: HEAD`. Text changed → commit the changed map files alone as `docs: refresh architecture map`, with the trailers in `CONVENTIONS-pr-metadata.md` → "Commit trailers" (`Skill: cops:pr-wrap-up`, and `Approved-by:` since the user said yes), and push.
   - No → leave it, and don't ask again for this PR in this conversation.
   - Autopilot → don't ask: do as for yes, without `Approved-by:`. The stage report says `architecture map refreshed`, or `architecture map current` when nothing was written.

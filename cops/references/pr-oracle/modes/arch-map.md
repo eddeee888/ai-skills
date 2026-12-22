@@ -2,7 +2,7 @@
 
 Build or refresh the architecture map: Mermaid diagrams of what each package takes in, what it calls, and how its code flows. `cops:arch-map` calls it, and so do `cops:pr-start` and `cops:pr-wrap-up` through `skills/arch-map/refresh.md`. It returns the map files; the caller writes them.
 
-Input: `owner/repo`, checkout path, `ref:` (the commit to map), `mode:` (`components` or `code`), `packages:` (paths, or `all`), `map-base:` and `map-file:`. Or, for a check only: `check: <git range>`, `packages:`, `map-base:` and `map-file:` ("Check before a rebuild").
+Input: `owner/repo`, checkout path, `ref:` (the commit to map), `mode:` (`components` or `code`), `packages:` (paths, or `all`), `map-base:` and `map-file:`. Or, for a check only: `check: <git range>`, `packages:`, `map-base:` and `map-file:` ("Check before a rebuild"). With `path:`, also read [arch-map-path.md](arch-map-path.md), whose rules win.
 
 The root map is `<map-base>/<map-file>`; each package's map is `<map-base>/<package path>/<map-file>`. Read the ones that exist, and keep their IDs for everything that didn't change. A node these rules don't draw, such as a wildcard route or a group of handlers, is replaced, not kept.
 

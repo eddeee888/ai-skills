@@ -251,6 +251,34 @@ validate_arch_layout() {
     'Each call draws one kind of diagram, never both' 'A `code` call never returns it' 'Regenerate: `/cops:arch-map <components | code> <package path>`'
 }
 
+# A `--path` run maps one endpoint or prefix next to its code, and never touches another map.
+validate_arch_path() {
+  local mode="cops/references/pr-oracle/modes/arch-map-path.md" skill="cops/skills/arch-map/SKILL.md"
+  local refresh="cops/skills/arch-map/refresh.md" scout="cops/references/pr-oracle/modes/scout-repo.md"
+  require_markers "cops/references/pr-oracle/modes/arch-map.md" "path: loads the filtered-map rules" \
+    'With `path:`, also read [arch-map-path.md](arch-map-path.md)'
+  require_markers "$mode" "a pattern matches one endpoint, an exact path or a group" \
+    'Match whole segments: `/pets` never matches `/petstore`' '**A method and path** → that one endpoint' \
+    '**A path with endpoints below it** → a group' '**A path with none below it** → an exact path' \
+    'return exactly `no match: <pattern>` and nothing else'
+  require_markers "$mode" "a filtered map sits next to its code" \
+    'whose methods live in several handler files** → the router file' '`adoptPet.ts` → `adoptPet.ARCHITECTURE.md`' \
+    '`index.*` → `ARCHITECTURE.md`' 'never the root map, `System`, or a package map' \
+    'Regenerate: `/cops:arch-map components --path "<pattern>"`'
+  require_markers "$mode" "a filtered map draws every module and stops at the component's edge" \
+    'one node per source file' 'Draw a module several endpoints share once' 'stop where a call leaves the package' \
+    'only services that call a matched endpoint directly' '`sources:` lists files singly'
+  require_markers "$skill" "--path is components only and never replaces another map" \
+    'It works with `components` only' 'say no endpoint matches' 'Check every target before writing any' \
+    'already holds a different map → stop' 'Leave the root map, its index and every package map alone'
+  require_markers "$refresh" "filtered maps refresh with their own --path and are never deleted" \
+    'the pattern from its own `Regenerate:` line' 'Keep the file and report it' 'Never delete it yourself' \
+    'filtered maps included' 'Skip changed files named `*ARCHITECTURE.md`'
+  require_markers "$scout" "filtered maps are reported without a root map" \
+    'Count filtered maps too, even when there is no root map' 'name a stale one by its file path' \
+    'other than an `*ARCHITECTURE.md` map'
+}
+
 # Run the session-start hook in a scratch Git repo and check its architecture-map line for each COPS_ARCHITECTURE_PATH form.
 validate_memory_context_arch() {
   local script="$ROOT/cops/hooks/memory-context.sh" out repo
@@ -1214,6 +1242,7 @@ validate_memory_context_root
 validate_memory_context_arch
 validate_arch_refresh
 validate_arch_layout
+validate_arch_path
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions

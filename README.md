@@ -31,7 +31,7 @@ AI skills kit — a plugin marketplace for Claude Code and Cursor.
 - [`pr-note`](cops/skills/pr-note/SKILL.md) — leaves inline notes explaining choices on your own PR.
 - [`pr-address`](cops/skills/pr-address/SKILL.md) — addresses unresolved review threads on your PR.
 - [`pr-series`](cops/skills/pr-series/SKILL.md) — works through a ticket's task list (GitHub issue checklist, Jira subtasks or a plain list), one PR per item, marking each done once its PR merges.
-- [`arch-map`](cops/skills/arch-map/SKILL.md) — draws Mermaid architecture maps of the repo, one per package, in `components` mode (one node per HTTP endpoint) or `code` mode, kept current by `pr-start` and `pr-wrap-up`.
+- [`arch-map`](cops/skills/arch-map/SKILL.md) — draws Mermaid architecture maps of the repo, one per package, in `components` mode (one node per HTTP endpoint) or `code` mode, or of one endpoint or path prefix with `--path`, kept current by `pr-start` and `pr-wrap-up`.
 - [`cops-doctor`](cops/skills/cops-doctor/SKILL.md) — reports whether COPS is set up: whose memory loads, how full it is, and the agents; `--verbose` adds the memory folder, changes, models and writing style. Read-only.
 
 #### Agents
