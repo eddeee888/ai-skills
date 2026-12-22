@@ -292,7 +292,7 @@ validate_arch_missing() {
   require_markers "$refresh" "wrap-up offers the maps a PR's endpoints and new APIs lack" \
     '## Missing maps' '`/cops:arch-map components --path "<METHOD> <path>"`' '`/cops:arch-map components <package path>`' \
     'A package map does not cover an endpoint here' 'Autopilot → create nothing' \
-    'go on to "Missing maps"'
+    'go on to "Missing maps"' 'Always one endpoint, never a group' '`GET` when registered for any method'
 }
 
 # Run the session-start hook in a scratch Git repo and check its architecture-map line for each COPS_ARCHITECTURE_PATH form.

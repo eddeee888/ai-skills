@@ -53,7 +53,7 @@ At Step 7, after the PR is updated. The profile's `architecture:` line can be st
 `cops:pr-wrap-up` with a `local:` store ends its map step here. From `git diff origin/<base>...HEAD`, tests aside, list what this PR adds or edits that has no map yet:
 
 - **A new API** → a package this PR adds that serves HTTP requests, with no map of its own: `/cops:arch-map components <package path>`, or `/cops:arch-map components` in a single-package repository. Don't also list its endpoints.
-- **An endpoint added or edited** in any other package → its registration, or its handler's code, is in the diff, and no filtered map's pattern matches it: `/cops:arch-map components --path "<METHOD> <path>"`, with its full registered path, or the path alone when it's registered for any method. A package map does not cover an endpoint here: it hides the modules. Skip removed endpoints.
+- **An endpoint added or edited** in any other package → its registration, or its handler's code, is in the diff, and no filtered map's pattern matches it: `/cops:arch-map components --path "<METHOD> <path>"`, with its full registered path, and `GET` when registered for any method. Always one endpoint, never a group. A package map does not cover an endpoint here. Skip removed endpoints.
 
 Nothing listed → say nothing. Otherwise ask once, as one question where the user can pick any of them, or none: `This PR adds or edits <endpoints and APIs> with no architecture map. Generate one?` Each option is one entry, its description the command it runs. More entries than the question tool takes → offer all, none, or a typed selection, with every entry in the question.
 
