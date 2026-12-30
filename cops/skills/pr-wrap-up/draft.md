@@ -35,7 +35,7 @@ Empty diff → the PR is already current; say so and stop.
 
 ## Step 3b: Correct docs the change made false
 
-Search over the final diff as `CONVENTIONS-docs.md` → "Keep existing docs true" says, within its limits. Drop lines under `declined:`. Nothing left → go to Step 4. Otherwise the prompt's `Stale docs:` decides:
+Search over the final diff as `CONVENTIONS-docs.md` → "Keep existing docs true" says, within its limits. Return linked pages outside the repo that may need updating under `docs notes`. Drop lines under `declined:`. Nothing left → go to Step 4. Otherwise the prompt's `Stale docs:` decides:
 
 - **`ask`** → return the lines as your question, one `<path>:<line> — <what is false now>` each. Resumed with yes → fix them; no → leave them and go to Step 4.
 - **`fix`** → fix and report, never a question. A line you can't correct with certainty → leave it and return it under `docs notes`.

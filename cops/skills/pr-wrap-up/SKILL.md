@@ -39,7 +39,8 @@ Only the short ends run here. Steps 2–6 — rebase, reading the branch, stale 
    Return only these lines, plus both paths: pushed (sha, or "nothing to push"), changeset
    (created | updated | none), title changed (yes/no),
    docs (n fixed: <paths> | declined | none), docs notes (undocumented new
-   features, false lines left; omit when none),
+   features, false lines left, linked pages outside the repo that may need
+   updating; omit when none),
    evidence (n captured, n stale, n none), one line on what moved — or the
    question, or "already current".
    ```
