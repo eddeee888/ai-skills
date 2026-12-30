@@ -36,7 +36,7 @@ MCP route: `list_pull_requests` (`CONVENTIONS-github.md` table). It fails → th
 - Uncommitted changes you didn't make → ask if they belong.
 - `--autopilot` → read [autopilot.md](autopilot.md) and [autopilot-offer.md](autopilot-offer.md) now; a failed gate check there offers the normal run.
 
-Take the login from the session-start `COPS username:` line; `COPS username unset:` → ask for it once (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). Keep it for trailers and `Approved-by:`; autopilot still refuses an unset username ([autopilot-offer.md](autopilot-offer.md) → "Gate check").
+Take the login from the session-start `COPS username:` line; `COPS username unset:` → ask for it once (`CONVENTIONS-pr-metadata.md` → "Commit trailers"). Keep it for trailers and `Approved-by:`.
 
 ## 2. Profile and brief
 
@@ -52,6 +52,7 @@ Before showing the card:
 
 1. Read [size.md](size.md) now (`CONVENTIONS-pr-metadata.md` → "Task size") and derive the Size.
 2. Always read [autopilot-offer.md](autopilot-offer.md) before showing the card, flag or not.
+3. Search the docs from the draft Goal and Approach (`CONVENTIONS-docs.md` → "Keep existing docs true"). Each match joins In scope as `<path> — <what becomes false>`, with an Approach bullet to correct it; no match → say nothing. An edit to either that changes the names → search again.
 
 Blank line between groups, one fact per line, short enough not to wrap, `- ` bullets for anything holding more than one fact, no markdown bold or headings. Drop an optional line with nothing to say.
 
@@ -84,12 +85,12 @@ Blank line between groups, one fact per line, short enough not to wrap, `- ` bul
 Confirm, or edit any line.
 ```
 
-- **Branch** → always shown: the current branch, or on the default branch the new one.
-- **Autopilot** → only when it is not offered or has advisory notes (autopilot-offer.md → "At the card"); otherwise omit the line.
+- **Branch** → always shown.
+- **Autopilot** → only when not offered or advisory (autopilot-offer.md → "At the card").
 - **Bug** → Done when is "this failing test passes: <test name or behavior>". The fix loop writes it first and confirms it fails for the reported reason.
 - **Evidence** (required) → the brief's `Evidence:` line (`CONVENTIONS-evidence.md` → "Evidence scenarios"), a bullet per scenario, each `ui` one ending `; you drop screenshots`, or `none — <why>`. An edit stands; it doesn't re-run `brief-task`.
-- **Guide** → each brief `Guide:` line: its checks join Done when, its files join In scope, and one Approach bullet says to follow `<path>`. The sidekick sees only the card, so a guide step left off it is skipped.
-- **Scope bullets** stop sidekick drift: make them concrete.
+- **Guide** → each brief `Guide:` line: its checks join Done when, its files join In scope, and one Approach bullet says to follow `<path>`. The sidekick sees only the card.
+- **Scope bullets** → make them concrete.
 - **Options instead of one approach** → "Options on the card" in [size.md](size.md).
 - Never suggest or hand off to another plugin's skill from the card.
 
@@ -127,10 +128,10 @@ Report as open-pr.md's Step 7 says. Autopilot → before reporting, run autopilo
 
 - The card isn't confirmed, or the Why has no source and the user hasn't given one.
 - On the default branch and the user declines a new branch.
-- The sidekick fails after 3 attempts, or `sweep-diff` flags something outside the card's scope.
+- The sidekick fails after 3 attempts, or a `sweep-diff` flag is out of scope.
 - The change needs a public API, security, auth, or infrastructure decision the card didn't name.
 
 ## Other rules
 
 - **One editing subagent at a time** on the shared checkout.
-- **Commits** carry `Skill: cops:pr-start` and `Approved-by: <login>`, since the user confirmed the card (`CONVENTIONS-pr-metadata.md` → "Commit trailers").
+- **Commits** carry `Skill: cops:pr-start` and `Approved-by: <login>` (`CONVENTIONS-pr-metadata.md` → "Commit trailers").

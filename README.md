@@ -25,9 +25,9 @@ AI skills kit — a plugin marketplace for Claude Code and Cursor.
 
 #### Skills
 
-- [`pr-start`](cops/skills/pr-start/SKILL.md) — turns a confirmed task into a pushed draft PR.
+- [`pr-start`](cops/skills/pr-start/SKILL.md) — turns a confirmed task into a pushed draft PR, correcting the docs it makes wrong.
 - [`pr-review`](cops/skills/pr-review/SKILL.md) — drafts labeled review comments and posts one review after you confirm.
-- [`pr-wrap-up`](cops/skills/pr-wrap-up/SKILL.md) — rebases an open PR and updates its title, description, and changeset.
+- [`pr-wrap-up`](cops/skills/pr-wrap-up/SKILL.md) — rebases an open PR and updates its title, description, changeset, and any docs the PR made wrong.
 - [`pr-note`](cops/skills/pr-note/SKILL.md) — leaves inline notes explaining choices on your own PR.
 - [`pr-address`](cops/skills/pr-address/SKILL.md) — addresses unresolved review threads on your PR.
 - [`pr-series`](cops/skills/pr-series/SKILL.md) — works through a ticket's task list (GitHub issue checklist, Jira subtasks or a plain list), one PR per item, marking each done once its PR merges.
@@ -184,7 +184,7 @@ Then run a skill, e.g. `/cops:pr-review <PR URL>`: its report ends with a `Hando
 
 - Catalogs: [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) (Claude Code), [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) (Cursor).
 - Each plugin: `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` manifests; skills in `skills/<skill-name>/SKILL.md`.
-- [`CONVENTIONS.md`](CONVENTIONS.md) and its eight indexed reference files hold rules shared by more than one skill (e.g. the `[package-name]` monorepo title prefix), so skills point to them instead of restating them. [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md) sets the writing style for everything the skills produce and for the skill files themselves; follow it when editing this repository. Rules marked *Default* can be overridden by a repo's `CLAUDE.md`, the oracle's memory, or the current conversation; the rest are contracts. An installed plugin only gets its own directory, so `oss/` and `cops/` each carry identical copies of all nine files — edit the root set, then run `bash scripts/sync-conventions.sh` to copy it over both.
+- [`CONVENTIONS.md`](CONVENTIONS.md) and its nine indexed reference files hold rules shared by more than one skill (e.g. the `[package-name]` monorepo title prefix), so skills point to them instead of restating them. [`CONVENTIONS-writing.md`](CONVENTIONS-writing.md) sets the writing style for everything the skills produce and for the skill files themselves; follow it when editing this repository. Rules marked *Default* can be overridden by a repo's `CLAUDE.md`, the oracle's memory, or the current conversation; the rest are contracts. An installed plugin only gets its own directory, so `oss/` and `cops/` each carry identical copies of all ten files — edit the root set, then run `bash scripts/sync-conventions.sh` to copy it over both.
 
 ## Development
 
