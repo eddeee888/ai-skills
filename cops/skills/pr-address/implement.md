@@ -69,6 +69,7 @@ As a stage of a pr-start autopilot run ([autopilot.md](../pr-start/autopilot.md)
   An Issue: thread is fixed test first: write the failing case, run it,
   and confirm it fails for the thread's reason before changing other
   code. It passes, or fails for another reason → skip the thread.
+  One about a doc the change made false needs no test: correct the doc.
   A Test: thread adds the missing case it names.
   ```
 

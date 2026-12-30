@@ -27,6 +27,7 @@ its own once they pass — at most 3 attempts.
 An Issue: is fixed test first: write the failing case, run it, and
 confirm it fails for the finding's reason before changing other code. It
 passes, or fails for another reason → skip the finding and say why.
+One about a doc the change made false needs no test: correct the doc.
 Stay inside each finding. One that needs other files' behavior, a public
 API, security/auth, or config/infra → skip it and say why.
 Commit in the repo's commit style, ending with:

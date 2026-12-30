@@ -65,7 +65,7 @@ Only the threads this run's self-review opened are in play; any other thread sta
 - `Question:` → left open for the user. The agent never answers its own question.
 - `Suggestion:` → applied if low risk.
 - `Test:` → applied: the named missing case is added.
-- `Issue:` → applied if low risk, test first: write the failing case, confirm it fails for that reason, then fix. Left open if critical (`CONVENTIONS-posts.md` → "Critical changes").
+- `Issue:` → applied if low risk, test first: write the failing case, confirm it fails for that reason, then fix. A doc the change made false needs no test. Left open if critical (`CONVENTIONS-posts.md` → "Critical changes").
 
 The risk gate in `../pr-address/classify.md` beats the label: high-risk work is never automatic and stays open. A skipped thread gets no reply and stays open. A fixed thread gets one reply naming the fixing commit. Threads are never resolved.
 

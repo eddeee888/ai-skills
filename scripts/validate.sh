@@ -826,11 +826,11 @@ validate_autopilot() {
     "## Autopilot runs" "the risk gate above still beats everything here" \
     "the agent never answers its own question" "fixed test first"
   require_markers "cops/skills/pr-address/implement.md" "autopilot implementation" \
-    "## Autopilot runs" "An Issue: thread is fixed test first" \
+    "## Autopilot runs" "An Issue: thread is fixed test first" "doc the change made false needs no test" \
     "A skipped thread gets no reply and stays open"
   require_markers "cops/skills/pr-review/fix-no-post.md" "question and issue findings" \
     "## Questions first" "The sidekick never answers a question itself" \
-    "An Issue: is fixed test first" "needs no second prompt"
+    "An Issue: is fixed test first" "doc the change made false needs no test" "needs no second prompt"
   forbid_markers "cops/skills/pr-review/fix-no-post.md" "sidekick-answered question" \
     "answer a Question: by changing the code"
 
