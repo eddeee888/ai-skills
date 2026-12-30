@@ -4,7 +4,7 @@ Rules shared by marketplace skills and the `pr-oracle` checks that enforce them.
 
 ## Distribution and sync
 
-Each plugin carries an identical copy of this core file and its eight reference files at its root, two levels above each `SKILL.md`. Edit the nine root files, then run `bash scripts/sync-conventions.sh` to copy all nine over `cops/` and `oss/`.
+Each plugin carries an identical copy of this core file and its nine reference files at its root, two levels above each `SKILL.md`. Edit the ten root files, then run `bash scripts/sync-conventions.sh` to copy all ten over `cops/` and `oss/`.
 
 ## Defaults and contracts
 
@@ -64,3 +64,5 @@ Each indexed section is:
   - Verification checklist: name the test type, not the command
   - Don't checklist an intentionally-failing check as done
   - Before and After: `### <name>` under `## Verification`
+- `CONVENTIONS-docs.md`
+  - Keep existing docs true

@@ -40,7 +40,7 @@ Only threads opened by the run's own self-review, signed `cops:pr-review` under 
 - `Question:` → left open for the user; the agent never answers its own question. No `why-question` is tagged.
 - `Suggestion:` → `automatic`, `authoritative`, if low risk.
 - `Test:` → `automatic`, `authoritative`: add the named missing case.
-- `Issue:` → `automatic`, `authoritative`, if low risk, fixed test first. A critical one (`CONVENTIONS-posts.md` → "Critical changes") is left open.
+- `Issue:` → `automatic`, `authoritative`, if low risk, fixed test first unless it is about a doc the change made false. A critical one (`CONVENTIONS-posts.md` → "Critical changes") is left open.
 
 Return a left-open thread in `needs the user first` with its reason; the caller lists it in the run's report and posts no reply on it.
 

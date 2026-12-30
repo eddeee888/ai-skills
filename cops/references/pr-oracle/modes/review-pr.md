@@ -11,6 +11,8 @@ Each body starts with exactly one bold label:
 - `**Issue:**` names a concrete failing input/case. Critical behavior is always an issue and suggests a `// FIXME`; without a failing case, use a question.
 - `**Test:**` names the missing case for changed behavior, a fix, or a new branch; never merely asks for tests.
 
+A diff that makes an existing doc false is an `**Issue:**` linking the doc line and saying what is false now; search and limits follow `../../../CONVENTIONS-docs.md`. Anchor on the doc line if the diff changed it, else on the added/modified code line that made it false. A pure deletion has no such line → `review_body` only if it is the one whole-PR finding, else `unverified`. A missing doc for a new feature is at most a `**Suggestion:**`.
+
 Length and style of the body and any fenced `suggestion` follow `../../../CONVENTIONS-writing.md` (a `writing-style` input replaces it). Sources are openable links: code uses saved-SHA GitHub permalinks with repo/path/line text; others use URLs. Allow PR-repo/public sources; omit private/sign-in sources and note this in `unverified`. Never mention memory or rule IDs in `body`, or add signatures. `rule` is private to the caller's stats and never posted.
 
 Return only:

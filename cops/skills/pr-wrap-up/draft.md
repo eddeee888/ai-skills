@@ -2,9 +2,9 @@
 
 The `SKILL.md` subagent (or main chat without one) reads this. The prompt supplies the oracle profile (`scout-repo`) and brief (`brief-task`), so don't call the oracle. Return anything that needs the user as your question.
 
-A `<details>` manifest in the body → `recapture.md` before Step 4.
+A `<details>` manifest in the body → `recapture.md` after Step 3b, before Step 4.
 
-`Resuming:` not `no` carries your earlier question and the user's answer. Check `git status -sb` against `origin/<headRefName>` and whether the changeset commit exists, then resume at that step. Don't repeat work already on origin.
+`Resuming:` not `no` carries your earlier question and the user's answer. Check `git status -sb` against `origin/<headRefName>` and whether the docs and changeset commits exist, then resume at that step. Don't redo a commit that exists or work already on origin.
 
 ## Step 2: Rebase onto the base branch
 
@@ -15,7 +15,7 @@ git rebase origin/<baseRefName>
 
 Only on a branch that's yours alone — unsure → ask first; rebasing under a collaborator loses their work on their next pull.
 
-Clean → continue without pushing; Step 4 pushes once, after any changeset commit, so CI runs once.
+Clean → continue without pushing; Step 4 pushes once, after any docs and changeset commits, so CI runs once.
 
 Conflicts → stop. Resolve only obvious ones (same file, clearly compatible changes on both sides); otherwise hand them to the user with what conflicts and why. Never force through with `--skip` or a guessed resolution.
 
@@ -32,6 +32,23 @@ On the MCP route, use the prompt's `PR body:` instead of the last command.
 Use the file list, commits, and PR body for the *why*, rather than guessing from the diff. Diff only files needed to state the behavior change (`git diff origin/<baseRefName>...HEAD -- <path>`), not the whole PR; Step 7's `grill-description` reads it all.
 
 Empty diff → the PR is already current; say so and stop.
+
+## Step 3b: Correct docs the change made false
+
+Search over the final diff as `CONVENTIONS-docs.md` → "Keep existing docs true" says, within its limits. Return linked pages outside the repo that may need updating under `docs notes`. Drop lines under `declined:`. Nothing left → go to Step 4. Otherwise the prompt's `Stale docs:` decides:
+
+- **`ask`** → return the lines as your question, one `<path>:<line> — <what is false now>` each. Resumed with yes → fix them; no → leave them and go to Step 4.
+- **`fix`** → fix and report, never a question. A line you can't correct with certainty → leave it and return it under `docs notes`.
+
+Fixes get their own commit, before the changeset commit, and no push here:
+
+```bash
+git add <corrected doc paths>
+git commit -m "docs: <what was corrected>" -m "Skill: cops:pr-wrap-up
+Approved-by: <login>"
+```
+
+`Approved-by:` only when the user said yes; `fix` omits it (`CONVENTIONS-pr-metadata.md` → "Commit trailers").
 
 ## Step 4: Check for a changeset, only if the repo uses one
 
@@ -52,7 +69,7 @@ git commit -m "chore: update changeset"
 
 Other commits already after the implementation commit (catching up on several rounds of pushes) → the changeset commit still exists once; don't reorder history to force it earlier.
 
-Then push once, changeset or not — rebase and any changeset commit together:
+Then push once, changeset or not — rebase and any docs and changeset commits together:
 
 ```bash
 git push --force-with-lease

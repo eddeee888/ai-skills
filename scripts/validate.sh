@@ -295,6 +295,41 @@ validate_arch_missing() {
     'go on to "Missing maps"' 'Always one endpoint, never a group' '`GET` when registered for any method'
 }
 
+# Skills correct the existing docs a PR makes false, and never write new ones unasked.
+validate_docs_step() {
+  local start="cops/skills/pr-start/SKILL.md" wrap="cops/skills/pr-wrap-up/SKILL.md" draft="cops/skills/pr-wrap-up/draft.md"
+  local review="cops/references/pr-oracle/modes/review-pr.md" path
+  for path in CONVENTIONS-docs.md cops/CONVENTIONS-docs.md oss/CONVENTIONS-docs.md; do
+    require_markers "$path" "docs rule and its limits" \
+      "## Keep existing docs true" "*Default* —" "Collect the public names" \
+      "No public name changed, as in an internal refactor → stop, no search" \
+      "every README in the repo, and the hand-written docs in the repo they link to, one level deep. Nothing else." \
+      "code examples, config tables and full URLs" "keep only the lines the change makes false" \
+      'report `may need updating: <url>`' \
+      "Edit only lines that became false" \
+      "Skip generated docs, released changelog entries, vendored files, and architecture maps" \
+      "Never write them unasked"
+  done
+  require_markers "CONVENTIONS.md" "docs rule is indexed" '- `CONVENTIONS-docs.md`' "  - Keep existing docs true"
+  require_order "$start" "docs search before the card" \
+    "Before showing the card:" '`CONVENTIONS-docs.md` → "Keep existing docs true"' \
+    'joins In scope as `<path> — <what becomes false>`' "changes the names → search again" "📋 Task card"
+  require_markers "$wrap" "wrap-up docs step" \
+    "Stale docs: <ask | fix>" "docs (n fixed: <paths> | declined | none)" \
+    '`fix` as an autopilot stage (Step 7), where this step never raises a question' \
+    "ask the user as one question" 'add them to `declined:` in every later prompt'
+  require_order "$draft" "docs step between the diff and the changeset, before the one push" \
+    "## Step 3: Look at what changed" "## Step 3b: Correct docs the change made false" \
+    '`CONVENTIONS-docs.md` → "Keep existing docs true"' '`<path>:<line> — <what is false now>`' \
+    "fix and report, never a question" 'git commit -m "docs: <what was corrected>"' \
+    '`Approved-by:` only when the user said yes' "## Step 4: Check for a changeset" \
+    "git push --force-with-lease"
+  require_markers "$review" "review raises docs the diff makes false" \
+    'A diff that makes an existing doc false is an `**Issue:**`' '`../../../CONVENTIONS-docs.md`' \
+    "else on the added/modified code line that made it false" \
+    'A missing doc for a new feature is at most a `**Suggestion:**`'
+}
+
 # Run the session-start hook in a scratch Git repo and check its architecture-map line for each COPS_ARCHITECTURE_PATH form.
 validate_memory_context_arch() {
   local script="$ROOT/cops/hooks/memory-context.sh" out repo
@@ -520,6 +555,7 @@ validate_budgets() {
   check_budget "CONVENTIONS-evidence.md" 895 "convention file"
   check_budget "CONVENTIONS-verification.md" 338 "convention file"
   check_budget "CONVENTIONS-writing.md" 617 "convention file"
+  check_budget "CONVENTIONS-docs.md" 300 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
   while IFS= read -r -d '' path; do
@@ -790,11 +826,11 @@ validate_autopilot() {
     "## Autopilot runs" "the risk gate above still beats everything here" \
     "the agent never answers its own question" "fixed test first"
   require_markers "cops/skills/pr-address/implement.md" "autopilot implementation" \
-    "## Autopilot runs" "An Issue: thread is fixed test first" \
+    "## Autopilot runs" "An Issue: thread is fixed test first" "doc the change made false needs no test" \
     "A skipped thread gets no reply and stays open"
   require_markers "cops/skills/pr-review/fix-no-post.md" "question and issue findings" \
     "## Questions first" "The sidekick never answers a question itself" \
-    "An Issue: is fixed test first" "needs no second prompt"
+    "An Issue: is fixed test first" "doc the change made false needs no test" "needs no second prompt"
   forbid_markers "cops/skills/pr-review/fix-no-post.md" "sidekick-answered question" \
     "answer a Question: by changing the code"
 
@@ -1262,6 +1298,7 @@ validate_arch_refresh
 validate_arch_layout
 validate_arch_missing
 validate_arch_path
+validate_docs_step
 validate_markdown_links
 validate_convention_pointers
 validate_descriptions
