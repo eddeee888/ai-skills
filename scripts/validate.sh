@@ -302,12 +302,10 @@ validate_docs_step() {
   for path in CONVENTIONS-docs.md cops/CONVENTIONS-docs.md oss/CONVENTIONS-docs.md; do
     require_markers "$path" "docs rule and its limits" \
       "## Keep existing docs true" "*Default* —" "Collect the public names" \
-      "No public name changed, as in an internal refactor → stop, no search" "git grep -nIwF" \
-      'narrow it with its context: `--port`, not `port`' 'search it without `-w`' \
-      "**Start from the READMEs.**" "one level deep" "whatever their extension or folder; a source file is not a doc" \
-      "A file no README links to is not searched" "-- '*README*' <linked files>" \
+      "No public name changed, as in an internal refactor → stop, no search" \
+      "every README in the repo, and the hand-written docs in the repo they link to, one level deep. Nothing else." \
+      "code examples, config tables and full URLs" "keep only the lines the change makes false" \
       'report `may need updating: <url>`' \
-      "keep only the lines the change makes false" \
       "Edit only lines that became false" \
       "Skip generated docs, released changelog entries, vendored files, and architecture maps" \
       "Never write them unasked"
@@ -557,7 +555,7 @@ validate_budgets() {
   check_budget "CONVENTIONS-evidence.md" 895 "convention file"
   check_budget "CONVENTIONS-verification.md" 338 "convention file"
   check_budget "CONVENTIONS-writing.md" 617 "convention file"
-  check_budget "CONVENTIONS-docs.md" 350 "convention file"
+  check_budget "CONVENTIONS-docs.md" 300 "convention file"
   check_budget "CONVENTIONS-subagent-fallback.md" 736 "convention file"
 
   while IFS= read -r -d '' path; do
