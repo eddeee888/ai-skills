@@ -304,7 +304,8 @@ validate_docs_step() {
       "## Keep existing docs true" "*Default* —" "Collect the public names" \
       "No public name changed, as in an internal refactor → stop, no search" "git grep -nIwF" \
       'narrow it with its context: `--port`, not `port`' 'search it without `-w`' \
-      "**Start from the READMEs.**" "one level deep" "whatever its extension or folder; a source file is not" "<linked files>" \
+      "**Start from the READMEs.**" "one level deep" "whatever their extension or folder; a source file is not a doc" \
+      "A file no README links to is not searched" "-- '*README*' <linked files>" \
       'report `may need updating: <url>`' \
       "keep only the lines the change makes false" \
       "Edit only lines that became false" \

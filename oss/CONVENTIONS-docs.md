@@ -7,11 +7,11 @@
 A change that makes an existing doc false corrects that doc in the same PR.
 
 1. **Collect the public names** the change adds, renames, removes or alters: flags, env vars, commands, endpoints, exports, config keys, default values. For a rename or a new value, take the old one; for changed behavior, the name itself. No public name changed, as in an internal refactor → stop, no search.
-2. **Start from the READMEs.** List the links in every tracked `README*`, one level deep. A hand-written file in the repo is a doc whatever its extension or folder; a source file is not.
-3. **Search the docs once**, for fixed strings as whole words, code examples and config tables included: the READMEs, the files they link to, and other hand-written text docs.
+2. **Start from the READMEs.** List the links in every tracked `README*`, one level deep. The docs are the READMEs and the hand-written files in the repo they link to, whatever their extension or folder; a source file is not a doc. A link to a docs folder covers the files in it. A file no README links to is not searched.
+3. **Search the docs once**, for fixed strings as whole words, code examples and config tables included.
 
    ```bash
-   git grep -nIwF -e '<name>' -e '<name>' -- '*README*' '*.md' '*.mdx' '*.rst' '*.adoc' '*.txt' 'docs/' '*/docs/*' <linked files>
+   git grep -nIwF -e '<name>' -e '<name>' -- '*README*' <linked files>
    ```
 
    A name too common to search → narrow it with its context: `--port`, not `port`. A name that starts or ends with punctuation and can touch a word, such as the endpoint `/users` in `https://api.example.com/users` → search it without `-w`.
