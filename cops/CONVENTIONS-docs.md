@@ -13,7 +13,7 @@ A change that makes an existing doc false corrects that doc in the same PR.
    git grep -nIwF -e '<name>' -e '<name>' -- '*README*' '*.md' '*.mdx' 'docs/' '*/docs/*'
    ```
 
-   A name too common to search → narrow it with its context: `--port`, not `port`.
+   A name too common to search → narrow it with its context: `--port`, not `port`. A name that starts or ends with punctuation and can touch a word, such as the endpoint `/users` in `https://api.example.com/users` → search it without `-w`.
 3. **Read each hit** and keep only the lines the change makes false.
 
 Limits:

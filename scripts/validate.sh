@@ -303,7 +303,8 @@ validate_docs_step() {
     require_markers "$path" "docs rule and its limits" \
       "## Keep existing docs true" "*Default* —" "Collect the public names" \
       "No public name changed, as in an internal refactor → stop, no search" "git grep -nIwF" \
-      'narrow it with its context: `--port`, not `port`' "keep only the lines the change makes false" \
+      'narrow it with its context: `--port`, not `port`' 'search it without `-w`' \
+      "keep only the lines the change makes false" \
       "Edit only lines that became false" \
       "Skip generated docs, released changelog entries, vendored files, and architecture maps" \
       "Never write them unasked"
